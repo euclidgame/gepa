@@ -63,11 +63,16 @@ class ReflectiveMutationProposer(ProposeNewCandidate):
         for name in components_to_update:
             base_instruction = candidate[name]
             dataset_with_feedback = reflective_dataset[name]
+            # Pass run_dir-like hint for prompt dumping via special keys
+            # We reuse state's logger to try to get a run directory if available via logger.run_dir
+            run_dir_hint = getattr(self.logger, "run_dir", None)
             new_texts[name] = InstructionProposalSignature.run(
                 lm=self.reflection_lm,
                 input_dict={
                     "current_instruction_doc": base_instruction,
-                    "dataset_with_feedback": dataset_with_feedback
+                    "dataset_with_feedback": dataset_with_feedback,
+                    "_run_dir": run_dir_hint,
+                    "_tag": f"reflect_{name}"
                 }
             )["new_instruction"]
         return new_texts

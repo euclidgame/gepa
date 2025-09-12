@@ -1,0 +1,24 @@
+{
+  "os": "Linux-5.15.0-1074-oracle-x86_64-with-glibc2.35",
+  "python": "CPython 3.12.10",
+  "startedAt": "2025-09-01T05:52:32.788815Z",
+  "args": [
+    "--evaluator-model",
+    "o3",
+    "--display-progress-bar",
+    "--reflection-lm",
+    "o3"
+  ],
+  "program": "/root/projects/gepa/src/gepa/examples/usamo_evaluator.py",
+  "codePath": "src/gepa/examples/usamo_evaluator.py",
+  "codePathLocal": "src/gepa/examples/usamo_evaluator.py",
+  "git": {
+    "remote": "git@github.com:gepa-ai/gepa.git",
+    "commit": "d39e4d0979f4f7e1d382343c4e761b8067e6be6a"
+  },
+  "email": "zhaoyu@cs.toronto.edu",
+  "root": "/root/projects/gepa",
+  "host": "25bcd428-449b-41f9-b2a9-4b19ce5093cb-0",
+  "executable": "/root/projects/gepa/.venv/bin/python",
+  "writerId": "yilyt8agatxagxv38s0n3r4ms31ot258"
+}

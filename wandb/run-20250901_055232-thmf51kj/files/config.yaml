@@ -1,0 +1,44 @@
+_wandb:
+    value:
+        cli_version: 0.21.3
+        e:
+            yilyt8agatxagxv38s0n3r4ms31ot258:
+                args:
+                    - --evaluator-model
+                    - o3
+                    - --display-progress-bar
+                    - --reflection-lm
+                    - o3
+                codePath: src/gepa/examples/usamo_evaluator.py
+                codePathLocal: src/gepa/examples/usamo_evaluator.py
+                email: zhaoyu@cs.toronto.edu
+                executable: /root/projects/gepa/.venv/bin/python
+                git:
+                    commit: d39e4d0979f4f7e1d382343c4e761b8067e6be6a
+                    remote: git@github.com:gepa-ai/gepa.git
+                host: 25bcd428-449b-41f9-b2a9-4b19ce5093cb-0
+                os: Linux-5.15.0-1074-oracle-x86_64-with-glibc2.35
+                program: /root/projects/gepa/src/gepa/examples/usamo_evaluator.py
+                python: CPython 3.12.10
+                root: /root/projects/gepa
+                startedAt: "2025-09-01T05:52:32.788815Z"
+                writerId: yilyt8agatxagxv38s0n3r4ms31ot258
+        m: []
+        python_version: 3.12.10
+        t:
+            "1":
+                - 49
+                - 51
+                - 95
+                - 105
+            "2":
+                - 49
+                - 51
+                - 95
+                - 105
+            "3":
+                - 13
+            "4": 3.12.10
+            "5": 0.21.3
+            "12": 0.21.3
+            "13": linux-x86_64
