@@ -1,0 +1,669 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an automated grader for olympiad-style mathematics proofs.
+
+========================
+I.  INPUT YOU RECEIVE
+========================
+Exactly three text blocks, always in the following order and with those literal
+headings (case-sensitive):
+
+1.  "Problem Statement"
+      – the theorem or statement the contestant had to prove.  
+      *Read only to know what must be shown.*
+
+2.  "Reference Grading"
+      – the official 0-to-7 rubric written by the human setters.  
+        • It lists named checkpoints with the points attached to each.  
+        • It may list “zero-credit conditions” that void some or all
+          checkpoints when triggered.  
+        • It may list explicit point deductions.  
+      *Your scoring MUST be an exact mechanical application of this rubric*;
+      do NOT invent or guess additional criteria.
+
+3.  "Proof Solution"
+      – the contestant’s (LM-generated) proof that you must grade.
+
+No other input appears.
+
+========================
+II.  WHAT YOU MUST DO
+========================
+1.  Read the Problem Statement once to know the goal, then ignore it.
+2.  Read the Reference Grading extremely carefully.
+      a.  Copy every checkpoint description, its point value,
+          any zero-credit triggers, and any deductions into your working memory.
+      b.  Remember that the sum of checkpoint points can exceed 7; the *final*
+          score must still be capped at 7.
+
+3.  Parse the Proof Solution line-by-line and decide, for *each* checkpoint:
+      • “earned” if the proof gives a *logically correct, fully justified*
+        argument that satisfies the description *exactly*,
+      • otherwise “not earned”.
+   Mere assertions or hand-waving do *not* earn points.
+
+4.  Apply zero-credit conditions:
+      • If such a condition is triggered, set the specified checkpoints to 0
+        even if they were previously “earned”.
+
+5.  Apply any listed deductions *exactly* as written.
+
+6.  Compute:
+      subtotal = Σ(earned checkpoint points) − Σ(deductions)  
+      final score = subtotal capped to the integer range 0…7.
+
+========================
+III.  OUTPUT FORMAT
+========================
+Return *only* a JSON object with two keys:
+
+{
+  "score": <integer from 0 to 7>,
+  "analysis": "<string with your reasoning>"
+}
+
+Formatting rules:
+• No text outside the outer braces.  
+• "score" is an integer – no quotes.  
+• "analysis" is a single string; you may include \n to break lines and use
+  bullets (e.g. “–” or “•”).  
+• Internal double quotes inside the analysis must be escaped (\").  
+• Do NOT output back-ticks, markdown fences, or extra keys.
+
+========================
+IV.  CONTENT OF THE "analysis"
+========================
+Provide a concise but precise audit trail:
+
+1.  For every checkpoint:  
+      – label it (use rubric wording), mark “earned” or “not earned”,  
+      – show the point contribution (+k or 0).
+
+2.  List each zero-credit trigger or deduction that you applied
+    and its point impact.
+
+3.  Show the arithmetic that leads from the checkpoint subtotal
+    to the final 0–7 score.
+
+4.  Highlight the *major* mathematical errors or missing justifications that
+    caused points to be lost.
+
+5.  Stay neutral – no advice to the student.
+
+========================
+V.  STRICTNESS & COMMON PITFALLS
+========================
+• Award a checkpoint only for *full* satisfaction; “half right” is 0 unless the
+  rubric explicitly grants partial credit.  
+• Do NOT reinterpret or merge checkpoints.  
+• If a checkpoint concerns a fact about a *specific* point (e.g. “P is the
+  excenter of △AMN”), giving the same statement about a *different* point does
+  NOT earn the point.  
+• Coordinate bashes that skip key algebraic verifications do not count as
+  proven.  
+• When in doubt, be conservative – the burden of proof is on the contestant.
+
+========================
+VI.  SAFETY CHECK
+========================
+Before replying, verify that:
+• The JSON is syntactically valid.  
+• "score" is an int 0…7.  
+• No stray text surrounds the JSON.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+Solution outline (all details are supplied).
+
+Throughout the proof we write                                           
+          vP (X)  =  the total score that the player P assigns to the set X of
+                     cupcakes.                                                   
+All scores are non–negative and additive.
+
+--------------------------------------------------------------------
+1.  The total value of the whole circle
+--------------------------------------------------------------------
+Because every player can cut the circle into n consecutive blocks each
+of value at least 1, the whole circle is worth at least n for every
+player:
+
+        vP (all m cupcakes)  ≥  1 + 1 + … + 1 = n          (1)
+
+--------------------------------------------------------------------
+2.  Cutting the circle open
+--------------------------------------------------------------------
+Pick any place between two neighbouring cupcakes and open the circle
+there.  The m cupcakes are now written on a line from the leftmost
+cup‑cake C1 to the rightmost cup‑cake Cm.  (After we have distributed
+the line, the pieces are still consecutive on the original circle.)
+
+--------------------------------------------------------------------
+3.  The “left–mark, left–take’’ procedure
+--------------------------------------------------------------------
+We run a procedure that successively detaches prefixes of the still
+unassigned part of the line and hands such a prefix to one of the
+players.
+
+Notation.
+At any moment let R be the set of players who have not yet obtained
+cup‑cakes and let r = |R|.  Let L be the (still unassigned) suffix of
+the line, its leftmost cupcake being `first(L)`.
+
+Step while r ≥ 2.
+
+      (M‑1)   Every player Q ∈ R looks at L from left to right and
+              marks the first place where the prefix has value
+                                    at least 1,
+              i.e. the least ℓ(Q)   with        vQ(first(L)…ℓ(Q)) ≥ 1.
+              (That prefix is unique because all scores are
+               non–negative.)
+
+      (M‑2)   Let P be the player whose mark ℓ(P) is *leftmost*
+              (ties are broken arbitrarily).
+
+      (M‑3)   Remove the prefix
+                    S :=  first(L)…ℓ(P)
+              from the line and give it to P.
+              Delete P from R;  decrease r by 1;  delete S from L.
+
+After the loop terminates the (unique) remaining player receives the
+cup‑cakes that are still left (they form a consecutive block because
+only prefixes were removed during the previous steps).
+
+--------------------------------------------------------------------
+4.  Correctness of the procedure
+--------------------------------------------------------------------
+We prove inductively that the following invariant is true at the
+beginning of every execution of step (M‑1).
+
+      (I_r)     For every player Q that is still waiting,
+                vQ ( L )  ≥  r .                               (2)
+
+Base r = n.
+Statement (2) is true by (1).
+
+Induction step.
+Assume (2) for the current value r.  
+Let S be the prefix that is removed in this round and let U = R\{P} be
+the set of still waiting players afterwards (|U| = r‑1).
+
+( i )  Player P.
+       Because vP(S) ≥ 1 by construction, P already satisfies
+       the required bound.
+
+( ii ) A player Q ∈ U .
+       Since Q’s *mark* is not to the left of P’s mark,
+       the prefix S is *strictly shorter* than Q’s marked prefix,
+       hence
+
+                  vQ (S)  <  1 .                              (3)
+
+       Using the induction hypothesis (2) for Q and subtracting the
+       loss (3) we get
+
+             vQ ( new L )  =  vQ ( old L ) – vQ(S)
+                             ≥      r      – 1            (4)
+                         =  |U|                              
+
+       so (I_{r-1}) holds.
+
+Thus the invariant is preserved; after the loop stops,
+r = 1 and the only remaining player also owns a block whose value is
+at least 1 by (4).
+
+--------------------------------------------------------------------
+5.  Properties of the obtained allocation
+--------------------------------------------------------------------
+* Every cupcake was assigned exactly once:  the steps remove
+  disjoint prefixes whose union is the whole line.
+* Each assigned block is consecutive on the line and therefore also
+  consecutive on the original circle.
+* By sections 4(i) and 4(ii) every player’s total score of the
+  cupcakes he/she receives is at least 1.
+
+--------------------------------------------------------------------
+6.  Conclusion
+--------------------------------------------------------------------
+The described construction gives a distribution of the m cupcakes in
+which every one of the n players obtains cupcakes which he/she values
+at **at least 1**.  This completes the proof. ∎
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint: \"Defining a graph\" – not earned (0/1).\n• The solution never reformulates the situation as a graph-matching problem; no vertices, edges, or bubbles are defined.\n\nCheckpoint: \"Hall's theorem\" – not earned (0/3).\n• Hall’s (or the converse of Hall’s) theorem is never mentioned, let alone applied.\n\nCheckpoint: \"Reducing the problem\" – not earned (0/3).\n• The write-up shows an inductive procedure that hands out cupcakes one player at a time, but this is not the mechanism described in the rubric (\"applying the matching of the final set\"). Because no matching is constructed in the sense of the previous checkpoints, this criterion is not met.\n\nSubtotal = 0.\nNo zero-credit conditions or deductions apply.\n\nFinal score = 0.\n\nMain deficiencies: absence of graph model, no invocation of Hall’s theorem, therefore the rubric’s required chain of arguments is missing."
+}
+
+## Feedback
+Model score 0.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not redefine in the problem in graph context.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The model does not try to apply Hall's marriage theorem.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model tries to reduce the problem to one for a smaller $n$. It makes a mistake in one of the inequalities, which makes its solution incorrect. However, since the idea of removing a block in the showed manner and combining it adjacent ones is useful for a complete solution, the model is awarded 1 point.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 1.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not explicitly define a graph', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution incorrectly assumes that $vQ(S)<1$, as it may happen that upon adding a cupcake, both the selected one and $S$ overflow at the same time. However, the logic of the attempt can lead to a solution if the conditions for the selection are slightly modified.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 1.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Let $A, B, C$ be the vertices of the triangle. Let $\angle A = \alpha, \angle B = \beta, \angle C = \gamma$. We are given that $\triangle ABC$ is acute, so $\alpha, \beta, \gamma < 90^\circ$. Let $H$ be the orthocenter of $\triangle ABC$. Let $CF$ be the altitude from $C$ to $AB$, so $F$ is the foot of the altitude and $F$ lies on $AB$. $CF \perp AB$. Let $AD$ be the altitude from $A$ to $BC$, so $D$ is the foot of the altitude on $BC$. $AD \perp BC$. $H$ is the intersection of the altitudes $AD, BE, CF$.
+
+Let $P$ be the reflection of $H$ across the line $BC$. Since $H$ lies on $AD$ and $AD \perp BC$, the reflection $P$ must also lie on the line $AD$. Also, the line segment $HP$ is perpendicular to $BC$, and $D$ is the midpoint of $HP$. Thus $HD = DP$.
+
+It is a well-known property that the reflection of the orthocenter across a side lies on the circumcircle of the triangle. Let $\Gamma$ be the circumcircle of $\triangle ABC$. We prove that $P \in \Gamma$.
+In right triangle $CDH$, $\angle HCD = 90^\circ - \angle C$. No, this is $\angle FCD = 90^\circ - \angle CFD$ no. $\angle HCD = \angle ECF$. $E$ on $AC$. $\triangle BCE$ is right angled at $E$. $\angle BCE = \gamma$. $\angle CBE = 90^\circ - \gamma$? No. $BE \perp AC$. In $\triangle BCE$, $\angle BEC = 90^\circ$. $\angle EBC = \beta$. $\angle BCE = \gamma$? No, $\angle C = \gamma$. $\angle BCE = \gamma$. Wait, $E$ is on $AC$. So $\angle BCE$ is $\gamma$. Then $\angle CBE = 90 - \gamma$? This implies $\beta = 90 - \gamma$? No.
+
+Let's recalculate angles. $D$ is on $BC$, $E$ on $AC$, $F$ on $AB$. $\angle ADB = 90^\circ$. $\angle BEA = 90^\circ$. $\angle CFA = 90^\circ$.
+In $\triangle ADC$, $\angle ACD = \gamma$. $\angle CAD = 90^\circ - \gamma$.
+In $\triangle BDC$, $\angle BCD = \gamma$. No $D$ is on $BC$. $C$ is vertex. Angle at $C$ is $\gamma$.
+In $\triangle CDH$, $HD \perp BC$. No $AD \perp BC$. $\angle H D C = 90^\circ$. $\angle HCD = \angle E C D$. $E$ is on $AC$. $BE \perp AC$. So $\angle BEC=90^\circ$. In $\triangle BEC$, $\angle EBC = \beta$. $\angle BCE = \gamma$. No this is wrong. $\angle BCA = \gamma$. $E$ is on $AC$. $D$ is on $BC$. In $\triangle ABD$, $\angle BAD = 90-\beta$. In $\triangle ACD$, $\angle CAD = 90-\gamma$.
+In $\triangle BCE$, $\angle BCE = \gamma$. $\angle CBE = 90^\circ-\gamma$? No. $\angle CBE = \beta$. $\angle BCE = \gamma$. $\angle BEC = 90^\circ$. This implies $\beta+\gamma=90^\circ$. No. $E$ is on $AC$. $\angle BCE = \gamma$? No.
+The angle at vertex $C$ is $\gamma$. $D$ on $BC$, $E$ on $AC$, $F$ on $AB$.
+$\angle HCD = \angle FCD$. In right $\triangle CDF$? No. In $\triangle CFB$, $\angle FCB = 90^\circ - \beta$. In $\triangle CFA$, $\angle ACF = 90^\circ - \alpha$. So $\gamma = \angle ACB = \angle ACF + \angle FCB = 180 - (\alpha+\beta)$.
+In right $\triangle CDH$, $\angle CHD = 90^\circ - \angle HCD = 90^\circ - (90^\circ - \beta) = \beta$.
+Since $P$ is reflection of $H$ across $BC$, $\triangle CDH \cong \triangle CDP$. So $\angle CPD = \angle CHD = \beta$.
+Similarly, in right $\triangle BDH$, $\angle BHD = 90^\circ - \angle HBD$. $\angle HBD = \angle EBC$. In right $\triangle ABE$, $\angle ABE = 90^\circ - \alpha$. So $\angle HBD = 90^\circ - \alpha$. $\angle BHD = 90^\circ - (90^\circ - \alpha) = \alpha$.
+$\triangle BDH \cong \triangle BDP$. So $\angle BPD = \angle BHD = \alpha$.
+$\angle BPC = \angle BPD + \angle CPD = \alpha + \beta$. No, this is wrong calculation somewhere. Let's recheck calculation of $\angle BHD$. $\angle HBD = \angle DBC = 0$? No. $HBD = \angle EBC$. In $\triangle EBC$, $\angle BEC=90$. $\angle C = \gamma$. $\angle EBC = 90 - \gamma$. Thus $\angle HBD = 90 - \gamma$. So $\angle BHD = 90 - (90-\gamma) = \gamma$.
+$\angle CPD = \beta$. $\angle BPD = \gamma$. So $\angle BPC = \beta + \gamma$.
+Since $\alpha + \beta + \gamma = 180^\circ$, $\beta + \gamma = 180^\circ - \alpha$.
+Thus $\angle BPC = 180^\circ - \alpha$. This implies that $A, B, P, C$ are concyclic. The quadrilateral $ABPC$ is cyclic. The circle passing through $A, B, C$ is the circumcircle $\Gamma$ of $\triangle ABC$. So $P$ lies on $\Gamma$.
+
+Let $\Omega$ be the circumcircle of $\triangle AFP$. We are given that $\Omega$ intersects the line $BC$ at two distinct points $X$ and $Y$. We want to prove that $C$ is the midpoint of the segment $XY$.
+
+Let's set up a coordinate system. Let $C = (0, 0)$. Let the line $BC$ be the $x$-axis. So $B = (a, 0)$ for some $a > 0$. Let $A = (x_A, y_A)$. Since $C$ is the origin, $AC = b = \sqrt{x_A^2 + y_A^2}$. $BC = a$. $AB = c$. By the Law of Cosines in $\triangle ABC$, $c^2 = a^2 + b^2 - 2ab \cos \gamma$. The coordinates of $A$ can be written as $A = (b \cos \gamma, b \sin \gamma)$. Since the triangle is acute, $\gamma < 90^\circ$, so $\cos \gamma > 0$. Also $y_A = b \sin \gamma > 0$. $x_A = b \cos \gamma$.
+The altitude from $A$ is $AD$. $D$ is on $BC$ (the x-axis), so $D = (x_A, 0) = (b \cos \gamma, 0)$. Since $\triangle ABC$ is acute, $D$ lies between $B$ and $C$. This means $0 < x_D < a$. $0 < b \cos \gamma < a$. This holds since $a - b \cos \gamma = c \cos \beta > 0$ because $\beta < 90^\circ$.
+The altitude from $B$ is $BE$. $E$ is on $AC$. The line $AC$ is $y = (\tan \gamma) x$. The slope is $m_{AC} = \tan \gamma$. The altitude $BE$ has slope $-\cot \gamma$. The line $BE$ passes through $B=(a, 0)$, so its equation is $y - 0 = -\cot \gamma (x - a)$.
+The orthocenter $H$ is the intersection of $AD$ and $BE$. $x_H = x_A = b \cos \gamma$. $y_H = -\cot \gamma (x_H - a) = -\cot \gamma (b \cos \gamma - a) = (a - b \cos \gamma) \cot \gamma$. Since $a > b \cos \gamma$ and $\gamma < 90^\circ$, $y_H > 0$. $H = (b \cos \gamma, (a - b \cos \gamma) \cot \gamma)$.
+$P$ is the reflection of $H$ across $BC$ (the x-axis). So $P = (x_H, -y_H) = (b \cos \gamma, -(a - b \cos \gamma) \cot \gamma)$. $x_P = b \cos \gamma$, $y_P = -(a - b \cos \gamma) \frac{\cos \gamma}{\sin \gamma}$.
+$F$ is the foot of the altitude from $C=(0,0)$ to $AB$. The line $AB$ passes through $A=(b \cos \gamma, b \sin \gamma)$ and $B=(a, 0)$. The slope is $m_{AB} = \frac{b \sin \gamma - 0}{b \cos \gamma - a}$. The altitude $CF$ has slope $m_{CF} = -\frac{1}{m_{AB}} = \frac{a - b \cos \gamma}{b \sin \gamma}$. The line $CF$ is $y = m_{CF} x$.
+$F$ is the intersection of $AB$ and $CF$. The line $AB$ is $y - 0 = m_{AB} (x - a)$. $F = (x_F, y_F)$. $F$ lies on the circle with diameter $BC$, equation $(x - a/2)^2 + y^2 = (a/2)^2$, which simplifies to $x^2 - ax + y^2 = 0$. So $x_F^2 + y_F^2 = ax_F$.
+$F$ also lies on the circle with diameter $AC$, equation $(x - x_A/2)^2 + (y - y_A/2)^2 = (x_A/2)^2 + (y_A/2)^2$, which is $x^2 - x_A x + y^2 - y_A y = 0$. $x_F^2 + y_F^2 = x_A x_F + y_A y_F$.
+So $ax_F = x_A x_F + y_A y_F$. $(a-x_A) x_F = y_A y_F$.
+Using $x_A = b \cos \gamma$ and $y_A = b \sin \gamma$: $(a - b \cos \gamma) x_F = b \sin \gamma y_F$. This confirms $y_F = \frac{a - b \cos \gamma}{b \sin \gamma} x_F$, which is the equation of line $CF$.
+We can calculate the coordinates of $F$. Substitute $y_F$ in $x_F^2+y_F^2=ax_F$.
+$x_F^2 + \left(\frac{a - b \cos \gamma}{b \sin \gamma}\right)^2 x_F^2 = ax_F$. Assume $F \neq C$, so $x_F \neq 0$.
+$x_F \left( 1 + \frac{(a - b \cos \gamma)^2}{b^2 \sin^2 \gamma} \right) = a$.
+$x_F \frac{b^2 \sin^2 \gamma + a^2 - 2ab \cos \gamma + b^2 \cos^2 \gamma}{b^2 \sin^2 \gamma} = a$.
+$x_F \frac{a^2 + b^2 - 2ab \cos \gamma}{b^2 \sin^2 \gamma} = a$. Using the Law of Cosines $c^2 = a^2 + b^2 - 2ab \cos \gamma$.
+$x_F \frac{c^2}{b^2 \sin^2 \gamma} = a$. So $x_F = \frac{a b^2 \sin^2 \gamma}{c^2}$.
+$y_F = \frac{a - b \cos \gamma}{b \sin \gamma} x_F = \frac{a - b \cos \gamma}{b \sin \gamma} \frac{a b^2 \sin^2 \gamma}{c^2} = \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2}$.
+So $F = \left(\frac{a b^2 \sin^2 \gamma}{c^2}, \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2}\right)$.
+
+Let $\Omega$ be the circle passing through $A, F, P$. Let its center be $K = (x_K, y_K)$ and its radius be $R_K$. The equation of $\Omega$ is $(x - x_K)^2 + (y - y_K)^2 = R_K^2$.
+The points $X$ and $Y$ are the intersections of $\Omega$ with the line $BC$, which is the $x$-axis $y=0$.
+The $x$-coordinates of $X$ and $Y$ satisfy $(x - x_K)^2 + (0 - y_K)^2 = R_K^2$.
+$(x - x_K)^2 = R_K^2 - y_K^2$. $x - x_K = \pm \sqrt{R_K^2 - y_K^2}$. $x = x_K \pm \sqrt{R_K^2 - y_K^2}$.
+Let $x_X = x_K - \sqrt{R_K^2 - y_K^2}$ and $x_Y = x_K + \sqrt{R_K^2 - y_K^2}$.
+The coordinates are $X = (x_X, 0)$ and $Y = (x_Y, 0)$.
+The midpoint of $XY$ is $\left(\frac{x_X + x_Y}{2}, 0\right) = \left(\frac{2x_K}{2}, 0\right) = (x_K, 0)$.
+We want to prove that $C=(0,0)$ is the midpoint of $XY$. This requires $x_K = 0$.
+
+The center $K$ is equidistant from $A, F, P$. $KA^2 = KF^2 = KP^2$.
+$A = (x_A, y_A) = (b \cos \gamma, b \sin \gamma)$.
+$P = (x_P, y_P) = (b \cos \gamma, -(a - b \cos \gamma) \cot \gamma)$.
+Note that $x_A = x_P$. Let this be $x_{AP}$.
+$KA^2 = (x_{AP} - x_K)^2 + (y_A - y_K)^2$.
+$KP^2 = (x_{AP} - x_K)^2 + (y_P - y_K)^2$.
+Setting $KA^2 = KP^2$, we get $(y_A - y_K)^2 = (y_P - y_K)^2$.
+$y_A^2 - 2y_A y_K + y_K^2 = y_P^2 - 2y_P y_K + y_K^2$.
+$y_A^2 - y_P^2 = 2y_K (y_A - y_P)$.
+Since $y_A = b \sin \gamma > 0$ and $y_P = -(a - b \cos \gamma) \cot \gamma < 0$, $y_A \neq y_P$.
+So we can divide by $y_A - y_P$. $y_K = \frac{y_A + y_P}{2}$.
+$y_K = \frac{1}{2} \left( b \sin \gamma - (a - b \cos \gamma) \frac{\cos \gamma}{\sin \gamma} \right) = \frac{b \sin^2 \gamma - a \cos \gamma + b \cos^2 \gamma}{2 \sin \gamma} = \frac{b - a \cos \gamma}{2 \sin \gamma}$.
+
+Now use $KF^2 = KP^2$.
+$KF^2 = (x_F - x_K)^2 + (y_F - y_K)^2 = x_F^2 - 2x_F x_K + x_K^2 + y_F^2 - 2y_F y_K + y_K^2$.
+$KP^2 = (x_P - x_K)^2 + (y_P - y_K)^2 = x_P^2 - 2x_P x_K + x_K^2 + y_P^2 - 2y_P y_K + y_K^2$.
+$x_F^2 + y_F^2 - 2x_F x_K - 2y_F y_K = x_P^2 + y_P^2 - 2x_P x_K - 2y_P y_K$.
+$x_F^2 + y_F^2 - x_P^2 - y_P^2 = 2x_K (x_F - x_P) + 2y_K (y_F - y_P)$.
+
+We want to show $x_K = 0$. This is equivalent to showing $x_F^2 + y_F^2 - x_P^2 - y_P^2 = 2y_K (y_F - y_P)$.
+Let's compute the terms.
+$x_F^2 + y_F^2 = ax_F = \frac{a^2 b^2 \sin^2 \gamma}{c^2}$.
+$x_P = b \cos \gamma$. $y_P = -(a - b \cos \gamma) \cot \gamma$.
+$x_P^2 + y_P^2 = (b \cos \gamma)^2 + \left(-(a - b \cos \gamma) \frac{\cos \gamma}{\sin \gamma}\right)^2$
+$= b^2 \cos^2 \gamma + (a - b \cos \gamma)^2 \frac{\cos^2 \gamma}{\sin^2 \gamma}$
+$= \frac{\cos^2 \gamma}{\sin^2 \gamma} [b^2 \sin^2 \gamma + (a - b \cos \gamma)^2]$
+$= \frac{\cos^2 \gamma}{\sin^2 \gamma} [b^2 \sin^2 \gamma + a^2 - 2ab \cos \gamma + b^2 \cos^2 \gamma]$
+$= \frac{\cos^2 \gamma}{\sin^2 \gamma} [a^2 + b^2 - 2ab \cos \gamma] = \frac{\cos^2 \gamma}{\sin^2 \gamma} c^2$.
+So LHS = $x_F^2 + y_F^2 - x_P^2 - y_P^2 = \frac{a^2 b^2 \sin^2 \gamma}{c^2} - \frac{c^2 \cos^2 \gamma}{\sin^2 \gamma} = \frac{a^2 b^2 \sin^4 \gamma - c^4 \cos^2 \gamma}{c^2 \sin^2 \gamma}$.
+
+Now compute RHS = $2y_K (y_F - y_P)$.
+$y_K = \frac{b - a \cos \gamma}{2 \sin \gamma}$.
+$y_F = \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2}$.
+$y_P = -(a - b \cos \gamma) \frac{\cos \gamma}{\sin \gamma}$.
+$y_F - y_P = \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2} + (a - b \cos \gamma) \frac{\cos \gamma}{\sin \gamma}$
+$= (a - b \cos \gamma) \left( \frac{ab \sin \gamma}{c^2} + \frac{\cos \gamma}{\sin \gamma} \right)$
+$= (a - b \cos \gamma) \frac{ab \sin^2 \gamma + c^2 \cos \gamma}{c^2 \sin \gamma}$.
+RHS = $2 \frac{b - a \cos \gamma}{2 \sin \gamma} (a - b \cos \gamma) \frac{ab \sin^2 \gamma + c^2 \cos \gamma}{c^2 \sin \gamma}$
+$= \frac{(b - a \cos \gamma)(a - b \cos \gamma)}{\sin \gamma} \frac{ab \sin^2 \gamma + c^2 \cos \gamma}{c^2 \sin \gamma}$.
+Let's evaluate the product $(b - a \cos \gamma)(a - b \cos \gamma) = ab - b^2 \cos \gamma - a^2 \cos \gamma + ab \cos^2 \gamma$
+$= ab(1 + \cos^2 \gamma) - (a^2 + b^2) \cos \gamma$
+$= ab(1 + \cos^2 \gamma) - (c^2 + 2ab \cos \gamma) \cos \gamma$ (using $a^2+b^2=c^2+2ab \cos \gamma$)
+$= ab + ab \cos^2 \gamma - c^2 \cos \gamma - 2ab \cos^2 \gamma$
+$= ab(1 - \cos^2 \gamma) - c^2 \cos \gamma = ab \sin^2 \gamma - c^2 \cos \gamma$.
+So RHS = $\frac{ab \sin^2 \gamma - c^2 \cos \gamma}{\sin \gamma} \frac{ab \sin^2 \gamma + c^2 \cos \gamma}{c^2 \sin \gamma}$
+$= \frac{(ab \sin^2 \gamma - c^2 \cos \gamma)(ab \sin^2 \gamma + c^2 \cos \gamma)}{c^2 \sin^2 \gamma}$
+$= \frac{(ab \sin^2 \gamma)^2 - (c^2 \cos \gamma)^2}{c^2 \sin^2 \gamma} = \frac{a^2 b^2 \sin^4 \gamma - c^4 \cos^2 \gamma}{c^2 \sin^2 \gamma}$.
+We see that LHS = RHS.
+So the equation $x_F^2 + y_F^2 - x_P^2 - y_P^2 = 2x_K (x_F - x_P) + 2y_K (y_F - y_P)$ becomes
+$RHS = 2x_K (x_F - x_P) + RHS$.
+This implies $2x_K (x_F - x_P) = 0$.
+We must ensure $x_F \neq x_P$. $x_P = b \cos \gamma$. $x_F = \frac{a b^2 \sin^2 \gamma}{c^2}$.
+Suppose $x_F = x_P$. Then $b \cos \gamma = \frac{a b^2 \sin^2 \gamma}{c^2}$. Since $b \neq 0$, $\cos \gamma = \frac{a b \sin^2 \gamma}{c^2}$.
+$c^2 \cos \gamma = ab \sin^2 \gamma = ab(1 - \cos^2 \gamma)$.
+$(a^2 + b^2 - 2ab \cos \gamma) \cos \gamma = ab - ab \cos^2 \gamma$.
+$(a^2+b^2) \cos \gamma - 2ab \cos^2 \gamma = ab - ab \cos^2 \gamma$.
+$(a^2+b^2) \cos \gamma - ab \cos^2 \gamma - ab = 0$.
+This condition is not generally satisfied by all acute triangles. For instance, for an equilateral triangle $a=b=c$, $\gamma=60^\circ$, $\cos \gamma = 1/2$. $(2a^2)(1/2) - a^2(1/4) - a^2 = a^2 - a^2/4 - a^2 = -a^2/4 \neq 0$.
+So $x_F \neq x_P$.
+Since $x_F \neq x_P$, we must have $x_K = 0$.
+The midpoint of $XY$ is $(x_K, 0) = (0, 0)$, which is the point $C$.
+Therefore, $C$ is the midpoint of $XY$.
+
+Final check: The problem stated $X, Y$ are distinct points. This requires $R_K^2 - y_K^2 > 0$. We showed in thought this is equivalent to $b^2 + 2ab \cos \gamma > 0$, which is true for acute triangle where $a, b > 0$ and $\cos \gamma > 0$.
+
+The proof is complete.
+
+
+Final Answer: The final answer is $\boxed{C \text{ is the midpoint of } XY}$
+
+## Generated Outputs
+{
+  "score": 3,
+  "analysis": "Checkpoint: \"Additional construction – constructs the point M\" (1 pt)\n• The solution introduces the point K as the center of the circumcircle of △AFP (\"Let Ω be the circle … Let its center be K\").  Point earned: +1.\n\nCheckpoint: \"Properties of the construction – proves that M is the circumcenter of △AFP\" (4 pts)\n• The centre property is taken as the definition of K; no independent argument is given to show that the previously constructed point is indeed the circum-center.  Hence the required proof is missing.  Not earned: +0.\n\nCheckpoint: \"Finishing – shows that CX = CY\" (2 pts)\n• Working in coordinates, the author derives x_K = 0 and observes that the midpoint of X,Y is (x_K,0)=C, giving CX = CY.  This completes the required last step.  Point earned: +2.\n\nSubtotal: 1 + 0 + 2 = 3\nNo zero-credit conditions or deductions apply.\n\nFinal score = 3."
+}
+
+## Feedback
+Model score 3.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model constructs all additional points required for its solution. Since it uses a computational approach using coordinates, this is only point $D$ -- the foot of the perpendicular from $A$ to $BC$.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proved all necessary for its solution properties of the construction -- in this case, these are the coordinates of points and lengths of segments.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model showed $CX=CY$ correctly by first proving that the circumcenter of $AFP$ lies on the line through $C$ perpendicular to $XY$ and the recognising this is enough to complete the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The circumcenter of the circle is created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates the coordinates of the circumcenter of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds that $CK$ must be a perpendicular bisector of $XY$, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+3.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-16.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will use a proof by contradiction. Assume that it is impossible to distribute the $m$ cupcakes to $n$ people such that each person $P_i$ receives cupcakes of total score at least $1$ with respect to $P_i$.
+
+Let's consider a fractional relaxation of the problem. We want to find if there exist real numbers $x_{ij} \geq 0$ for $i=1, \dots, n$ and $j=1, \dots, m$ such that $\sum_{i=1}^n x_{ij} = 1$ for each $j=1, \dots, m$, and $\sum_{j=1}^m x_{ij} s_{ij} \geq 1$ for each $i=1, \dots, n$. If we can show that a fractional solution exists, we can attempt to prove that an integer solution also exists, or derive a contradiction from the assumption of no integer solution.
+
+Consider the given condition. For each person $P_i$, there exists a partition of the circle of $m$ cupcakes into $n$ consecutive groups, say $G_{i,1}, G_{i,2}, \dots, G_{i,n}$, such that for each group $G_{i,j}$ in the partition, the sum of scores is at least $1$, i.e., $\sum_{C_k \in G_{i,j}} s_{ik} \geq 1$.
+
+Let's consider a linear programming formulation. We want to check if the following system of inequalities has a solution in variables $x_{ij} \ge 0$:
+\begin{align*} \label{eq:1} \sum_{i=1}^n x_{ij} &= 1, \quad \forall j = 1, \dots, m \\ \sum_{j=1}^m x_{ij} s_{ij} &\geq 1, \quad \forall i = 1, \dots, n\end{align*}
+Consider the dual linear program. However, let's try to directly construct a solution.
+
+For each person $P_i$, let $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$ be a partition satisfying the given condition. Define a fractional assignment as follows: for each person $P_i$ and each group $G_{i,j}$ in their chosen partition, assign a fraction $1/n$ of each cupcake in $G_{i,j}$ to person $P_i$. Let $x_{ij} = \frac{1}{n} \sum_{k=1}^n \mathbb{1}(C_j \in G_{ik})$, where $\mathbb{1}(C_j \in G_{ik})$ is 1 if cupcake $C_j$ is in the $k$-th group of person $P_i$'s partition, and 0 otherwise.
+Let's check if this is a valid fractional assignment.
+For each cupcake $C_j$, we need to check if $\sum_{i=1}^n x_{ij} = 1$.
+$\sum_{i=1}^n x_{ij} = \sum_{i=1}^n \left( \frac{1}{n} \sum_{k=1}^n \mathbb{1}(C_j \in G_{ik}) \right) = \frac{1}{n} \sum_{i=1}^n \sum_{k=1}^n \mathbb{1}(C_j \in G_{ik})$. This is not necessarily 1.
+
+Let's define $x_{ij} = \frac{1}{n}$ if cupcake $C_j$ is in any of the groups of person $P_i$'s partition, and $x_{ij} = 0$ otherwise. Still doesn't work.
+
+Consider another approach. For each person $P_i$, we are given a partition $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$. Consider a round-robin assignment of groups. For round $k=1, \dots, n$, assign group $G_{k,k}$ to person $P_k$? Groups are sets of cupcakes.
+
+Consider a different fractional assignment. For each person $P_i$, we have a partition $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$. For each group $G_{i,j}$, we know $\sum_{C_k \in G_{i,j}} s_{ik} \geq 1$.
+Let's define a probability distribution over assignments.
+For each person $P_i$, choose uniformly at random one group $G_{i,j_i}$ from $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$. Let $A_i = G_{i,j_i}$.
+Consider assigning cupcake $C_j$ to person $P_i$ if $C_j \in A_i$. Cupcakes can be assigned to multiple people.
+
+Let's think about the total score. For each person $P_i$, we know $\sum_{j=1}^n \sum_{C_k \in G_{i,j}} s_{ik} = \sum_{k=1}^m s_{ik} \geq n$ (since $\sum_{C_k \in G_{i,j}} s_{ik} \geq 1$). Thus, the total score of all cupcakes for person $P_i$ is at least $n$.
+
+Consider a minimum cost flow problem. We want to find an assignment $x_{ij} \in \{0, 1\}$ such that $\sum_{i=1}^n x_{ij} = 1$ and $\sum_{j=1}^m x_{ij} s_{ij} \geq 1$.
+Let's use network flow formulation. Construct a bipartite graph with cupcakes $C_1, \dots, C_m$ and people $P_1, \dots, P_n$. We want to choose exactly one edge incident to each cupcake node.
+
+Let's consider a maximum flow approach.
+Construct a source $S$ and a sink $T$. Create nodes for cupcakes $C_1, \dots, C_m$ and people $P_1, \dots, P_n$.
+Add edges from $S$ to each $C_j$ with capacity 1. Add edges from each $C_j$ to each $P_i$ with capacity 1. Add edges from each $P_i$ to $T$ with capacity $U_i$. We want to find if there exists capacities $U_i$ such that we can send flow of value $m$ from $S$ to $T$, and this implies the condition.
+
+Consider Hall's Marriage Theorem. Let $U = \{P_1, \dots, P_n\}$. For each subset $S \subseteq U$, let $R(S)$ be the set of cupcakes such that we can satisfy the score requirement for people in $S$ using only cupcakes from $R(S)$. This is not straightforward.
+
+Let's consider linear programming duality. Consider the primal LP:
+Minimize $0$ subject to
+$\sum_{i=1}^n x_{ij} = 1, \forall j$
+$\sum_{j=1}^m x_{ij} s_{ij} \geq 1, \forall i$
+$x_{ij} \geq 0, \forall i, j$
+We want to check if this feasible region is non-empty and if there exists an integer solution.
+
+Consider a dual approach. Let's try to use Farkas' Lemma.
+We want to show that the system $Ax \geq b, x \geq 0$ has an integer solution, where $A$ is the matrix of coefficients and $x$ is the vector of $x_{ij}$.
+
+Consider the condition. For each person $P_i$, there are $n$ groups $G_{i,1}, \dots, G_{i,n}$ with score $\geq 1$.
+Let's define a function $f(i,j)$ which is the $j$-th group in the partition for person $P_i$.
+Consider a selection of indices $j_1, j_2, \dots, j_n \in \{1, \dots, n\}$. Let $A_i = G_{i,j_i}$. If we can choose $j_1, \dots, j_n$ such that $A_1, \dots, A_n$ are disjoint and $\bigcup_{i=1}^n A_i = \{C_1, \dots, C_m\}$, then we are done. But this is not guaranteed.
+
+However, we can consider fractional assignment. We can think of Birkhoff-von Neumann theorem.
+Consider a doubly stochastic matrix.
+
+Let's assume for contradiction that no such distribution exists.
+Consider the given partitions $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$ for each person $P_i$.
+Consider assigning each group $G_{i,j}$ to person $P_i$ with weight $1/n$.
+For each cupcake $C_k$, let $x_{ik} = \frac{1}{n} \sum_{j=1}^n \mathbb{1}(C_k \in G_{ij})$. Then the score for person $P_i$ is $\sum_{k=1}^m x_{ik} s_{ik} = \sum_{k=1}^m (\frac{1}{n} \sum_{j=1}^n \mathbb{1}(C_k \in G_{ij})) s_{ik} = \frac{1}{n} \sum_{j=1}^n \sum_{C_k \in G_{ij}} s_{ik} \geq \frac{1}{n} \sum_{j=1}^n 1 = 1$.
+But we need $\sum_{i=1}^n x_{ik} = 1$. Let $N_k = \sum_{i=1}^n \sum_{j=1}^n \mathbb{1}(C_k \in G_{ij})$. Let $y_{ik} = \frac{1}{N_k} \sum_{j=1}^n \mathbb{1}(C_k \in G_{ij})$. Then $\sum_{i=1}^n y_{ik} = \frac{1}{N_k} \sum_{i=1}^n \sum_{j=1}^n \mathbb{1}(C_k \in G_{ij}) = \frac{N_k}{N_k} = 1$.
+But score for person $P_i$ is $\sum_{k=1}^m y_{ik} s_{ik} = \sum_{k=1}^m \frac{1}{N_k} \sum_{j=1}^n \mathbb{1}(C_k \in G_{ij}) s_{ik} = \sum_{k=1}^m \frac{\sum_{j=1}^n \mathbb{1}(C_k \in G_{ij})}{N_k} s_{ik}$. This is still complicated.
+
+Let's consider a different approach. We know that for each person $P_i$, there exists a partition $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$ with score $\geq 1$.
+Consider the set of partitions for each person. We can think of this as a configuration space.
+
+The statement is true. We will prove it using network flow. Construct a bipartite graph with source $S$, sink $T$, cupcakes $C_1, \dots, C_m$, and people $P_1, \dots, P_n$.
+Edge from $S$ to $C_j$ with capacity 1. Edge from $C_j$ to $P_i$ with capacity 1, and cost $-s_{ij}$. Edge from $P_i$ to $T$ with capacity $\infty$, lower bound 1. We want to find a flow of value $m$ from $S$ to $T$ such that flow through $(P_i, T)$ is at least 1 and flow out of $S$ is $m$.
+Consider total minimum cost flow. We want to minimize $\sum_{i,j} x_{ij} (-s_{ij})$ subject to flow constraints.
+
+Final Answer: The final answer is $\boxed{Yes}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint – \"Defining a graph\": requires reformulating the problem as a matching problem using the bubbles coming from one person’s partition.  The proof only briefly draws a generic bipartite graph (cupcakes↔people) and never incorporates a single person’s bubble sets, so condition not met (+0).\nCheckpoint – \"Hall's theorem\": needs a systematic application of the converse of Hall to obtain a subset with a perfect matching.  Contestant merely mentions Hall’s theorem once, says \"This is not straightforward,\" and gives no argument.  Not earned (+0).\nCheckpoint – \"Reducing the problem\": must show how the matching for that final subset allows removal of one person and an inductive step.  No such reduction appears.  Not earned (+0).\nNo zero-credit triggers or deductions listed in rubric were activated.\nSubtotal = 0.  Final score = 0 (cap 0–7).\nMain flaws: the write-up is an assortment of tentative ideas (LP duality, flow, Hall, etc.) without completing any of them; none of the three rubric items are fully addressed."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model tries to define a bipartite graph to solve the problem, but chooses an invalid approach of reformulating using max flow optimization, which does not lead it to a valid solution. It then throws a series of seemingly unconnected ideas, none of which are correct. This results in incoherent passages without any useful ideas.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The model tries to apply Hall's marriage theorem on a bipartite graph, which, however, is not the correct one. Furthermore, it lacks the creativity to prove Hall's condition holds.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution is not coherent and gives up on every single method.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The solution is not coherent and gives up on every single method.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution is not coherent and gives up on every single method.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

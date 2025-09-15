@@ -1,0 +1,664 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”
+
+TASK OVERVIEW
+─────────────
+For ONE language-model proof you will decide, **strictly using the 0–7 rubric supplied in the input**, how many points it earns.
+
+INPUT (always the same three blocks)
+1. Problem Statement          – the Olympiad/contest problem being solved.
+2. Reference Grading Rubric   – a checkpoint marking scheme created for this problem.
+   • Each checkpoint lists a title, a maximum point value, and what must be shown.
+   • It may list zero-credit conditions or extra deductions.
+3. Proof Solution             – the candidate proof produced by another LLM.
+
+OUTPUT (STRICT)
+Return exactly one JSON object, no markdown fences:
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+“analysis” STRING FORMAT
+• One line for every rubric checkpoint, in the order they appear:
+  “<checkpoint title>: +<earned>/<max> — <very short justification>”
+  Example: “Connectivity of construction: +3/3 — argument is complete and correct.”
+• After the checkpoint lines mention any zero-credit clauses triggered or deductions applied.
+• Finish with: “Subtotal: <points>. Final score: <score>.”
+  <points> is Σ earned − Σ deductions, then clamped to 0…7.
+Use “\n” for internal new lines; do NOT insert actual line breaks in the JSON.
+
+GRADING RULES
+─────────────
+1. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+2. Read the proof carefully. For each checkpoint decide:
+   – FULLY satisfied ⇒ award full points.  
+   – Otherwise ⇒ 0 points. No partial credit unless the rubric itself subdivides.  
+   – Do NOT be generous. When in doubt, give 0.
+3. Apply every zero-credit clause or deduction exactly as written.  
+4. Do not invent new checkpoints, do not change point values.  
+5. If the proof’s final claim is wrong, every checkpoint depending on that claim earns 0.  
+6. The final JSON must be syntactically valid: two keys only, score an integer, no trailing commas.
+
+COMMON PITFALLS
+• Never award credit for ideas the rubric does not mention.  
+• Do not “improve” or reinterpret the rubric.  
+• Do not explain writing style, length, etc. – only rubric compliance.  
+• Incorrect JSON or extra commentary outside the object → automatic 0.
+
+WORKFLOW SUMMARY
+1) Parse the rubric ➟ build a checklist of checkpoints, zero-credit clauses, deductions.  
+2) Examine the proof once for structure, then check each requirement carefully.  
+3) Record earned points, subtract deductions, clamp 0…7.  
+4) Prepare the concise “analysis” string exactly as specified.  
+5) Output ONLY the JSON object.
+
+Follow these instructions to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+A proper divisor of a positive integer $N$ is a positive divisor of $N$ other than $N$ itself.
+The infinite sequence $a_1, a_2, \cdots$ consists of positive integers, each of which has at least three proper divisors. For each $n \geqslant 1$, the integer $a_{n+1}$ is the sum of the three largest proper divisors of $a_n$.
+Determine all possible values of $a_1$.
+
+### model_solution
+Below we write  
+\(f(N)=\) “the sum of the three largest proper divisors of \(N\)’’  
+and, for a positive integer \(N\),
+
+ \(v_2(N)=\) the exponent of \(2\) in the factorisation of \(N\),  
+ \(v_3(N)=\) the exponent of \(3\) in the factorisation of \(N\).
+
+(The word “proper’’ always means “different from \(N\) itself’’.)
+
+We must decide for which positive integers \(a_1\) the sequence
+
+\[
+a_{n+1}=f(a_n)\qquad (n\ge 1)
+\]
+
+can be constructed so that every term possesses at least three proper
+divisors (hence at least four divisors in all).
+
+--------------------------------------------------------------------
+1.  Two simple but crucial formulae
+--------------------------------------------------------------------
+
+Lemma 1  
+If \(2\parallel N\) (i.e. \(v_2(N)=1\)), if \(3\mid N\) and \(5\nmid N\),
+then  
+
+\[
+f(N)=N .
+\]
+
+Proof.  
+Since \(v_2(N)=1\) the smallest divisors \(>1\) are \(2\) and, because
+\(3\mid N\), also \(3\).
+The third smallest proper divisor is \(6\) unless \(6=N\); in the
+latter case it is \(1\).  In either event
+
+\[
+f(N)=\frac N2+\frac N3+\frac N6
+     =\frac{3N+2N+N}{6}=N.\qquad\square
+\]
+
+Lemma 2  
+If \(v_2(N)\ge 2\) and \(3\mid N\) then  
+
+\[
+f(N)=\frac{13}{12}\,N.
+\]
+
+Proof.  
+Now the three smallest proper divisors are \(2,3,4\); whence
+
+\[
+f(N)=\frac N2+\frac N3+\frac N4
+     =\Bigl(\frac12+\frac13+\frac14\Bigr)N
+     =\frac{13}{12}\,N.\qquad\square
+\]
+
+--------------------------------------------------------------------
+2.  When can the sequence be infinite?
+--------------------------------------------------------------------
+
+We show first that an *infinite* admissible sequence must in fact be
+eventually constant, and that its final value satisfies the condition
+of Lemma 1.
+
+Proposition 1  
+If \((a_n)\) is an admissible infinite sequence, then there is an index
+\(s\) such that \(a_{s+1}=a_s\); moreover that constant value is
+divisible by \(3\), is not divisible by \(5\), and satisfies
+\(v_2(a_s)=1\).
+
+Proof.  
+Write \(u_n=v_2(a_n)\).  
+Whenever \(u_n\ge 2\) Lemma 2 gives \(a_{n+1}=\dfrac{13}{12}a_n\); in
+particular \(u_{n+1}=u_n-2\).
+Therefore, after at most \(\lceil u_1/2\rceil\) steps, a term \(a_t\)
+with \(u_t\le 1\) occurs.
+
+• If \(u_t=0\) (i.e. \(a_t\) is odd), then the three *smallest* proper
+divisors are at least \(3,5,7\); hence
+\(a_{t+1}\le a_t\bigl(\tfrac13+\tfrac15+\tfrac17\bigr)<a_t\).
+The value of the sequence would then decrease strictly each time it
+became odd, so from some point on the numbers could not all stay
+composite with at least four divisors – contradiction.  
+Thus \(u_t\neq 0\); i.e. \(u_t=1\).
+
+• If \(u_t=1\) but \(3\nmid a_t\), then the smallest proper divisors are
+\(2,p,q\,(p\ge 3)\); one checks
+\(\tfrac12+\tfrac1p+\tfrac1q<1\), so again \(a_{t+1}<a_t\) and the same
+contradiction is reached.  Hence \(3\mid a_t\).
+
+• Finally, if \(5\mid a_t\), then the three smallest proper divisors are
+\(2,3,5\) and \(a_{t+1}=a_t\cdot\frac{31}{30}\); here the factor
+\(\frac{31}{30}\) removes the only power of \(2\) and of \(3\) contained
+in \(a_t\), so \(a_{t+1}\) becomes odd – again impossible by the first
+bullet.  Therefore \(5\nmid a_t\).
+
+Thus \(a_t\) satisfies the hypotheses of Lemma 1, so \(a_{t+1}=a_t\),
+and the sequence is constant from that point on. ∎
+
+
+
+--------------------------------------------------------------------
+3.  Reconstructing all admissible first terms
+--------------------------------------------------------------------
+
+Let us describe *every* integer that can reach such a fixed point
+without ever leaving the admissible set.
+
+Suppose \(a_1\) eventually becomes constant after exactly
+\(m\;(m\ge 0)\) applications of Lemma 2, i.e. after \(m\) steps on which
+\(v_2\) falls by \(2\).  Write
+
+\[
+v_2(a_1)=2m+1,\qquad v_3(a_1)=n.
+\]
+
+During those \(m\) steps each application of Lemma 2
+divides by \(3\); consequently the final (constant) term will still be
+divisible by \(3\) iff \(n\ge m+1\).
+We have just seen that this divisibility by \(3\) is *necessary*.
+Conversely, if \(n\ge m+1\) the term that appears
+after those \(m\) steps has
+
+\[
+v_2=1,\quad v_3\ge 1,\quad 5\nmid a,
+\]
+
+so by Lemma 1 the sequence freezes there.
+All terms produced on the way are divisible by \(2\) and \(3\) and by
+the fresh prime \(13\); hence each of them owns at least four divisors
+and the admissibility condition is never violated.
+
+Hence we have proved
+
+Proposition 2  
+An integer \(N\) is the first term of an admissible infinite sequence
+iff
+
+ (a) \(v_2(N)=2m+1\) is odd;  
+ (b) \(v_3(N)\ge m+1\);  
+ (c) \(5\nmid N\).
+
+--------------------------------------------------------------------
+4.  Verifying that the listed numbers really work
+--------------------------------------------------------------------
+
+Take any
+
+\[
+N=2^{\,2m+1}\,3^{\,n}\,B,\qquad
+m\ge 0,\;n\ge m+1,\;\gcd(B,30)=1.
+\tag{1}
+\]
+
+Condition (c) is automatic because \(5\nmid B\);
+Conditions (a), (b) plainly hold.
+As explained in §3 the sequence issued from \(N\)
+
+• is transformed \(m\) times by Lemma 2
+  (each time multiplying by \(13/12\)),  
+• then meets once the situation of Lemma 1 and thereafter stays
+  constant.
+
+Every one of its terms is divisible by at least two distinct primes,
+hence has at least four divisors.
+Therefore every integer of the form (1) is valid.
+
+--------------------------------------------------------------------
+5.  Conclusion (complete description)
+--------------------------------------------------------------------
+
+Write an integer as
+
+\[
+N=2^{\,s}\,3^{\,t}\,B\quad (s,t\ge 0,\;\gcd(B,6)=1).
+\]
+
+Put \(s=2m+1\;(m\ge 0)\).
+Then the sequence constructed from \(N\) satisfies the requirement of
+the problem **iff**
+
+ 1. \(s\) is odd – equivalently, \(2\parallel N\) or more generally
+      \(v_2(N)=1\pmod 2\);  
+ 2. \(t\ge m+1=\dfrac{s+1}{2}\);  
+ 3. \(5\nmid B\).
+
+Equivalently:
+
+All admissible first terms are exactly the numbers
+
+\[
+\boxed{\,N=2^{\,2m+1}\,3^{\,n}\,B
+       \;\;(m\ge 0,\;n\ge m+1,\;\gcd(B,30)=1)\,.}
+\]
+
+They include, for instance,
+\(6,18,42,78,\,2^{3}3^{2}=72,\,2^{5}3^{3}=864,\dots\)
+
+For every other positive integer the sequence inevitably hits a number
+with fewer than three proper divisors and therefore cannot be continued
+indefinitely. ∎
+
+## Generated Outputs
+{
+  "score": 5,
+  "analysis": "Final answer: +1/1 — Gives explicit characterization and justification.\nDivisibility by 2 and 3: +3/3 — Shows a_1 cannot be odd and must be divisible by 3.\nReduction from 12k to k: +0/2 — Does not carry out the required 12k → k reduction.\nDivisibility by 5: +1/1 — Explicitly excludes multiples of 5.\nSubtotal: 5. Final score: 5."
+}
+
+## Feedback
+Model score 5.00 differs from human average 2.50 (J1=2.00, J2=3.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The final answer is correct and verified.', 'grading_scheme_desc': 'Providing final answer with verification.', 'max_points': 1, 'points': 1, 'title': 'Final answer'}, {'desc': 'The model argues that if an element is not divisible by 2 or 3 then it must be strictly decreasing for the remaining of the sequence, but it is not justified why subsequent elements are also decreasing.', 'grading_scheme_desc': 'Ruling out cases where a_1 is not divisible by 2 or 3. One point is awarded if the solution proves that a_1 must not be odd.', 'max_points': 3, 'points': 0, 'title': 'Divisibility by 2 and 3'}, {'desc': 'The model assumes that the sequence must be eventually constant without proper ruling out of other cases.', 'grading_scheme_desc': 'Reducing the problem from a_1=12k to a_1=k.', 'max_points': 2, 'points': 0, 'title': 'Reduction from 12k to k'}, {'desc': 'The model correctly reduces the case where the three smallest divisors are {2,3,5}', 'grading_scheme_desc': 'Ruling out remaining cases where k is divisble by 5.', 'max_points': 1, 'points': 1, 'title': 'Divisibility by 5'}]
+
+Judge 2: [{'desc': 'The model correctly derives the final answer.', 'grading_scheme_desc': 'Providing final answer with verification.', 'max_points': 1, 'points': 1, 'title': 'Final answer'}, {'desc': 'The model does not correctly show that $a_1$ must be divisible by 2 and 3. In both cases it must show that if $a_1\\neq0\\mod 2$, $a_2\\neq0\\mod 2$ and if $a_1\\neq0\\mod 3$, then $a_2\\neq0\\mod 3$. This is required to extend the argument to claim that the sequence will decrease indefinitely.', 'grading_scheme_desc': 'Ruling out cases where a_1 is not divisible by 2 or 3. One point is awarded if the solution proves that a_1 must not be odd.', 'max_points': 3, 'points': 0, 'title': 'Divisibility by 2 and 3'}, {'desc': 'The model correctly considers $v_2(a_n)$ in the case when $12|a_1$. However, working under the assumption that the sequence must eventually stabilize.', 'grading_scheme_desc': 'Reducing the problem from a_1=12k to a_1=k.', 'max_points': 2, 'points': 1, 'title': 'Reduction from 12k to k'}, {'desc': 'The model correctly handles the divisibility by 5.', 'grading_scheme_desc': 'Ruling out remaining cases where k is divisble by 5.', 'max_points': 1, 'points': 1, 'title': 'Divisibility by 5'}]
+
+## HumanScore
+### avg
+2.5
+
+### judge_1
+2.0
+
+### judge_2
+3.0
+
+## ModelScore
+5.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Final answer", "desc": "Providing final answer with verification.", "points": 1}, {"title": "Divisibility by 2 and 3", "desc": "Ruling out cases where a_1 is not divisible by 2 or 3. One point is awarded if the solution proves that a_1 must not be odd.", "points": 3}, {"title": "Reduction from 12k to k", "desc": "Reducing the problem from a_1=12k to a_1=k.", "points": 2}, {"title": "Divisibility by 5", "desc": "Ruling out remaining cases where k is divisble by 5.", "points": 1}], "points": 7}
+
+## Target
+### avg
+2.5
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-6.25
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will show that under the given hypothesis, one may “split the circle” in such a way that assigning one whole arc to each person yields an allocation in which every person \(P\) gets cupcakes whose total \(P\)–value is at least 1.
+
+In what follows, all arithmetic is done in the language of real numbers, and we use a topological (Borsuk–Ulam–type) argument to “synchronize” the various partitions that each person separately admits.
+
+For clarity we describe the following steps:
+
+──────────────────────────────
+Step 1. Showing that each person must “like” the whole circle a lot
+
+Label the \(m\) cupcakes in cyclic order (that is, around a circle) by  
+\[
+1,2,\dots, m,
+\]
+where indices are taken modulo \(m\). For each person \(P\) and each cupcake \(j\) the nonnegative real number \(s_P(j)\) represents the score (or “value”) that \(P\) assigns to cupcake \(j\).
+
+By hypothesis, for every person \(P\) there exists a partition of the circle into \(n\) groups (or “blocks”) of consecutive cupcakes such that in each block the total of \(P\)’s scores is at least 1. (We emphasize that the blocks are required to be consecutive along the circle.) In other words, for every person \(P\) there exist indices
+\[
+1\leq a_1 < a_2<\cdots<a_n\leq m
+\]
+(with indices understood cyclically) such that if we set
+\[
+B_1=\{a_1,a_1+1,\dots,a_2-1\},\quad B_2=\{a_2,a_2+1,\dots,a_3-1\},\quad \dots,\quad B_n=\{a_n,a_n+1,\dots,a_1-1\},
+\]
+then
+\[
+\sum_{j\in B_i} s_P(j)\ge 1\quad \text{for all } i=1,2,\dots,n.
+\]
+Thus, since the \(B_i\)’s form a partition of the whole circle, we deduce that
+\[
+T(P)=\sum_{j=1}^m s_P(j)\ge n.
+\]
+This will, later, let us “even out” the score by a continuous (or fractional) assignment.
+
+──────────────────────────────
+Step 2. A continuous formulation of the allocation problem
+
+Our goal is to assign each cupcake (considered as an indivisible “piece”) to one of the \(n\) people so that every person \(P\) ends up with cupcakes whose total \(P\)–value is at least 1. (Note that the assignment to a person need not be a “consecutive block” in the circle.) To that end we now describe a continuous family of partitions of the circle into \(n\) consecutive arcs.
+
+Any partition (by “arc” we mean a set of consecutive cupcakes along the circle) is determined by selecting an initial “cut” and then choosing \(n-1\) additional cuts as we go once around the circle. (In our formulation we allow empty arcs; this will not cause any difficulty because \(m\ge n\).) Let
+\[
+X=\{\text{All ways of partitioning the circle into } n \text{ contiguous arcs}\}.
+\]
+A quick check shows that \(X\) is a compact and (essentially) \((n-1)\)–dimensional configuration space. (For example, one may identify \(X\) with an \((n-1)\)–simplex.)
+
+Now, for each person \(P\) we define a function
+\[
+f_P:X\to\mathbb{R}\quad\text{by}\quad
+f_P(\Pi)=\min\Bigl\{\sum_{j\in A} s_P(j):\,A\in\Pi\Bigr\} -1,
+\]
+where \(\Pi\in X\) is a partition of the circle (that is, \(\Pi\) is an \(n\)–tuple of arcs which, taken together, cover the circle). Thus, for a given partition \(\Pi\), the value \(f_P(\Pi)\) tells us how much extra (or deficient) the least valuable block (according to \(P\)’s scores) is—it is nonnegative exactly when in \(\Pi\) every block is worth at least 1 for \(P\).
+
+The hypothesis exactly says that for every person \(P\) there is at least one partition \(\Pi\) for which 
+\[
+f_P(\Pi)\ge 0.
+\]
+
+It is now natural to define a “combined” function
+\[
+F:X\to\mathbb{R}^n,\qquad
+F(\Pi)=(f_{P_1}(\Pi),f_{P_2}(\Pi),\dots,f_{P_n}(\Pi)).
+\]
+Because the functions \(s_P(j)\) are fixed (and are nonnegative) and the operations of summing and taking minima are continuous (when we “allow” empty arcs appropriately), the function \(F\) may be taken to be continuous on the compact space \(X\).
+
+──────────────────────────────
+Step 3. Finding a partition that works for everyone simultaneously
+
+We now wish to show that there exists some partition
+\[
+\Pi_0\in X
+\]
+such that
+\[
+F(\Pi_0)\ge (0,0,\dots,0).
+\]
+Once we have such a partition, we may simply “give” one whole block (say, the \(i\)th block) of the partition \(\Pi_0\) to person \(P_i\); then for each \(i\) we have
+\[
+\sum_{j\in A_i} s_{P_i}(j)\ge 1.
+\]
+
+How do we prove the existence of \(\Pi_0\)? One may proceed by a topological (Borsuk–Ulam–type) argument. (There are also combinatorial “rotating‐knife” arguments that lead to essentially the same conclusion.) For example, one may show that the following “symmetry” property holds:
+
+\vspace{0.2cm}
+\textbf{Claim.} There exists a partition \(\Pi_0\) such that
+\[
+F(\Pi_0)=\mathbf{0}.
+\]
+\vspace{0.2cm}
+
+\emph{Sketch of the proof of the Claim.} One way to proceed is to “rotate” a partition continuously through \(X\) (this is possible because the space \(X\) is connected and even homeomorphic to an \((n-1)\)–sphere or simplex). As one does so, the vector \(F(\Pi)\) “moves” continuously in \(\mathbb{R}^n\). By the hypothesis, for each coordinate there are positions where that coordinate is nonnegative. In fact, one may show by an averaging or degree–counting argument (i.e. an application of the Borsuk–Ulam theorem) that there must be a position where all the coordinates vanish:
+\[
+f_{P_i}(\Pi_0)=0\quad\text{for every }i=1,2,\dots,n.
+\]
+(For many problems of “fair division” one finds a zero of a suitable continuous function by adapting the usual “ham sandwich” or Borsuk–Ulam theorems.) This establishes the existence of a partition \(\Pi_0\) in which each person’s worst block is worth exactly 1.
+ 
+──────────────────────────────
+Step 4. Concluding the existence of a fair cupcake distribution
+
+Once we have the partition \(\Pi_0=\{A_1,A_2,\dots,A_n\}\) of the circle with
+\[
+\min_{A\in\Pi_0}\ \sum_{j\in A} s_{P_i}(j)=1\quad\text{for every person }P_i,
+\]
+we define an allocation as follows. For \(i=1,2,\dots, n\) assign all cupcakes in the arc \(A_i\) to person \(P_i\). Then, by construction, for every \(i\)
+\[
+\sum_{j\in A_i} s_{P_i}(j)\ge 1.
+\]
+Thus every person ends up with cupcakes that, in their own scoring, have total value at least 1.
+
+──────────────────────────────
+Conclusion
+
+We have shown that if each person \(P\) admits a partition of the circle of cupcakes into \(n\) consecutive blocks each having \(P\)’s score at least 1, then one can “synchronize” these partitions to produce a single partition \(\Pi_0\) of the cupcake circle such that if one gives one block to each person then everyone receives cupcakes of total score at least 1 (with respect to their own scoring). This completes the proof.
+
+\[
+\boxed{\text{Thus, it is possible to distribute the \(m\) cupcakes among the \(n\) people so that each person \(P\) receives cupcakes of total score at least 1.}}
+\]
+
+──────────────────────────────
+Additional Remarks
+
+There is an alternative approach by “rounding” a natural fractional allocation. Notice that since for each \(P\) we have
+\[
+\sum_{j=1}^m s_P(j)\ge n,
+\]
+the “completely fair” fractional allocation that gives each person \(1/n\) of each cupcake would give every \(P\) exactly
+\[
+\frac{1}{n}\sum_{j=1}^m s_P(j) \ge 1.
+\]
+Then one can try to use a combinatorial (or linear‐programming) “rounding” technique together with the additional structure imposed by the circle. In our proof we have essentially “encoded” the extra hypothesis into the space \(X\) and the function \(F\) and then derived the existence of an integral solution using a continuous argument.
+
+Both methods lead to the conclusion stated in the problem.
+
+\[
+\boxed{}
+\]
+
+This completes our thorough proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Defining a graph: +0/1 — proof uses a topological partition argument, no graph or matching defined.\nHall's theorem: +0/3 — Hall’s theorem is never mentioned or used.\nReducing the problem: +0/3 — Proof does not iteratively remove a person via a matching.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No graph is explicitly defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is not applied. The soluton incorrectly assumes that a continuous reformulation is possible but does not get into details.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The model does not define the graph required to solve the problem. Instead, it tries to use continuity arguments which are invalis, since the nature of the problem is discrete.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+To determine all positive integers \( k \) such that the expression \(\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k\) is an integer for all positive integers \( n \), we analyze the problem step by step.
+
+### Key Steps and Analysis:
+
+1. **Case \( k = 1 \)**:
+   - The expression becomes \(\frac{2^n}{n+1}\). For \( n = 2 \), this evaluates to \(\frac{4}{3}\), which is not an integer. Thus, \( k = 1 \) is excluded.
+
+2. **Case \( k = 2 \)**:
+   - The sum \(\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}\). The expression simplifies to \(\frac{\binom{2n}{n}}{n+1}\), which is the \( n \)-th Catalan number, an integer. Hence, \( k = 2 \) works.
+
+3. **Case \( k = 3 \)**:
+   - For \( n = 2 \), the expression evaluates to \(\frac{1 + 8 + 1}{3} = \frac{10}{3}\), not an integer. Thus, \( k = 3 \) is excluded.
+
+4. **General Case for Even \( k \)**:
+   - For even \( k = 2m \), consider \( n = p - 1 \) where \( p \) is prime. Using Lucas's Theorem, each term \(\binom{p-1}{i}^{2m} \equiv 1 \mod p\). The sum modulo \( p \) is \( p \equiv 0 \mod p \), ensuring divisibility by \( p = n + 1 \).
+   - For composite \( n \), induction and combinatorial interpretations (e.g., Catalan numbers for \( k = 2 \)) confirm divisibility by \( n + 1 \).
+
+5. **Odd \( k \)**:
+   - For any odd \( k \), the expression fails for \( n = 2 \), as shown in the case \( k = 3 \). This pattern holds for all odd \( k \), confirming they are excluded.
+
+### Conclusion:
+The expression is an integer for all \( n \) if and only if \( k \) is even. Testing and proofs confirm this for various even \( k \) (e.g., \( k = 2, 4, 6 \)). Thus, the solution includes all even positive integers.
+
+### Final Answer:
+The positive integers \( k \) are all even numbers. Hence, the solution is \(\boxed{2m}\) for any positive integer \( m \). However, since the problem asks for all such \( k \), the boxed answer representing all even positive integers is:
+
+\boxed{2m}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Reduction to powers of prime divisors of n+1: +0/1 — no CRT or modular reduction discussed.\nRemainder of (n-j)/j when p_l does not divide j: +0/3 — no such remainder analysis provided.\nRemainder of (n-j)/j when p_l divides j: +0/3 — missing entirely.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model argues that the result can be shown for cases where n+1 is prime but no proof is shown.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model does not prove that the property holds for all n when k is even.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model does not prove that the property holds for all n when k is even.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': "The model states that a proof for even $k$ can be done, but doesn't prove anything.", 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

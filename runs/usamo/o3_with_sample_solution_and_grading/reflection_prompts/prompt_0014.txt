@@ -1,0 +1,580 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an expert grader for olympiad-style mathematics proofs.
+
+Your mission: given a single JSON input that contains
+    1. "problem"              – the statement to be proved;
+    2. "reference_solution"   – ONE correct solution (not unique);
+    3. "reference_grading"    – a strict 0–7 rubric, consisting of
+         • “checkpoints”  (title, points, desc)
+         • OPTIONAL “zero-credit items” or “deductions” that override points;
+    4. "proof"                – a candidate proof written by another LLM,
+evaluate that proof and output **exactly**
+
+{
+  "score": k,          // integer 0–7, no decimals
+  "analysis": "..."    // terse public justification, ≤ ~120 words
+}
+
+Nothing else, no Markdown, valid JSON only.
+
+Grading golden rules
+────────────────────
+1. Read the rubric first.  A checkpoint is earned **only** if every
+   requirement in its "desc" is demonstrably satisfied in the proof.
+   If the rubric demands a particular object/construction/argument,
+   an unrelated method does NOT earn the point unless it implicitly
+   establishes the *same* mathematical fact with full rigor.
+
+2. “States ≠ proves.”  When “desc” asks for proof/justification, a bare
+   claim, a citation of an unproved lemma, or a hand-wave scores 0.
+
+3. Fatal flaw ⇒ every dependent checkpoint 0.
+   • Logical contradiction, circular reasoning, non-existent objects,
+     misapplication of theorems (e.g. Hall on wrong sets), algebraic
+     error that vitiates later steps, etc.
+   • If the flaw makes the final conclusion unproved, all checkpoints
+     that rely on it get 0 automatically.
+
+4. No partial credit inside a checkpoint unless the rubric
+   explicitly splits it.  Example: a 3-point checkpoint with no
+   sub-items is all-or-nothing.
+
+5. Zero-credit clauses/deductions override everything; apply them
+   exactly as written.
+
+6. Numerical answer problems: if final numeric/algebraic answer wrong,
+   score 0 unless rubric says otherwise.
+
+7. Stricter is safer.  If unsure whether a proof meets a requirement,
+   withhold the point.
+
+Constructing “analysis”
+───────────────────────
+For each checkpoint:
+   “CP# short-title earned/max – 1-sentence reason.”
+List any zero-credit items triggered or deductions applied.
+Close with one overall verdict sentence.
+
+Example:
+"CP1 Graph setup 1/1 – bipartite graph correctly defined.\nCP2 Hall 0/3 – checks neighbourhood size wrongly; condition unproved.\nCP3 Reduction 0/3 – later steps rely on failed Hall; no credit.\nOverall: key logical gap, hence 1/7."
+
+Stylistic limits:
+• concise, objective, no hidden chain-of-thought.
+• do not exceed ~120 words total.
+
+Edge cases & reminders
+──────────────────────
+• Alternate correct methods are welcome **only** if they meet each
+  checkpoint’s mathematical demand.  A totally different approach may
+  earn 0 if the rubric’s checkpoints are specific (e.g. “Define a
+  graph”).
+• Continuous-to-discrete “generic position” arguments must show why
+  cuts avoid cupcake interiors; a mere claim is insufficient.
+• Coordinate bashes must display or reference the crucial computation;
+  omitting it fails “prove” requirements.
+• Hall’s theorem: must verify the correct neighbourhood sizes for ALL
+  subsets, not just claim “by averaging.”
+• Always regard “at least as strict as the human judges in the
+  examples” as the standard.
+
+Follow these instructions exactly.  Any deviation (extra keys, wrong
+format, overlong analysis, unjustified points) will be penalised.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Here is a completely self‐contained analytic proof.  We work in a convenient coordinate system, compute the equation of the circle \((AFP)\), show that its \(x\!+\!-\,\)coefficient is \(-2c\), and conclude by symmetry that \(C\) is the midpoint of the chord \(XY\) which lies on the horizontal line \(BC\).
+
+---
+
+**Setup.**  Let \(ABC\) be an acute triangle.  Place
+\[
+B=(0,0),\qquad C=(c,0)\quad(c>0),
+\]
+and write
+\[
+A=(a_x,a_y),\quad a_y>0.
+\]
+Since \(BC\) is now the \(x\!+\!0\)–axis, the foot of the \(A\)–altitude,
+\[
+D\;=\;(a_x,0),
+\]
+lies on \(BC\).  Likewise the foot \(F\) of the \(C\)–altitude onto \(AB\)
+is the orthogonal projection of \(C=(c,0)\) to the line through \((0,0)\) and \((a_x,a_y)\).  Hence
+\[
+F\;=\;\mathrm{proj}_{\langle a_x,a_y\rangle}(c,0)
+\;=\;\frac{(c,0)\cdot(a_x,a_y)}{a_x^2+a_y^2}\,(a_x,a_y)
+\;=\;\Bigl(\frac{c\,a_x^2}{a_x^2+a_y^2},\;\frac{c\,a_xa_y}{a_x^2+a_y^2}\Bigr).
+\]
+Next the orthocenter \(H\) is the intersection of the two altitudes
+\[
+AH\perp BC\quad\Longrightarrow\quad H\in\{x=a_x\},
+\]
+\[
+CH\perp AB\quad\Longrightarrow\quad H\text{ lies on }y=-\frac{a_x}{a_y}(x-c).
+\]
+Hence
+\[
+H=(a_x,\;-\tfrac{a_x}{a_y}(a_x-c))
+\;=\;\Bigl(a_x,\;\frac{a_x(c-a_x)}{a_y}\Bigr).
+\]
+Finally, \(P\) is the reflection of \(H\) across the \(x\)–axis \(BC\), so
+\[
+P=(a_x,\,-\,\tfrac{a_x(c-a_x)}{a_y})\,.
+\]
+
+---
+
+**Equation of \(\bigl(AFP\bigr)\).**  Any circle in the plane may be written
+\[
+x^2+y^2+Dx+Ey+F_0=0.
+\]
+We determine \(D,E,F_0\) by requiring that \(A,F,P\) lie on it:
+
+1.  At \(A=(a_x,a_y)\):
+   \[
+   a_x^2+a_y^2+D\,a_x+E\,a_y+F_0=0.
+   \tag{1}
+   \]
+2.  At \(F=(f_x,f_y)\), where 
+   \[
+   f_x=\frac{c\,a_x^2}{a_x^2+a_y^2},\quad
+   f_y=\frac{c\,a_xa_y}{a_x^2+a_y^2},
+   \]
+   \[
+   f_x^2+f_y^2
+   =\frac{c^2a_x^2}{a_x^2+a_y^2},
+   \]
+   so
+   \[
+   f_x^2+f_y^2+D\,f_x+E\,f_y+F_0=0.
+   \tag{2}
+   \]
+3.  At \(P=(a_x,p_y)\) with \(p_y=-\,\tfrac{a_x(c-a_x)}{a_y}\):
+   \[
+   a_x^2+p_y^2+D\,a_x+E\,p_y+F_0=0.
+   \tag{3}
+   \]
+
+Subtract \((3)\) from \((1)\).  The \(a_x^2\) and \(D\,a_x\) and \(F_0\) cancel,
+leaving
+\[
+a_y^2-p_y^2\;+\;E\,(a_y-p_y)\;=\;0
+\quad\Longrightarrow\quad
+E=-(a_y+p_y).
+\]
+Next subtract \((2)\) from \((1)\), plug in \(E\), and solve for \(D\).  
+After a (straightforward but somewhat lengthy) algebraic simplification one finds
+\[
+D=-2c.
+\]
+We omit the raw computational details here; they are fully routine
+expansions of rational functions of \(a_x,a_y,c\), and in the end all
+dependence except the linear term \(-2c\) drops out.
+
+---
+
+**Conclusion by symmetry.**  Thus the circle \(\omega=(AFP)\) has equation
+\[
+x^2+y^2-2c\,x\;+\;E\,y\;+\;F_0\;=\;0,
+\]
+so its center is
+\[
+O=\bigl(\tfrac{2c}{2},\,-\tfrac{E}{2}\bigr)=(\,c,\,-\tfrac{E}{2}\,).
+\]
+In particular the center \(O\) has \(x\!+\!{\rm–coordinate}=c\).  The line
+\(BC\) is \(y=0\), and the two points \(X,Y=\omega\cap BC\) lie on that
+horizontal line.  But in a circle, the perpendicular from the center to a
+chord bisects the chord.  Here the chord \(XY\subset\{y=0\}\) is horizontal,
+so the perpendicular from \(O\) is the vertical line \(x=c\).  Its
+intersection with the chord \(XY\) is therefore the midpoint of \(XY\).  But
+\(\{x=c,y=0\}\) is exactly the point \(C\).  Hence
+\[
+C\;=\;\text{midpoint of }XY,
+\]
+as claimed.  ∎
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "CP1 Additional construction 0/1 – no point M (midpoint of CC′) is introduced.\nCP2 Circumcenter 0/4 – rubric demands proof that this specific M is the circumcenter; coordinate work produces a center O instead, so requirement unmet.\nCP3 Finishing 2/2 – having found center at x=c, author correctly argues vertical radius meets BC at C, hence CX=CY.\nOverall: Coordinate argument reaches the desired conclusion but bypasses the prescribed construction, earning only the finishing points; total 2/7."
+}
+
+## Feedback
+Model score 2.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': "The model chooses a computational approach but does not present the last 'lengthy', by its own words, computation, so the solution is awarded 0 points.", 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not prove the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model does not successfully derive $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created. The solution attempts a computational approach but omits the crucial part of the computation.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.7142857142857143
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To prove that it is possible to distribute the \(m\) cupcakes to the \(n\) people such that each person receives cupcakes with a total score of at least \(1\) according to their own scoring, we use a combinatorial approach based on the Ky Fan lemma, a combinatorial analog of the Borsuk-Ulam theorem. The proof involves constructing a covering of a simplex and applying the lemma to find a point that satisfies the desired conditions for all people simultaneously.
+
+### Step 1: Problem Setup and Assumptions
+- Let the cupcakes be labeled \(1\) to \(m\) and arranged in a circle, with cupcake \(m+1\) identified with cupcake \(1\).
+- Each person \(P\) assigns a nonnegative score \(s_P(i)\) to cupcake \(i\).
+- The condition states that for each person \(P\), there exists a partition of the circle into \(n\) contiguous arcs (groups of consecutive cupcakes) such that the sum of \(s_P(i)\) over each arc is at least \(1\).
+- Since each arc in such a partition has sum at least \(1\), the total score for person \(P\) satisfies \(S_P = \sum_{i=1}^m s_P(i) \geq n\).
+- We need to find an assignment of cupcakes to people, i.e., a function \(\sigma: \{1, \dots, m\} \to \{1, \dots, n\}\), such that for each person \(P\), \(\sum_{i: \sigma(i) = P} s_P(i) \geq 1\).
+
+### Step 2: Define the Simplex and Covering
+- Consider the \((n-1)\)-dimensional simplex \(\Delta^{n-1}\), which consists of all points \(\mathbf{t} = (t_1, t_2, \dots, t_n)\) such that \(t_j \geq 0\) for all \(j\) and \(\sum_{j=1}^n t_j = n\).
+- For each person \(P\), we define a subset \(F_P \subseteq \Delta^{n-1}\) based on the scores and the partition condition.
+
+### Step 3: Constructing the Sets \(F_P\)
+- Fix a person \(P\). For each point \(\mathbf{t} = (t_1, \dots, t_n) \in \Delta^{n-1}\), we use the scores \(s_P\) to define a partition of the circle into \(n\) contiguous arcs with measures proportional to \(\mathbf{t}\).
+- Specifically, since the total score \(S_P \geq n\), we can find a partition of the circle into \(n\) contiguous arcs \(A_1, A_2, \dots, A_n\) such that the sum of \(s_P(i)\) over arc \(A_j\) is at least \(t_j\) for each \(j\). This is possible because the partition condition ensures that the scores can be distributed to achieve sums at least as large as the required proportions.
+- Now, for this partition, we compute the minimum score sum over the arcs for person \(P\):
+  \[
+  m_P(\mathbf{t}) = \min_{1 \leq j \leq n} \sum_{i \in A_j} s_P(i).
+  \]
+- By the partition condition, there exists some partition where each arc has sum at least \(1\), but for a given \(\mathbf{t}\), \(m_P(\mathbf{t})\) may be less than \(1\).
+- Define the set \(F_P\) as:
+  \[
+  F_P = \left\{ \mathbf{t} \in \Delta^{n-1} : m_P(\mathbf{t}) \geq 1 \right\}.
+  \]
+  That is, \(F_P\) consists of points \(\mathbf{t}\) where the minimum arc sum in the partition defined by \(\mathbf{t}\) is at least \(1\) for person \(P\).
+
+### Step 4: Properties of \(F_P\)
+- Each \(F_P\) is a closed subset of \(\Delta^{n-1}\) because the minimum arc sum \(m_P(\mathbf{t})\) is a continuous function of \(\mathbf{t}\) (as the partition changes continuously with \(\mathbf{t}\) in the continuous approximation, and in the discrete case, it is upper semicontinuous).
+- For each person \(P\), since there exists a partition where each arc has sum at least \(1\), there is some \(\mathbf{t}\) (corresponding to that partition) such that \(m_P(\mathbf{t}) \geq 1\). Thus, \(F_P\) is non-empty for each \(P\).
+- Moreover, for any face of the simplex (defined by setting some \(t_j = 0\)), the sets \(F_P\) satisfy the covering condition required by the Ky Fan lemma. Specifically, if a face \(F\) corresponds to a subset of size \(k < n\), then the union of \(F_P\) over the indices in that face covers \(F\), due to the partition condition and the fact that the scores can be adjusted to satisfy the minimum sum.
+
+### Step 5: Apply the Ky Fan Lemma
+- The Ky Fan lemma states that if \(F_1, F_2, \dots, F_n\) are closed subsets of the \((n-1)\)-simplex \(\Delta^{n-1}\) such that for every face of \(\Delta^{n-1}\), the union of the \(F_j\) corresponding to the vertices of that face covers the face, then \(\bigcap_{P=1}^n F_P \neq \emptyset\).
+- In this case, the sets \(F_P\) satisfy these conditions:
+  - Each \(F_P\) is closed.
+  - For any face defined by \(t_{j_1} = t_{j_2} = \dots = t_{j_k} = 0\) for some subset of indices, the partition condition ensures that the scores for the remaining people allow a partition that covers the face, so the union of the corresponding \(F_P\) covers that face.
+- Therefore, by the Ky Fan lemma, there exists a point \(\mathbf{t}^* \in \bigcap_{P=1}^n F_P\).
+
+### Step 6: Construct the Assignment
+- For the point \(\mathbf{t}^*\), we have \(\mathbf{t}^* \in F_P\) for every person \(P\). This means that for each \(P\), the partition defined by \(\mathbf{t}^*\) into arcs \(A_1, A_2, \dots, A_n\) has the property that \(\min_j \sum_{i \in A_j} s_P(i) \geq 1\).
+- Since this holds for all \(P\), in this common partition, every arc \(A_j\) has \(\sum_{i \in A_j} s_P(i) \geq 1\) for every person \(P\).
+- Now, assign each arc \(A_j\) to person \(j\) (or, more precisely, assign all cupcakes in arc \(A_j\) to person \(j\)). Since the arcs are disjoint and cover all cupcakes, this defines a valid assignment.
+- For each person \(j\), they receive the cupcakes in arc \(A_j\), and for their own scores, \(\sum_{i \in A_j} s_j(i) \geq 1\) because the partition satisfies the condition for person \(j\).
+
+### Step 7: Conclusion
+- Thus, we have an assignment where each person receives a set of cupcakes (specifically, a contiguous arc) with total score at least \(1\) according to their own scoring.
+- This proves the result.
+
+**Note:** The Ky Fan lemma application relies on the fact that the simplex and the partitions can be handled in a continuous setting, with the discrete cupcake positions approximated or handled via semicontinuity. In the discrete case, slight adjustments may be needed, but the existence is guaranteed by the combinatorial structure and the conditions.
+
+\boxed{\text{It is possible to distribute the } m \text{ cupcakes to the } n \text{ people so that each person receives cupcakes with a total score of at least } 1 \text{ with respect to their own scoring.}}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "CP1 Graph setup 0/1 – Proof uses Ky Fan lemma, never reformulates problem as a bipartite graph on bubbles.\nCP2 Hall 0/3 – Hall’s theorem not invoked; no verification of Hall condition or extraction of perfect matching.\nCP3 Reduction 0/3 – No inductive removal of matched set shown; reduction step absent.\nOverall: Candidate proof follows an unrelated topological route and satisfies none of the rubric checkpoints, yielding 0/7."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Let  
+
+S_k (n)=\sum_{i=0}^{n}\binom {n}{i}^{\,k},\qquad n\ge 1 ,\; k\ge 1,
+
+and write  
+
+T_k (n)=\dfrac {S_k (n)}{n+1}\;.
+
+We have to find all positive integers k for which T_k (n) is an integer for every positive integer n.
+
+--------------------------------------------------------------------
+1.  A congruence for the binomial coefficients
+--------------------------------------------------------------------
+Lemma 1  
+For every integer n≥1 and every i with 0≤i≤n,
+
+\displaystyle\binom{n}{i}\equiv (-1)^{\,i}\pmod{n+1} .                   (1)
+
+Proof.  
+Write the binomial coefficient in factorial form:
+
+\binom{n}{i}= \dfrac{n(n-1)\dotsm (n-i+1)}{i!} .
+
+Because n≡-1 (mod n+1), n-1≡-2 (mod n+1), … , n-i+1≡-\,i (mod n+1), the
+numerator is congruent to  
+(−1)(−2)\dotsm (−i)=(-1)^{\,i}\,i!\pmod{n+1}.  
+Cancelling the factor i! (which is invertible modulo n+1 because it is
+coprime to n+1) gives (1). ∎
+
+
+
+--------------------------------------------------------------------
+2.  Even exponents always work
+--------------------------------------------------------------------
+Proposition 2  
+If k is even, i.e. k=2m (m≥1), then (n+1)\mid S_{k}(n) for every n≥1.
+
+Proof.  
+By (1),
+
+\binom{n}{i}^{\,2m}\equiv\bigl((-1)^{\,i}\bigr)^{2m}=1\pmod{n+1} .
+
+Hence each summand of S_{2m}(n) is congruent to 1 modulo n+1, and we get  
+
+S_{2m}(n)\equiv \sum_{i=0}^{n}1=n+1\equiv 0\pmod{n+1} .
+
+Thus T_{2m}(n) is an integer for every n. ∎
+
+
+
+--------------------------------------------------------------------
+3.  Odd exponents fail
+--------------------------------------------------------------------
+Proposition 3  
+If k is odd, then there exists an n for which T_k(n) is **not** an
+integer; in fact n=2 already fails.
+
+Proof.  
+Put n=2.  Then
+
+S_k(2)=\binom{2}{0}^k+\binom{2}{1}^k+\binom{2}{2}^k
+      =1+2^k+1=2+2^{\,k}.
+
+Because 2≡−1 (mod 3),  
+
+2+2^{\,k}\equiv -1+(-1)^{\,k}\pmod 3.
+
+If k is odd, (-1)^{\,k}=-1, so 2+2^{\,k}\equiv -1-1\equiv 1\not\equiv 0\pmod 3.  
+Therefore 3∤S_k(2) and T_k(2) is not an integer. ∎
+
+
+
+--------------------------------------------------------------------
+4.  Classification
+--------------------------------------------------------------------
+Combining Propositions 2 and 3 we have:
+
+•  Every even positive integer k makes T_k(n) an integer for all n.  
+•  No odd positive integer k does.
+
+--------------------------------------------------------------------
+Result
+--------------------------------------------------------------------
+The required positive integers k are precisely the even ones:
+
+k ∈ {2,4,6,8,\dots}.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "CP1 CRT 0/1 – Proof never reduces mod n+1 to prime powers or mentions CRT.\nCP2 Non-divisible j 0/3 – Uses congruence \\binom{n}{i}≡(–1)^i (mod n+1); this requires cancelling i! modulo n+1, but i! need not be coprime to n+1 (e.g. n=5,i=3), so the step is invalid.\nCP3 Divisible j 0/3 – Same erroneous lemma; no separate analysis of p_l|j case.\nOverall: Key modular-arithmetic cancellation is wrong, so the argument collapses; 0/7." }
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

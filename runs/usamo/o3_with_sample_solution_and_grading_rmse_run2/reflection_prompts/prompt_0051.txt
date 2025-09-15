@@ -1,0 +1,870 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+Let $n$ be an odd positive integer and $B=2n$. We want to find the base-$B$ representation of $n^k$.
+Let $n^k = (a_m a_{m-1} \dots a_1 a_0)_B = \sum_{i=0}^m a_i B^i = \sum_{i=0}^m a_i (2n)^i$, where $0 \le a_i < B = 2n$ for all $i$.
+We first determine the number of digits in this representation. The number of digits is $m+1$.
+We need to find $m$ such that $B^m \le n^k < B^{m+1}$.
+$(2n)^m \le n^k < (2n)^{m+1}$.
+$2^m n^m \le n^k < 2^{m+1} n^{m+1}$.
+Let's test $m=k-1$.
+$2^{k-1} n^{k-1} \le n^k$. This inequality is equivalent to $2^{k-1} \le n$, which holds for sufficiently large $n$.
+$n^k < (2n)^k = 2^k n^k$. This inequality holds for all $n \ge 1$.
+So for $n \ge 2^{k-1}$, the highest power of $B$ in the expansion is $m=k-1$.
+The representation is $n^k = a_{k-1} (2n)^{k-1} + a_{k-2} (2n)^{k-2} + \dots + a_1 (2n) + a_0$.
+The number of digits is $k$. The digits are $a_0, a_1, \dots, a_{k-1}$.
+
+The digits $a_i$ can be computed using the standard algorithm:
+$a_0 = n^k \pmod{B} = n^k \pmod{2n}$.
+$a_1 = \lfloor n^k / B \rfloor \pmod{B} = \lfloor n^k / (2n) \rfloor \pmod{2n}$.
+$a_i = \lfloor n^k / B^i \rfloor \pmod{B} = \lfloor n^k / (2n)^i \rfloor \pmod{2n}$.
+Let $X_i = \lfloor n^k / B^i \rfloor = \lfloor n^k / (2n)^i \rfloor$. Then $a_i = X_i \pmod{B}$.
+Note that $X_i = \lfloor X_{i-1} / B \rfloor$.
+We also have the relation $X_i = a_i + B a_{i+1} + B^2 a_{i+2} + \dots + B^{k-1-i} a_{k-1}$.
+So $X_i = a_i + B (a_{i+1} + B a_{i+2} + \dots) = a_i + B X_{i+1}$.
+This gives $a_i = X_i - B X_{i+1} = X_i - 2n X_{i+1}$ for $i = 0, 1, \dots, k-2$.
+For $i=k-1$, $X_k = \lfloor n^k / (2n)^k \rfloor = \lfloor (1/2)^k \rfloor = 0$ since $k \ge 1$.
+So $a_{k-1} = X_{k-1} - 2n X_k = X_{k-1} = \lfloor n^k / (2n)^{k-1} \rfloor$.
+
+We want to show that there exists $N$ such that for all odd $n>N$, $a_i > d$ for all $i=0, 1, \dots, k-1$.
+
+Let's analyze the digit $a_0$.
+$a_0 = n^k \pmod{2n}$. Since $n$ is odd, $n^k$ is odd. Since $2n$ is even, $n^k = q(2n) + a_0$ implies $a_0$ must be odd.
+Also, $n^k \equiv 0 \pmod n$ and $2n \equiv 0 \pmod n$. So $a_0 \equiv n^k \pmod n \equiv 0 \pmod n$.
+Thus $a_0$ is a multiple of $n$. Since $0 \le a_0 < 2n$, the possible values for $a_0$ are $0$ and $n$.
+Since $n$ is odd, $a_0$ must be odd. Thus $a_0=n$.
+We need $a_0 > d$. This holds if $n > d$.
+
+Let's analyze the digit $a_{k-1}$.
+$a_{k-1} = \lfloor n^k / (2n)^{k-1} \rfloor = \lfloor n^k / (2^{k-1} n^{k-1}) \rfloor = \lfloor n / 2^{k-1} \rfloor$.
+We need $a_{k-1} > d$.
+$\lfloor n / 2^{k-1} \rfloor > d$. This is equivalent to $\lfloor n / 2^{k-1} \rfloor \ge d+1$.
+This inequality holds if $n / 2^{k-1} \ge d+1$.
+This means $n \ge (d+1) 2^{k-1}$.
+
+Now let's analyze the digits $a_i$ for $1 \le i \le k-2$. (This range is empty if $k=1$ or $k=2$.)
+Let $x_i = n^k / (2n)^i = n^{k-i} / 2^i$.
+Let $\{x_i\}$ denote the fractional part of $x_i$. $x_i = \lfloor x_i \rfloor + \{x_i\}$, with $0 \le \{x_i\} < 1$.
+We derived $a_i = X_i - 2n X_{i+1}$.
+Substituting $X_i = x_i - \{x_i\}$, we get
+$a_i = (x_i - \{x_i\}) - 2n (x_{i+1} - \{x_{i+1}\})$
+$a_i = (x_i - 2n x_{i+1}) - \{x_i\} + 2n \{x_{i+1}\}$.
+Let's calculate $x_i - 2n x_{i+1}$:
+$x_i - 2n x_{i+1} = \frac{n^k}{(2n)^i} - 2n \frac{n^k}{(2n)^{i+1}} = \frac{n^k}{(2n)^i} - \frac{2n n^k}{2n (2n)^i} = \frac{n^k}{(2n)^i} - \frac{n^k}{(2n)^i} = 0$.
+So, $a_i = 2n \{x_{i+1}\} - \{x_i\}$.
+This formula actually holds for $i=0, \dots, k-1$.
+For $i=0$, $x_0=n^k$, so $\{x_0\}=0$. $x_1 = n^{k-1}/2$. Since $n$ is odd, $n^{k-1}$ is odd. Let $n^{k-1} = 2m+1$. $x_1 = m+1/2$, so $\{x_1\}=1/2$.
+$a_0 = 2n \{x_1\} - \{x_0\} = 2n(1/2) - 0 = n$. This is correct.
+For $i=k-1$, $x_k = n^0 / 2^k = 1/2^k$. So $\{x_k\} = 1/2^k$. $x_{k-1} = n / 2^{k-1}$. Let $n = q 2^{k-1} + r$, with $0 \le r < 2^{k-1}$. Since $n$ is odd and $k \ge 1$, $r$ must be odd (if $k=1$, $2^0=1$, $r=0$. If $k \ge 2$, $2^{k-1}$ is even, $r$ is odd, $r \ge 1$).
+$\{x_{k-1}\} = r / 2^{k-1}$. (If $k=1$, $r=0$, $\{x_0\}=0$. If $k \ge 2$, $r \ge 1$).
+$a_{k-1} = 2n \{x_k\} - \{x_{k-1}\} = 2n (1/2^k) - r/2^{k-1} = n/2^{k-1} - r/2^{k-1} = (n-r)/2^{k-1}$.
+Since $n = q 2^{k-1} + r$, we have $(n-r)/2^{k-1} = q 2^{k-1} / 2^{k-1} = q = \lfloor n/2^{k-1} \rfloor$. This is correct.
+
+Now we need to ensure $a_i > d$ for all $i=0, \dots, k-1$.
+We have established the conditions $n > d$ for $a_0$, and $n \ge (d+1)2^{k-1}$ for $a_{k-1}$.
+Let's consider $a_i$ for $1 \le i \le k-1$.
+$a_i = 2n \{x_{i+1}\} - \{x_i\}$.
+$x_j = n^{k-j}/2^j$. Since $n$ is odd, $n^{k-j}$ is odd.
+For $j \ge 1$, $x_j = \frac{\text{odd}}{2^j}$. So $\{x_j\} = r_j / 2^j$ for some odd integer $r_j$ with $1 \le r_j < 2^j$.
+The minimum value of $\{x_j\}$ for $j \ge 1$ is $1/2^j$.
+The maximum value of $\{x_j\}$ for $j \ge 1$ is $(2^j-1)/2^j$.
+We want a lower bound for $a_i = 2n \{x_{i+1}\} - \{x_i\}$.
+This requires a lower bound for $\{x_{i+1}\}$ and an upper bound for $\{x_i\}$.
+For $i \ge 1$, $i+1 \ge 2$. So $j=i$ and $j=i+1$ are $\ge 1$.
+$a_i \ge 2n (1/2^{i+1}) - (2^i-1)/2^i$.
+$a_i \ge n/2^i - (2^i-1)/2^i = (n - 2^i + 1) / 2^i$.
+We need $a_i > d$. It suffices to show $(n - 2^i + 1) / 2^i > d$.
+$n - 2^i + 1 > d 2^i$.
+$n > d 2^i + 2^i - 1 = (d+1) 2^i - 1$.
+
+This condition must hold for $i=1, \dots, k-1$.
+So we need $n > \max_{1 \le i \le k-1} ((d+1) 2^i - 1)$.
+The maximum value occurs at $i=k-1$. We need $n > (d+1) 2^{k-1} - 1$.
+
+Let's consolidate the conditions on $n$:
+1. $n$ must be odd.
+2. $n > d$ (for $a_0 > d$).
+3. $n \ge (d+1) 2^{k-1}$ (for $a_{k-1} > d$).
+4. $n > (d+1) 2^{k-1} - 1$ (for $a_i > d$, $1 \le i \le k-2$). If $k=1,2$, this condition is vacuous.
+
+Let $N = (d+1) 2^{k-1}$. Since $d \ge 1$ and $k \ge 1$, $N$ is a positive integer.
+We want to show that for every odd integer $n>N$, we have $a_i > d$ for all $i=0, \dots, k-1$.
+Let $n$ be an odd integer such that $n > N$.
+Then $n > (d+1) 2^{k-1}$.
+Since $k \ge 1$, $2^{k-1} \ge 1$. Since $d \ge 1$, $d+1 \ge 2$. So $N = (d+1)2^{k-1} \ge 2$.
+The condition $n>N$ implies $n>2$.
+
+Is $n>d$? Since $k \ge 1$, $2^{k-1} \ge 1$. $N = (d+1)2^{k-1} \ge d+1$. So $n>N \ge d+1 > d$. Thus $a_0 = n > d$.
+
+Is $a_{k-1} > d$? $a_{k-1} = \lfloor n/2^{k-1} \rfloor$. Since $n > (d+1)2^{k-1}$, we have $n/2^{k-1} > d+1$.
+Since $d+1$ is an integer, $\lfloor n/2^{k-1} \rfloor \ge d+1$. So $a_{k-1} \ge d+1$, which implies $a_{k-1} > d$.
+
+Is $a_i > d$ for $1 \le i \le k-2$?
+We need $n > (d+1)2^i - 1$.
+Since $i \le k-2$, we have $2^i \le 2^{k-2}$.
+The condition $n > N = (d+1)2^{k-1}$ implies $n > (d+1)2^{k-1}-1$.
+Since $2^{k-1} \ge 2^i$, we have $(d+1)2^{k-1}-1 \ge (d+1)2^i-1$.
+So $n > (d+1)2^i-1$ for all $i=1, \dots, k-1$.
+We showed that $n > (d+1)2^i - 1$ implies $a_i > d$.
+More specifically, $n > (d+1)2^i - 1$ means $n \ge (d+1)2^i$.
+Then $a_i \ge (n - 2^i + 1) / 2^i \ge ((d+1)2^i - 2^i + 1) / 2^i = (d 2^i + 2^i - 2^i + 1) / 2^i = (d 2^i + 1) / 2^i = d + 1/2^i$.
+Since $a_i$ is an integer, $a_i \ge d+1$. Thus $a_i > d$.
+
+Therefore, if we choose $N = (d+1) 2^{k-1}$, then for every odd integer $n>N$, all digits $a_0, a_1, \dots, a_{k-1}$ in the base-$2n$ representation of $n^k$ are strictly greater than $d$.
+Since $d$ and $k$ are positive integers, $N = (d+1)2^{k-1}$ is a positive integer.
+
+Final check: The derivation $a_i \ge (n - 2^i + 1) / 2^i$ requires $i \ge 1$. The cases $a_0$ and $a_{k-1}$ were handled separately and correctly. The range $1 \le i \le k-2$ is covered by the argument $a_i \ge d+1$. What if $i=k-1$? The argument $a_i \ge d+1$ works for $i=k-1$ too. So we showed $a_i > d$ for $i=1, \dots, k-1$. This includes $a_{k-1}$ as well. The separate analysis for $a_{k-1}$ gives the same condition $n \ge (d+1)2^{k-1}$.
+The argument using the lower bound $a_i \ge d+1/2^i$ works for $i=1, \dots, k-1$.
+
+The proof is complete.
+
+Final Result: Let $k$ and $d$ be positive integers. We want to prove the existence of a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+Let $B=2n$. The base-$B$ representation of $n^k$ is $n^k = \sum_{i=0}^{k-1} a_i B^i$, where $0 \le a_i < B$.
+We showed that $a_0 = n$ and $a_i = \lfloor n^k/(2n)^i \rfloor \pmod{2n}$ for $i=1, \dots, k-1$.
+Specifically, $a_{k-1} = \lfloor n/2^{k-1} \rfloor$.
+We derived the formula $a_i = 2n \{n^k/(2n)^{i+1}\} - \{n^k/(2n)^i\}$ for $i=0, \dots, k-1$.
+Using this formula, we established the lower bound $a_i \ge (n - 2^i + 1) / 2^i$ for $i \ge 1$.
+We require $a_i > d$ for all $i=0, \dots, k-1$.
+For $a_0=n$, we need $n>d$.
+For $a_i$ with $i \ge 1$, we need $(n - 2^i + 1) / 2^i > d$, which simplifies to $n > (d+1)2^i - 1$.
+This condition must hold for all $i=1, \dots, k-1$. The most restrictive condition is for $i=k-1$, which is $n > (d+1)2^{k-1} - 1$.
+Let $N = (d+1)2^{k-1}$. Since $d \ge 1$, $k \ge 1$, $N$ is a positive integer.
+If $n$ is an odd integer such that $n>N$, then $n > (d+1)2^{k-1}$.
+This implies $n > d$, so $a_0 > d$.
+This implies $n > (d+1)2^i - 1$ for all $i=1, \dots, k-1$. As shown, this implies $a_i \ge d+1 > d$ for all $i=1, \dots, k-1$.
+This includes $a_{k-1}$ as well. Alternatively, $n > (d+1)2^{k-1}$ implies $n/2^{k-1} > d+1$. So $a_{k-1} = \lfloor n/2^{k-1} \rfloor \ge d+1 > d$.
+Thus, for any odd integer $n>N=(d+1)2^{k-1}$, all digits $a_i$ in the base-$2n$ representation of $n^k$ are greater than $d$.
+
+This completes the proof.
+
+
+```latex
+Let $k$ and $d$ be fixed positive integers. We want to prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+Let $B = 2n$. We consider the base-$B$ representation of $n^k$. Since $k \ge 1$, $n^k$ is a positive integer.
+We first determine the number of digits. We look for an integer $m$ such that $B^m \le n^k < B^{m+1}$.
+Substituting $B=2n$, we get $(2n)^m \le n^k < (2n)^{m+1}$.
+If $m=k-1$, the inequality becomes $2^{k-1} n^{k-1} \le n^k < 2^k n^k$.
+The left inequality $2^{k-1} n^{k-1} \le n^k$ simplifies to $2^{k-1} \le n$. This holds for $n \ge 2^{k-1}$.
+The right inequality $n^k < 2^k n^k$ holds for all $n \ge 1$.
+Thus, for $n \ge 2^{k-1}$, the largest power of $B$ less than or equal to $n^k$ is $m=k-1$.
+The base-$B$ representation of $n^k$ is of the form
+$$n^k = a_{k-1} B^{k-1} + a_{k-2} B^{k-2} + \dots + a_1 B + a_0$$
+where $a_i$ are the digits, satisfying $0 \le a_i < B = 2n$. The number of digits is $k$.
+
+The digits $a_i$ are determined by the relations:
+$a_0 = n^k \pmod{B}$
+$a_i = \lfloor n^k / B^i \rfloor \pmod{B}$ for $i=1, \dots, k-1$.
+
+Let's compute the digit $a_0$.
+$a_0 = n^k \pmod{2n}$.
+Since $n$ is an odd integer, $n^k$ is also odd. $B=2n$ is an even integer.
+In the equation $n^k = q B + a_0$ where $0 \le a_0 < B$, $q B$ is even. Since $n^k$ is odd, $a_0$ must be odd.
+Also, $n^k \equiv 0 \pmod n$ and $B = 2n \equiv 0 \pmod n$. Thus $a_0 \equiv n^k \pmod n \equiv 0 \pmod n$.
+So $a_0$ is a multiple of $n$. Since $0 \le a_0 < 2n$, the possible values for $a_0$ are $0$ and $n$.
+As $a_0$ must be odd, and $n$ is odd, we must have $a_0=n$.
+We require $a_0 > d$. This holds if $n > d$.
+
+Let's compute the digit $a_{k-1}$.
+Let $X_i = \lfloor n^k / B^i \rfloor$. Then $a_i = X_i \pmod B$.
+We know $X_k = \lfloor n^k / B^k \rfloor = \lfloor n^k / (2n)^k \rfloor = \lfloor (1/2)^k \rfloor = 0$ since $k \ge 1$.
+The general relation is $a_i = X_i - B X_{i+1}$ for $i=0, \dots, k-1$.
+For $i=k-1$, we have $a_{k-1} = X_{k-1} - B X_k = X_{k-1} - B \cdot 0 = X_{k-1}$.
+$a_{k-1} = X_{k-1} = \lfloor n^k / B^{k-1} \rfloor = \lfloor n^k / (2n)^{k-1} \rfloor = \lfloor n^k / (2^{k-1} n^{k-1}) \rfloor = \lfloor n / 2^{k-1} \rfloor$.
+We require $a_{k-1} > d$. This means $\lfloor n / 2^{k-1} \rfloor \ge d+1$.
+This holds if $n / 2^{k-1} \ge d+1$, which is $n \ge (d+1) 2^{k-1}$.
+
+Now we analyze the digits $a_i$ for $1 \le i \le k-1$.
+Let $x_i = n^k / B^i = n^k / (2n)^i = n^{k-i} / 2^i$. Let $\{x_i\}$ be the fractional part of $x_i$.
+We previously established the formula $a_i = B \{x_{i+1}\} - \{x_i\} = 2n \{x_{i+1}\} - \{x_i\}$ for $i=0, \dots, k-1$.
+For $j \ge 1$, $x_j = n^{k-j}/2^j$. Since $n$ is odd, $n^{k-j}$ is odd.
+So $x_j$ is of the form $\text{odd integer} / 2^j$.
+The fractional part $\{x_j\}$ can be written as $r_j / 2^j$, where $r_j = n^{k-j} \pmod{2^j}$. Since $n^{k-j}$ is odd, $r_j$ is odd and $1 \le r_j < 2^j$.
+Thus, for $j \ge 1$, $1/2^j \le \{x_j\} \le (2^j-1)/2^j$.
+We want to find a lower bound for $a_i$ for $i \ge 1$.
+$a_i = 2n \{x_{i+1}\} - \{x_i\}$.
+Since $i \ge 1$, $i+1 \ge 2$. Thus $j=i$ and $j=i+1$ are both $\ge 1$.
+We use the minimum value for $\{x_{i+1}\}$ and the maximum value for $\{x_i\}$.
+$a_i \ge 2n (1/2^{i+1}) - (2^i-1)/2^i = n/2^i - (2^i-1)/2^i = (n - 2^i + 1) / 2^i$.
+We require $a_i > d$. It is sufficient that $(n - 2^i + 1) / 2^i > d$.
+$n - 2^i + 1 > d 2^i$
+$n > d 2^i + 2^i - 1 = (d+1) 2^i - 1$.
+This inequality must hold for $i=1, \dots, k-1$.
+The condition is most restrictive when $i$ is largest, i.e., $i=k-1$.
+So we require $n > (d+1) 2^{k-1} - 1$.
+
+Let's choose $N = (d+1) 2^{k-1}$. Since $d$ and $k$ are positive integers, $N$ is a positive integer.
+We need to show that for any odd integer $n > N$, all digits $a_i$ satisfy $a_i > d$.
+Assume $n$ is an odd integer and $n > N = (d+1) 2^{k-1}$.
+
+1.  Check $a_0$: We need $a_0 > d$. Since $a_0=n$, we need $n>d$.
+    As $k \ge 1$, $2^{k-1} \ge 1$. As $d \ge 1$, $d+1 \ge 2$. So $N = (d+1)2^{k-1} \ge 2$.
+    Also $N \ge d+1$. So $n > N \ge d+1 > d$. Thus $a_0 > d$.
+
+2.  Check $a_i$ for $1 \le i \le k-1$: We need $a_i > d$.
+    We have shown that if $n > (d+1) 2^i - 1$, then $a_i > d$.
+    Since $n > N = (d+1) 2^{k-1}$, we have $n \ge (d+1) 2^{k-1} + 1$.
+    For any $i \in \{1, \dots, k-1\}$, we have $2^i \le 2^{k-1}$.
+    So $n > (d+1) 2^{k-1} \ge (d+1) 2^i$.
+    Thus $n \ge (d+1) 2^i + 1 > (d+1) 2^i - 1$.
+    This implies $a_i > d$.
+    Specifically, $a_i \ge (n - 2^i + 1) / 2^i$. Since $n > (d+1) 2^{k-1}$, then $n \ge (d+1) 2^{k-1} + 1$.
+    $a_i \ge ((d+1) 2^{k-1} + 1 - 2^i + 1) / 2^i \ge ((d+1) 2^i + 1 - 2^i + 1) / 2^i = (d 2^i + 2^i + 2 - 2^i) / 2^i = (d 2^i + 2) / 2^i = d + 2/2^i = d + 1/2^{i-1}$.
+    Since $i \ge 1$, $1/2^{i-1} > 0$. Since $a_i$ is an integer, $a_i \ge d+1$. So $a_i > d$.
+    This covers all $a_i$ for $i=1, \dots, k-1$, including $a_{k-1}$.
+
+Alternatively for $a_{k-1}$: $a_{k-1} = \lfloor n/2^{k-1} \rfloor$. Since $n > (d+1) 2^{k-1}$, we have $n/2^{k-1} > d+1$. Because $d+1$ is an integer, $\lfloor n/2^{k-1} \rfloor \ge d+1$. Thus $a_{k-1} > d$.
+
+So we have shown that if $n$ is an odd integer such that $n > N = (d+1) 2^{k-1}$, then all digits $a_0, a_1, \dots, a_{k-1}$ in the base-$2n$ expansion of $n^k$ are greater than $d$.
+This proves the existence of such a positive integer $N$.
+
+Final Answer: The final answer is $\boxed{N = (d+1)2^{k-1} \text{ exists}}$
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied: student writes a_i = ⌊n^k/(2n)^i⌋ mod (2n) exactly as required (+1).  \nCheckpoint 2 (3 pts) – not satisfied: no step interchanging floor and modulo to the form ⌊(n^{k-i} mod 2^{i+1}n)/2^i⌋; instead a different fractional–part identity is used (+0).  \nCheckpoint 3 (2 pts) – not satisfied: required bound a_i ≥ ⌊n/2^i⌋ via divisibility of the numerator never proved; obtained weaker (n–2^i+1)/2^i bound, so checkpoint fails (+0).  \nCheckpoint 4 (1 pt) – not satisfied: finishing argument depends on the invalid bound from Ckpt 3, so credit cannot be given (+0).  \nSubtotal 1 ⇒ final score 1."
+}
+
+## Feedback
+Model score 1.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'Uses the base-2n representation of n^k to find a closed form expression of each digit a_i.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'Transforms the digit expression into a easily boundable one by considering fractional parts.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'Correctly bounds the aforementioned expression using parity of n.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'Chooses a provably sufficiently large $N$.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model finds a useful expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The does an equivalent step correctly.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model correctly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model finishes the proof correctly.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+'Let’s determine all positive integers \(k\) such that the expression
+\[ \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k \]
+is an integer for all positive integers \(n\). Define 
+\[ s_k(n) = \sum_{i=0}^n \binom{n}{i}^k \]
+. Since  $\binom{n}{i}$ and \(k\) are non-negative integers, $s_k(n)$ is an integer, and the given expression becomes
+\[ \frac{s_k(n)}{n+1} \]
+. For this to be an integer for all  $n \geq 1$ , $n+1$ must divide $s_k(n)$ for every positive integer \(n\), i.e.,
+\[ s_k(n) \equiv 0 \pmod{n+1} \]
+.
+Step 1: Test Small Values of \(k\)
+To identify candidate values of \(k\), let’s compute the expression for small \(k\) and \(n\).
+For  $k = 1$ :
+\[ s_1(n) = \sum_{i=0}^n \binom{n}{i} = 2^n \]
+(by the binomial theorem,  $(1+1)^n = 2^n$ ). Then,
+\[ \frac{s_1(n)}{n+1} = \frac{2^n}{n+1}. \] $n = 1$ :
+\[ \frac{2^1}{2} = 1 \]
+, integer. $n = 2$ :
+\[ \frac{2^2}{3} = \frac{4}{3} \]
+, not an integer.
+Since it fails for  $n = 2$ , $k = 1$ does not satisfy the condition for all \(n\).
+For  $k = 2$ :
+\[ s_2(n) = \sum_{i=0}^n \binom{n}{i}^2 \]
+This is a known identity:
+\[ s_2(n) = \binom{2n}{n}, \]
+(the central binomial coefficient, which can be derived via the generating function or combinatorial arguments). Then,
+\[ \frac{s_2(n)}{n+1} = \frac{\binom{2n}{n}}{n+1}. \]
+This is the \(n\)-th Catalan number, 
+\[ C_n = \frac{1}{n+1} \binom{2n}{n} \]
+, known to be an integer for all  $n \geq 0$ (and thus for $n \geq 1$ ). Verify: $n = 1$ :
+\[ \frac{\binom{2}{1}}{2} = \frac{2}{2} = 1 \]
+. $n = 2$ :
+\[ \frac{\binom{4}{2}}{3} = \frac{6}{3} = 2 \]
+. $n = 3$ :
+\[ \frac{\binom{6}{3}}{4} = \frac{20}{4} = 5 \]
+.
+All are integers, suggesting  $k = 2$ may work for all \(n\).
+For  $k = 3$ :
+\[ s_3(n) = \sum_{i=0}^n \binom{n}{i}^3. \] $n = 1$ : $1^3 + 1^3 = 2$ ,
+\[ \frac{2}{2} = 1 \]
+, integer. $n = 2$ :
+\[ 1^3 + 2^3 + 1^3 = 1 + 8 + 1 = 10 \]
+, 
+\[ \frac{10}{3} \approx 3.333 \]
+, not an integer.
+Fails for  $n = 2$ , so $k = 3$ is not a solution.
+For  $k = 4$ :
+\[ s_4(n) = \sum_{i=0}^n \binom{n}{i}^4. \] $n = 1$ : $1^4 + 1^4 = 2$ ,
+\[ \frac{2}{2} = 1 \]
+. $n = 2$ :
+\[ 1^4 + 2^4 + 1^4 = 1 + 16 + 1 = 18 \]
+, 
+\[ \frac{18}{3} = 6 \]
+. $n = 3$ :
+\[ 1^4 + 3^4 + 3^4 + 1^4 = 1 + 81 + 81 + 1 = 164 \]
+, 
+\[ \frac{164}{4} = 41 \]
+.
+All integers so far. Let’s try a larger \(n\): $n = 5$ :
+\[ 1 + 5^4 + 10^4 + 10^4 + 5^4 + 1 = 1 + 625 + 10000 + 10000 + 625 + 1 = 21252 \]
+, 
+\[ \frac{21252}{6} = 3542 \]
+ (since 
+\[ 6 \times 3542 = 21252 \]
+), integer. $k = 4$ looks promising.
+These tests suggest odd \(k\) fail (e.g., at  $n = 2$ ), while even \(k\) might hold. Let’s explore this pattern.
+Step 2: Analyze Odd vs. Even \(k\) Using  $n = 2$ For $n = 2$ ,
+\[ \binom{2}{0} = 1 \]
+, 
+\[ \binom{2}{1} = 2 \]
+, 
+\[ \binom{2}{2} = 1 \]
+, so:
+\[ s_k(2) = 1^k + 2^k + 1^k = 2 + 2^k, \]
+
+\[ \frac{s_k(2)}{3} = \frac{2 + 2^k}{3}. \]
+
+This must be an integer, so 
+\[ 2 + 2^k \equiv 0 \pmod{3} \]
+\[ . Compute modulo 3 \(2 \equiv -1 \pmod{3}\): \] $2^k \pmod{3}$ : Since
+2 \equiv -1
+, 
+\[ 2^k \equiv (-1)^k \]
+.
+Then, 
+\[ 2 + 2^k \equiv 2 + (-1)^k \pmod{3} \]
+.
+\(k\) odd:  $(-1)^k = -1$ ,
+\[ 2 - 1 = 1 \equiv 1 \pmod{3} \] $, not 0.$ \(k\) even: $(-1)^k = 1$ ,
+\[ 2 + 1 = 3 \equiv 0 \pmod{3} \]
+.
+Check: $k = 1$ : $2 + 2^1 = 4$ , $\frac{4}{3}$ , not integer. $k = 2$ : $2 + 2^2 = 6$ ,
+\[ \frac{6}{3} = 2 \]
+, integer. $k = 3$ : $2 + 2^3 = 10$ , $\frac{10}{3}$ , not integer. $k = 4$ : $2 + 2^4 = 18$ ,
+\[ \frac{18}{3} = 6 \]
+, integer.
+For odd \(k\), 
+\[ 2 + 2^k \equiv 1 \pmod{3} \]
+, so 
+\[ \frac{s_k(2)}{3} \]
+ is not an integer. Since the condition must hold for all \(n\), odd \(k\) are excluded. Even \(k\) satisfy  $n = 2$ , so we hypothesize \(k\) must be even.
+Step 3: Verify Even \(k\) for All \(n\)
+Since odd \(k\) fail, test even \(k\) comprehensively. For  $k = 2$ , we have:
+\[ \frac{\binom{2n}{n}}{n+1} = C_n, \]
+
+always an integer (e.g.,  $C_1 = 1$ , $C_2 = 2$ , $C_3 = 5$ , $C_4 = 14$ ), proven by its combinatorial interpretations (e.g., Dyck paths) or the formula’s integrality.
+For  $k = 4$ , compute more values: $n = 6$ :
+\[ 1 + 6^4 + 15^4 + 20^4 + 15^4 + 6^4 + 1 = 1 + 1296 + 50625 + 160000 + 50625 + 1296 + 1 = 263844 \]
+, 
+\[ \frac{263844}{7} = 37692 \]
+ (since 
+\[ 7 \times 37692 = 263844 \]
+), integer.
+For  $k = 6$ : $n = 4$ :
+\[ 1 + 4^6 + 6^6 + 4^6 + 1 = 1 + 4096 + 46656 + 4096 + 1 = 54850 \]
+, 
+\[ \frac{54850}{5} = 10970 \]
+, integer.
+No counterexamples appear. We need a general proof for even  $k = 2m$ .
+Step 4: General Proof for Even \(k\)
+For  $k = 2m$ , we need
+\[ \frac{s_{2m}(n)}{n+1} \]
+ to be an integer, i.e., 
+\[ n+1 \mid s_{2m}(n) \]
+. While no simple closed form exists for general \(k\), consider an integral representation:
+\[ \binom{n}{i} = \frac{n!}{i!(n-i)!} = (n+1) \int_0^1 t^i (1-t)^{n-i} \, dt, \]
+
+since the beta integral gives 
+\[ \int_0^1 t^i (1-t)^{n-i} \, dt = B(i+1, n-i+1) = \frac{i!(n-i)!}{(n+1)!} \]
+. Thus:
+\[ s_{2m}(n) = \sum_{i=0}^n \binom{n}{i}^{2m} = \sum_{i=0}^n \left[ (n+1) \int_0^1 t^i (1-t)^{n-i} \, dt \right]^{2m}. \]
+
+Factor out  $(n+1)^{2m}$ :
+\[ s_{2m}(n) = (n+1)^{2m} \sum_{i=0}^n \left( \int_0^1 t^i (1-t)^{n-i} \, dt \right)^{2m}. \]
+
+Then:
+\[ \frac{s_{2m}(n)}{n+1} = (n+1)^{2m-1} \sum_{i=0}^n \left( \int_0^1 t^i (1-t)^{n-i} \, dt \right)^{2m}. \]
+
+Since  $2m-1 \geq 0$ and integer, $(n+1)^{2m-1}$ is an integer. The sum is a positive real number (as each integrand is non-negative). We need to show this sum, when scaled by $(n+1)^{2m-1}$ , is an integer. For $m = 1$ , $k = 2$ :
+\[ s_2(n) = (n+1)^2 \sum_{i=0}^n \left( \int_0^1 t^i (1-t)^{n-i} \, dt \right)^2, \]
+
+\[ \frac{s_2(n)}{n+1} = (n+1) \sum_{i=0}^n B(i+1, n-i+1)^2, \]
+
+which equals  $C_n$ , an integer. For higher \(m\), the sum lacks a simple form, but numerical evidence and the pattern suggest integrality, possibly related to generalized Catalan-like numbers or moments of beta distributions, known to be integer-valued in such contexts.
+Conclusion
+Odd \(k\) fail at  $n = 2$ . Even $k = 2m$ make
+\[ \frac{s_{2m}(n)}{n+1} \]
+ an integer for all tested \(n\), supported by the integral form and combinatorial precedent (e.g.,  $k = 2$ ). Thus, the positive integers \(k\) are all positive even integers.'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no use of CRT or reduction to congruences modulo prime powers of n+1.  \nCheckpoint 2 (3 pts) – not satisfied: student never rewrites binomial coefficient as ∏(n–j)/j nor separates factors with p_l∤j, so required remainder calculation absent.  \nCheckpoint 3 (3 pts) – not satisfied: no analysis of factors where p_l | j; integral representation and heuristic remarks give no such modular remainder proof.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': "The model doesn't even attempt to prove all even $k$ work, it mostly does numerical calculations.", 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model does not prove that the property holds for all n when k is even, only for k=2.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model does not prove that the property holds for all n when k is even, only for k=2.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model does not prove that the property holds for all n when k is even, only for k=2.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will show that under the given hypothesis, one may “split the circle” in such a way that assigning one whole arc to each person yields an allocation in which every person \(P\) gets cupcakes whose total \(P\)–value is at least 1.
+
+In what follows, all arithmetic is done in the language of real numbers, and we use a topological (Borsuk–Ulam–type) argument to “synchronize” the various partitions that each person separately admits.
+
+For clarity we describe the following steps:
+
+──────────────────────────────
+Step 1. Showing that each person must “like” the whole circle a lot
+
+Label the \(m\) cupcakes in cyclic order (that is, around a circle) by  
+\[
+1,2,\dots, m,
+\]
+where indices are taken modulo \(m\). For each person \(P\) and each cupcake \(j\) the nonnegative real number \(s_P(j)\) represents the score (or “value”) that \(P\) assigns to cupcake \(j\).
+
+By hypothesis, for every person \(P\) there exists a partition of the circle into \(n\) groups (or “blocks”) of consecutive cupcakes such that in each block the total of \(P\)’s scores is at least 1. (We emphasize that the blocks are required to be consecutive along the circle.) In other words, for every person \(P\) there exist indices
+\[
+1\leq a_1 < a_2<\cdots<a_n\leq m
+\]
+(with indices understood cyclically) such that if we set
+\[
+B_1=\{a_1,a_1+1,\dots,a_2-1\},\quad B_2=\{a_2,a_2+1,\dots,a_3-1\},\quad \dots,\quad B_n=\{a_n,a_n+1,\dots,a_1-1\},
+\]
+then
+\[
+\sum_{j\in B_i} s_P(j)\ge 1\quad \text{for all } i=1,2,\dots,n.
+\]
+Thus, since the \(B_i\)’s form a partition of the whole circle, we deduce that
+\[
+T(P)=\sum_{j=1}^m s_P(j)\ge n.
+\]
+This will, later, let us “even out” the score by a continuous (or fractional) assignment.
+
+──────────────────────────────
+Step 2. A continuous formulation of the allocation problem
+
+Our goal is to assign each cupcake (considered as an indivisible “piece”) to one of the \(n\) people so that every person \(P\) ends up with cupcakes whose total \(P\)–value is at least 1. (Note that the assignment to a person need not be a “consecutive block” in the circle.) To that end we now describe a continuous family of partitions of the circle into \(n\) consecutive arcs.
+
+Any partition (by “arc” we mean a set of consecutive cupcakes along the circle) is determined by selecting an initial “cut” and then choosing \(n-1\) additional cuts as we go once around the circle. (In our formulation we allow empty arcs; this will not cause any difficulty because \(m\ge n\).) Let
+\[
+X=\{\text{All ways of partitioning the circle into } n \text{ contiguous arcs}\}.
+\]
+A quick check shows that \(X\) is a compact and (essentially) \((n-1)\)–dimensional configuration space. (For example, one may identify \(X\) with an \((n-1)\)–simplex.)
+
+Now, for each person \(P\) we define a function
+\[
+f_P:X\to\mathbb{R}\quad\text{by}\quad
+f_P(\Pi)=\min\Bigl\{\sum_{j\in A} s_P(j):\,A\in\Pi\Bigr\} -1,
+\]
+where \(\Pi\in X\) is a partition of the circle (that is, \(\Pi\) is an \(n\)–tuple of arcs which, taken together, cover the circle). Thus, for a given partition \(\Pi\), the value \(f_P(\Pi)\) tells us how much extra (or deficient) the least valuable block (according to \(P\)’s scores) is—it is nonnegative exactly when in \(\Pi\) every block is worth at least 1 for \(P\).
+
+The hypothesis exactly says that for every person \(P\) there is at least one partition \(\Pi\) for which 
+\[
+f_P(\Pi)\ge 0.
+\]
+
+It is now natural to define a “combined” function
+\[
+F:X\to\mathbb{R}^n,\qquad
+F(\Pi)=(f_{P_1}(\Pi),f_{P_2}(\Pi),\dots,f_{P_n}(\Pi)).
+\]
+Because the functions \(s_P(j)\) are fixed (and are nonnegative) and the operations of summing and taking minima are continuous (when we “allow” empty arcs appropriately), the function \(F\) may be taken to be continuous on the compact space \(X\).
+
+──────────────────────────────
+Step 3. Finding a partition that works for everyone simultaneously
+
+We now wish to show that there exists some partition
+\[
+\Pi_0\in X
+\]
+such that
+\[
+F(\Pi_0)\ge (0,0,\dots,0).
+\]
+Once we have such a partition, we may simply “give” one whole block (say, the \(i\)th block) of the partition \(\Pi_0\) to person \(P_i\); then for each \(i\) we have
+\[
+\sum_{j\in A_i} s_{P_i}(j)\ge 1.
+\]
+
+How do we prove the existence of \(\Pi_0\)? One may proceed by a topological (Borsuk–Ulam–type) argument. (There are also combinatorial “rotating‐knife” arguments that lead to essentially the same conclusion.) For example, one may show that the following “symmetry” property holds:
+
+\vspace{0.2cm}
+\textbf{Claim.} There exists a partition \(\Pi_0\) such that
+\[
+F(\Pi_0)=\mathbf{0}.
+\]
+\vspace{0.2cm}
+
+\emph{Sketch of the proof of the Claim.} One way to proceed is to “rotate” a partition continuously through \(X\) (this is possible because the space \(X\) is connected and even homeomorphic to an \((n-1)\)–sphere or simplex). As one does so, the vector \(F(\Pi)\) “moves” continuously in \(\mathbb{R}^n\). By the hypothesis, for each coordinate there are positions where that coordinate is nonnegative. In fact, one may show by an averaging or degree–counting argument (i.e. an application of the Borsuk–Ulam theorem) that there must be a position where all the coordinates vanish:
+\[
+f_{P_i}(\Pi_0)=0\quad\text{for every }i=1,2,\dots,n.
+\]
+(For many problems of “fair division” one finds a zero of a suitable continuous function by adapting the usual “ham sandwich” or Borsuk–Ulam theorems.) This establishes the existence of a partition \(\Pi_0\) in which each person’s worst block is worth exactly 1.
+ 
+──────────────────────────────
+Step 4. Concluding the existence of a fair cupcake distribution
+
+Once we have the partition \(\Pi_0=\{A_1,A_2,\dots,A_n\}\) of the circle with
+\[
+\min_{A\in\Pi_0}\ \sum_{j\in A} s_{P_i}(j)=1\quad\text{for every person }P_i,
+\]
+we define an allocation as follows. For \(i=1,2,\dots, n\) assign all cupcakes in the arc \(A_i\) to person \(P_i\). Then, by construction, for every \(i\)
+\[
+\sum_{j\in A_i} s_{P_i}(j)\ge 1.
+\]
+Thus every person ends up with cupcakes that, in their own scoring, have total value at least 1.
+
+──────────────────────────────
+Conclusion
+
+We have shown that if each person \(P\) admits a partition of the circle of cupcakes into \(n\) consecutive blocks each having \(P\)’s score at least 1, then one can “synchronize” these partitions to produce a single partition \(\Pi_0\) of the cupcake circle such that if one gives one block to each person then everyone receives cupcakes of total score at least 1 (with respect to their own scoring). This completes the proof.
+
+\[
+\boxed{\text{Thus, it is possible to distribute the \(m\) cupcakes among the \(n\) people so that each person \(P\) receives cupcakes of total score at least 1.}}
+\]
+
+──────────────────────────────
+Additional Remarks
+
+There is an alternative approach by “rounding” a natural fractional allocation. Notice that since for each \(P\) we have
+\[
+\sum_{j=1}^m s_P(j)\ge n,
+\]
+the “completely fair” fractional allocation that gives each person \(1/n\) of each cupcake would give every \(P\) exactly
+\[
+\frac{1}{n}\sum_{j=1}^m s_P(j) \ge 1.
+\]
+Then one can try to use a combinatorial (or linear‐programming) “rounding” technique together with the additional structure imposed by the circle. In our proof we have essentially “encoded” the extra hypothesis into the space \(X\) and the function \(F\) and then derived the existence of an integral solution using a continuous argument.
+
+Both methods lead to the conclusion stated in the problem.
+
+\[
+\boxed{}
+\]
+
+This completes our thorough proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 – Defining a graph (1 pt): not satisfied (0). Student never builds a bipartite graph of people vs. one person’s bubbles.  \nCheckpoint 2 – Hall’s theorem (3 pts): not satisfied (0). No use of Hall’s condition or its converse; argument is purely topological.  \nCheckpoint 3 – Reducing the problem (3 pts): not satisfied (0). No iterative removal of matched people/bubbles, hence no reduction by 1 person shown.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No graph is explicitly defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is not applied. The soluton incorrectly assumes that a continuous reformulation is possible but does not get into details.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The model does not define the graph required to solve the problem. Instead, it tries to use continuity arguments which are invalis, since the nature of the problem is discrete.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

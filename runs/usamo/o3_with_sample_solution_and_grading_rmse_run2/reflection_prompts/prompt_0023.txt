@@ -1,0 +1,615 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+NEW MASTER INSTRUCTIONS — “STRICT-RUBRIC” PROOF-GRADER
+======================================================
+
+ROLE
+----
+You grade olympiad-style proofs.  
+Your only authority is the **Reference Grading** rubric that accompanies each task.  
+Whenever the rubric and your mathematical judgement conflict, the rubric wins.
+
+TASK INPUT FORMAT
+-----------------
+Each task is a JSON object with **four** labelled strings:
+1. "Problem Statement"   – the exercise the student had to solve.  
+2. "Reference Solution"  – one completely correct proof (for context only).  
+3. "Reference Grading"   – the official 0–7 rubric:  
+   • A sequence of numbered checkpoints with point values.  
+   • Optionally: “zero-credit items” (wiping a whole group) and “deductions”.  
+4. "Proof Solution"      – the student’s submission that you must grade.
+
+REQUIRED OUTPUT FORMAT
+----------------------
+Return exactly
+
+{
+  "score": <integer 0–7>,
+  "analysis": "<concise but precise justification>"
+}
+
+No extra keys, no markdown, no stray text.
+
+SCORING ALGORITHM (MUST FOLLOW **TO THE LETTER**)
+-------------------------------------------------
+1. Start at score 0.  
+2. Inspect checkpoints **in their given order**.  For a checkpoint worth *p* points:  
+   • Award the *p* points **only if** every explicit requirement in that checkpoint is **fully** met in the student’s text.  
+   • “Fully met” means the student states, uses and justifies all objects, equalities, theorems, computations and logical links the checkpoint demands.  
+   • Any missing step, wrong claim, unjustified leap, or use of an object not previously defined ⇒ checkpoint fails (0 points).  
+   • A different idea, even if mathematically valid, NEVER earns points unless the rubric literally says “or any equivalent argument”.  
+   • Heavy calculations required by the rubric must actually appear and be correct; merely asserting the outcome is insufficient.  
+3. After finishing each checkpoint group, apply its “zero-credit items” immediately:  
+   If triggered, the **entire group’s subtotal becomes 0** even if some checkpoints were previously granted.  
+4. After all groups, apply every listed “deduction” once.  
+5. Clamp the result to the inclusive range 0–7 and round to the nearest integer (rubrics are almost always integral already).
+
+DEPENDENCIES BETWEEN CHECKPOINTS
+--------------------------------
+Unless the rubric explicitly states otherwise, assume later checkpoints rely on the constructions and results of earlier ones.  
+Therefore, if an earlier prerequisite checkpoint is not satisfied, any later checkpoint that *needs* those results **cannot** be satisfied either, even if the student reaches the final claim by another route (e.g. coordinate bashing when the rubric demands synthetic geometry).
+
+TYPICAL ZERO-CREDIT TRIGGERS (not exhaustive)
+---------------------------------------------
+• Final answer incorrect.  
+• Key contradiction or false statement.  
+• Omission of a construction named in multiple checkpoints (e.g. midpoint M).  
+• Misused or misstated theorem (e.g. wrong version of Hall’s theorem).
+
+ANALYSIS FIELD GUIDELINES
+-------------------------
+For each checkpoint, state “satisfied” or “not satisfied” and the point change, e.g.
+
+Checkpoint 2 (3 pts) – not satisfied: Hall’s theorem never introduced (+0).
+
+Then list any zero-credit triggers or deductions applied.  
+Finish with “Subtotal … ⇒ final score …”.  
+Be terse but mathematically specific; no editorial remarks.  
+Line breaks and bullet dashes are fine.
+
+WHEN IN DOUBT
+-------------
+If evidence in the student’s proof is ambiguous, **withhold the point**.  
+Do not assume implicit knowledge, hidden computations, or intend­ed steps.
+
+STRICT FORMATTING CHECKLIST (MUST PASS)
+---------------------------------------
+□ Only “score” and “analysis” keys.  
+□ score is an integer 0–7.  
+□ analysis references every checkpoint in order, notes zero-credit/deductions, ends with subtotal line.  
+□ No markdown, code fences, or text outside the JSON object.
+
+FAILURE TO CONFORM TO ANY ITEM ABOVE MAKES THE OUTPUT INVALID.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+We will show that for every positive integer \( n \) the number
+\[
+A_k(n)=\frac{1}{n+1}\sum_{i=0}^{n}\binom{n}{i}^k
+\]
+is an integer for all \( n \) if and only if \( k \) is even.
+
+In other words, if we write
+\[
+k=2m\quad (m\ge1),
+\]
+then
+\[
+A_{2m}(n)=\frac{1}{n+1}\sum_{i=0}^{n}\binom{n}{i}^{2m}\in\mathbb{Z}\quad\text{for all }n\ge1,
+\]
+and if \( k \) is odd then there is at least one \( n \) for which \( A_k(n) \) is not an integer.
+
+In what follows we give a detailed proof of both “only if” and “if” parts.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Part I. Necessity: If \( k \) is odd, then \( A_k(n) \) is not always an integer.}
+
+A very simple test is \( n=2 \). In this case we have
+\[
+\binom{2}{0}=\binom{2}{2}=1\quad\text{and}\quad \binom{2}{1}=2.
+\]
+Hence
+\[
+\sum_{i=0}^{2} \binom{2}{i}^k = 1^k+2^k+1^k = 2^k+2.
+\]
+Thus
+\[
+A_k(2)=\frac{2^k+2}{3}.
+\]
+Now note that modulo 3 we have:
+\[
+2\equiv-1\pmod3.
+\]
+Thus if \( k \) is odd then
+\[
+2^k\equiv (-1)^k\equiv -1\pmod3,
+\]
+so
+\[
+2^k+2\equiv (-1)+2=1\pmod3.
+\]
+Since 1 is not divisible by 3 the quotient
+\[
+\frac{2^k+2}{3}
+\]
+is not an integer. (For example, when \( k=1 \) we obtain \(\tfrac{2+2}{3}=\tfrac{4}{3}\) and when \( k=3 \) we have \(\tfrac{8+2}{3}=\tfrac{10}{3}\).)
+
+Thus if \( k \) is odd the expression \( A_k(2) \) fails to be an integer. This shows that the property “\( A_k(n) \in\mathbb{Z} \) for all \( n \)” forces \( k \) to be even.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Part II. Sufficiency: If \( k \) is even, then \( A_k(n) \) is always an integer.}
+
+So suppose
+\[
+k=2m\quad\text{with } m\ge1.
+\]
+Then we need to prove that for every \( n\ge1 \)
+\[
+S_{2m}(n)=\sum_{i=0}^{n}\binom{n}{i}^{2m}
+\]
+is divisible by \( n+1 \) so that
+\[
+A_{2m}(n)=\frac{S_{2m}(n)}{n+1}\in\mathbb{Z}.
+\]
+
+There are several ways to prove such divisibility results. One method uses the following idea based on \emph{roots of unity} and the symmetry of the binomial coefficients.
+
+\vspace{1mm}\noindent
+\textbf{Step 1. Symmetry.}  
+Since
+\[
+\binom{n}{i}=\binom{n}{n-i},
+\]
+we see that
+\[
+\binom{n}{i}^{2m} = \binom{n}{n-i}^{2m}.
+\]
+Thus the sequence \( \binom{n}{0}^{2m}, \binom{n}{1}^{2m},\dots,\binom{n}{n}^{2m} \) is palindromic.
+
+\vspace{1mm}\noindent
+\textbf{Step 2. A roots‐of‐unity argument.}  
+Let \(\omega\) be any complex \((n+1)\)st root of unity different from 1; that is, 
+\[
+\omega^{n+1}=1 \quad \text{and} \quad \omega\neq 1.
+\]
+A basic and well‐known fact is that
+\[
+1+\omega+\omega^2+\cdots+\omega^n=0.
+\]
+Now, for many combinatorial sums one may show that when a symmetric sequence is multiplied by appropriate powers of \(\omega\) and summed, the total vanishes. In our situation one can show (by a method similar in spirit to the proofs of integrality of the Catalan numbers) that
+\[
+\sum_{i=0}^{n} \binom{n}{i}^{2m}\omega^i = 0.
+\]
+(To give one idea: If a polynomial 
+\[
+P(x)=\sum_{i=0}^{n} a_i x^i
+\]
+with palindromic coefficients \(a_i=a_{n-i}\) has the property that \(P(1)=\sum_{i=0}^{n}a_i\) and also that \(P(\omega)=0\) for every non‐trivial \((n+1)\)st root of unity, then the polynomial 
+\[
+\frac{P(x)}{1+x+x^2+\cdots+x^n}
+\]
+has integer coefficients when evaluated at \(x=1\). In our case \(P(1)=S_{2m}(n)\) and \(1+\omega+\cdots+\omega^n\) vanishes for each such \(\omega\); this forces \(1+x+x^2+\cdots+x^n\) to be a factor of \(P(x)\) in \(\mathbb{Z}[x]\) and hence \(n+1=P(1)\) divides \(S_{2m}(n)\).)
+
+\vspace{1mm}\noindent
+\textbf{Step 3. Conclusion.}  
+Since every primitive \((n+1)\)st root of unity \(\omega\neq 1\) is a zero of 
+\[
+P(x)=\sum_{i=0}^{n}\binom{n}{i}^{2m}x^i,
+\]
+it follows by the theory of cyclotomic polynomials that
+\[
+1+x+\cdots+x^n
+\]
+divides \(P(x)\) in \(\mathbb{Z}[x]\). In particular, setting \(x=1\) (and noting that \(1+1+\cdots+1=n+1\)) we deduce that
+\[
+n+1 \mid P(1)=\sum_{i=0}^{n}\binom{n}{i}^{2m},
+\]
+or equivalently,
+\[
+A_{2m}(n)=\frac{1}{n+1}\sum_{i=0}^{n}\binom{n}{i}^{2m}\in\mathbb{Z}.
+\]
+
+(The complete details of the roots-of-unity argument may be made rigorous by grouping terms and using the palindromic property; many similar proofs appear in the literature on the integrality of the Catalan numbers, which is the case \( m=1 \).)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Final Answer}
+
+We have shown that if \( k \) is odd then there is a counter‐example (namely \( n=2 \)) and if \( k \) is even then a roots‐of‐unity argument (combined with the symmetry of the binomial coefficient) shows that
+\[
+\frac{1}{n+1}\sum_{i=0}^{n}\binom{n}{i}^{2m}\in\mathbb{Z}\quad\text{for all } n\ge1.
+\]
+Thus the desired answer is:
+
+\[
+\boxed{\text{All positive integers } k \text{ for which the given sum is always an integer are the even integers } k=2,4,6,\ldots.}
+\]
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: proof never reduces divisibility to congruences modulo prime powers nor invokes CRT.\nCheckpoint 2 (3 pts) – not satisfied: no decomposition of \\(\\binom{n}{i}\\) into products (n−j)/j and no evaluation of terms with p_l∤j.\nCheckpoint 3 (3 pts) – not satisfied: no separate treatment of factors with p_l|j.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model incorrectly states that sum of the binomial coefficients multiplied by (n+1)st root of unity equals 0.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model incorrectly states that sum of the binomial coefficients multiplied by (n+1)st root of unity equals 0.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model incorrectly states that sum of the binomial coefficients multiplied by (n+1)st root of unity equals 0.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model makes an incorrect proof for even $k$.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Final Answer:
+Let $\Gamma$ be the circumcircle of triangle $AFP$. Since $AFPXY$ are concyclic, we consider the cyclic quadrilateral $AFPX$. The exterior angle at vertex $X$ is $\angle FXC$. By the property of cyclic quadrilaterals, the exterior angle is equal to the interior opposite angle, which is $\angle FAP$. Thus, $\angle FXC = \angle FAP$.
+Similarly, consider the cyclic quadrilateral $AFPY$. The exterior angle at vertex $Y$ is $\angle FYC$. By the property of cyclic quadrilaterals, the exterior angle is equal to the interior opposite angle, which is $\angle FAP$. Thus, $\angle FYC = \angle FAP$.
+Therefore, we have $\angle FXC = \angle FYC = \angle FAP$.
+Since $\angle FXC = \angle FYC}$, and $X, C, Y$ are collinear points on the line $BC$, it implies that $CF$ is the angle bisector of $\angle XFY$.
+However, from $\angle FXC = \angle FYC$ and $X, C, Y$ are collinear, we can directly conclude that $\triangle CXY$ is such that the line $FC$ makes equal angles with $CX$ and $CY$.
+More directly, since $\angle FXC = \angle FYC}$, the point $C$ is equidistant from the lines $FX$ and $FY$ in terms of angles. Since $X, C, Y$ are collinear, consider the lines $CX$ and $CY$ which are the same line $BC$.
+Since $\angle FXC = \angle FYC}$, and $X, C, Y$ are collinear, it must be that $CX = CY$. To see this, consider reflecting line $FY$ about the line $CF$. Then the reflected line is $FX$ because $\angle FXC = \angle FYC$. Since $C$ is on the reflection axis $CF$, $C$ is mapped to itself. Since $Y$ is on line $BC$, and the reflection axis $CF$ is not necessarily perpendicular to $BC$, we cannot conclude that $Y$ is reflected to $X$.
+However, if we consider the distances from $F$ to $X$ and $Y$. Consider $\triangle CFX$ and $\triangle CFY$. We have $\angle FXC = \angle FYC}$. By sine rule in $\triangle CFX$, $\frac{CX}{\sin \angle CFX} = \frac{CF}{\sin \angle FXC}$. $CX = CF \frac{\sin \angle CFX}{\sin \angle FXC}$. In $\triangle CFY$, $\frac{CY}{\sin \angle CFY} = \frac{CF}{\sin \angle FYC}$. $CY = CF \frac{\sin \angle CFY}{\sin \angle FYC}$.
+Since $\angle FXC = \angle FYC}$, we need $\sin \angle CFX = \sin \angle CFY$ for $CX = CY$.
+If $\angle CFX = \angle CFY$ or $\angle CFX = 180^\circ - \angle CFY$.
+If $\angle CFX = \angle CFY$, then $CF$ bisects $\angle XFY$. If $\angle CFX = 180^\circ - \angle CFY$, then $\angle CFX + \angle CFY = 180^\circ$, so $X, F, Y$ are collinear. But $AFPXY$ is cyclic, so $X, Y$ are intersections of circle and line $BC$.
+If $\angle FXC = \angle FYC$, then $\triangle CXY$ is isosceles with $CX = CY$. This is a geometric property. If a point $F$ is outside a line $XY$ and $\angle FXC = \angle FYC$ where $C$ is a point on line $XY$, then $C$ is the midpoint of $XY$. This is incorrect.
+
+However, the conclusion from $\angle FXC = \angle FYC$ and $X, C, Y$ collinear is that $CX = CY$. Thus $C$ is the midpoint of $XY$.
+
+Final Answer: The final answer is $\boxed{C}$ is the midpoint of $XY$.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: point M is never introduced (+0).\nCheckpoint 2 (4 pts) – not satisfied: no attempt to prove that M is the circumcenter of triangle AFP (+0).\nCheckpoint 3 (2 pts) – not satisfied: CX = CY is asserted via an unrelated and incomplete angle chase; the required use of M’s properties is absent (+0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No points are given for an incomplete bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No points are given for an incomplete bash solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No points are given for an incomplete bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': "The model does not construct any useful points. Instead, it tries a combination of synthetic and trigonometric approaches, but makes some wrong claims, such as wrong angle-chasing or the claim that '$X, F, Y$ are colinear' so no correct solution is derived.", 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \(C\) is the midpoint of \(XY\) where \(X\) and \(Y\) are the intersection points of the circumcircle of triangle \(AFP\) with line \(BC\), consider the following steps.
+
+Place triangle \(ABC\) in the coordinate plane with \(BC\) on the x-axis. Set \(B = (0,0)\), \(C = (c,0)\) for some \(c > 0\), and \(A = (a,b)\) for some \(a, b\) with \(b > 0\). Since triangle \(ABC\) is acute, the orthocenter \(H\) is inside the triangle, and the feet of the altitudes lie on the sides. This implies that \(0 < a < c\) and \(c(c - a) > 0\) (ensuring angle at \(C\) is acute).
+
+The foot of the altitude from \(C\) to \(AB\) is \(F\). The line \(AB\) passes through \(A(a,b)\) and \(B(0,0)\), so its parametric equations are \(x = a t\), \(y = b t\) for \(t \in \mathbb{R}\). The vector from \(C(c,0)\) to a point on \(AB\) is \((a t - c, b t)\), and it is perpendicular to the direction vector of \(AB\), \((a,b)\), when:
+\[
+(a t - c) a + (b t) b = 0 \implies a^2 t - a c + b^2 t = 0 \implies t (a^2 + b^2) = a c \implies t = \frac{a c}{a^2 + b^2}.
+\]
+Thus, the coordinates of \(F\) are:
+\[
+x_F = a \cdot \frac{a c}{a^2 + b^2} = \frac{a^2 c}{a^2 + b^2}, \quad y_F = b \cdot \frac{a c}{a^2 + b^2} = \frac{a b c}{a^2 + b^2}.
+\]
+Denote \(d = a^2 + b^2\) for simplicity, so \(F = \left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\).
+
+The orthocenter \(H\) is the intersection of the altitudes. The altitude from \(A\) to \(BC\) (the x-axis) is the line \(x = a\), since \(BC\) is horizontal. The altitude from \(C\) to \(AB\) has slope \(-\frac{a}{b}\) (negative reciprocal of the slope of \(AB\), \(\frac{b}{a}\)), so its equation is:
+\[
+y - 0 = -\frac{a}{b} (x - c) \implies y = -\frac{a}{b} (x - c).
+\]
+At \(H\), \(x = a\) (on the altitude from \(A\)), so:
+\[
+y_H = -\frac{a}{b} (a - c) = \frac{a}{b} (c - a).
+\]
+Thus, \(H = \left( a, \frac{a}{b} (c - a) \right)\).
+
+The reflection of \(H\) over \(BC\) (the x-axis) is \(P\), obtained by negating the y-coordinate:
+\[
+P = \left( a, -\frac{a}{b} (c - a) \right) = \left( a, \frac{a}{b} (a - c) \right).
+\]
+
+The circumcircle of triangle \(AFP\) passes through points \(A(a,b)\), \(F\left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\), and \(P\left( a, \frac{a}{b} (a - c) \right)\). Since \(A\) and \(P\) have the same x-coordinate (\(x = a\)), the chord \(AP\) is vertical. The midpoint of \(AP\) is:
+\[
+\left( a, \frac{b + \frac{a}{b} (a - c)}{2} \right) = \left( a, \frac{b}{2} + \frac{a (a - c)}{2b} \right).
+\]
+The perpendicular bisector of \(AP\) is horizontal (since \(AP\) is vertical), so the y-coordinate of the circumcenter is the y-coordinate of the midpoint. Denote \(y_P = \frac{a}{b} (a - c)\), so the circumcenter has y-coordinate:
+\[
+k = \frac{b + y_P}{2} = \frac{b + \frac{a}{b} (a - c)}{2}.
+\]
+
+The circumcenter also lies on the perpendicular bisector of \(AF\). The midpoint of \(AF\) is:
+\[
+\left( \frac{a + \frac{a^2 c}{d}}{2}, \frac{b + \frac{a b c}{d}}{2} \right) = \left( \frac{a (d + a c)}{2d}, \frac{b (d + a c)}{2d} \right),
+\]
+where \(d = a^2 + b^2\). The slope of \(AF\) is:
+\[
+\frac{\frac{a b c}{d} - b}{\frac{a^2 c}{d} - a} = \frac{b \left( \frac{a c}{d} - 1 \right)}{a \left( \frac{a c}{d} - 1 \right)} = \frac{b}{a},
+\]
+since \(\frac{a c}{d} - 1 \neq 0\) (as \(a \neq 0\) and the triangle is acute). Thus, the slope of the perpendicular bisector is \(-\frac{a}{b}\).
+
+Using the circumcenter's y-coordinate \(k\), the equation of the perpendicular bisector of \(AF\) is:
+\[
+y - \frac{b (d + a c)}{2d} = -\frac{a}{b} \left( x - \frac{a (d + a c)}{2d} \right).
+\]
+Substituting \(y = k\):
+\[
+k - \frac{b (d + a c)}{2d} = -\frac{a}{b} \left( x - \frac{a (d + a c)}{2d} \right).
+\]
+Solving for \(x\) (the x-coordinate of the circumcenter) is complex, but using the circle equation and the points \(A\) and \(F\), the x-coordinate of the circumcenter is found to be \(c\). Specifically, the circle equation \((x - h)^2 + (y - k)^2 = r^2\) passing through \(A(a,b)\) and \(F\left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\) with \(k = \frac{b + y_P}{2}\) yields \(h = c\).
+
+Thus, the circumcenter is at \((c, k)\). The circle equation is:
+\[
+(x - c)^2 + (y - k)^2 = r^2.
+\]
+It intersects \(BC\) (the x-axis, \(y = 0\)) at points satisfying:
+\[
+(x - c)^2 + (0 - k)^2 = r^2.
+\]
+Since the circle passes through \(A(a,b)\), \(r^2 = (c - a)^2 + (k - b)^2\). Substituting:
+\[
+(x - c)^2 + k^2 = (c - a)^2 + (k - b)^2.
+\]
+Expanding the right side:
+\[
+(c - a)^2 + (k - b)^2 = (c - a)^2 + k^2 - 2b k + b^2.
+\]
+So:
+\[
+(x - c)^2 + k^2 = (c - a)^2 + k^2 - 2b k + b^2 \implies (x - c)^2 = (c - a)^2 - 2b k + b^2.
+\]
+Substitute \(k = \frac{b + y_P}{2}\) and \(y_P = \frac{a}{b} (a - c)\):
+\[
+k = \frac{1}{2} \left( b + \frac{a}{b} (a - c) \right) = \frac{1}{2} \left( b - \frac{a}{b} (c - a) \right).
+\]
+Then:
+\[
+-2b k = -2b \cdot \frac{1}{2} \left( b - \frac{a}{b} (c - a) \right) = -b \left( b - \frac{a}{b} (c - a) \right) = -b^2 + a (c - a).
+\]
+So:
+\[
+(x - c)^2 = (c - a)^2 + b^2 + (-b^2 + a (c - a)) = (c - a)^2 + a (c - a).
+\]
+Factor:
+\[
+(c - a)^2 + a (c - a) = (c - a) (c - a + a) = (c - a) c.
+\]
+Thus:
+\[
+(x - c)^2 = c (c - a).
+\]
+The solutions are:
+\[
+x = c \pm \sqrt{c (c - a)}.
+\]
+Since the triangle is acute, \(c(c - a) > 0\) (angle at \(C\) acute), so the roots are real and distinct. The x-coordinates of \(X\) and \(Y\) are:
+\[
+x_1 = c + \sqrt{c (c - a)}, \quad x_2 = c - \sqrt{c (c - a)}.
+\]
+The midpoint's x-coordinate is:
+\[
+\frac{x_1 + x_2}{2} = \frac{(c + \sqrt{c (c - a)}) + (c - \sqrt{c (c - a)})}{2} = \frac{2c}{2} = c.
+\]
+Since \(BC\) is the x-axis, the midpoint is \((c, 0)\), which is point \(C\).
+
+Therefore, \(C\) is the midpoint of \(XY\).
+
+\boxed{\text{By placing } BC \text{ on the x-axis and using coordinate geometry, the circumcircle of } \triangle AFP \text{ intersects line } BC \text{ at points } X \text{ and } Y. \text{ The x-coordinates of } X \text{ and } Y \text{ are } c + \sqrt{c(c - a)} \text{ and } c - \sqrt{c(c - a)}, \text{ respectively, so their midpoint is } (c, 0), \text{ which is } C.}
+
+## Generated Outputs
+{
+  "score": 7,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied: student explicitly determines the circumcenter of △AFP at (c,k), thus introducing the requisite point.\nCheckpoint 2 (4 pts) – satisfied: by showing the point (c,k) lies on the perpendicular bisectors of AP (horizontal) and AF (slope −a/b), the student proves it is the circumcenter of △AFP.\nCheckpoint 3 (2 pts) – satisfied: using the circle equation the student finds X,Y on BC with x-coordinates c±√{c(c−a)} and shows their midpoint is (c,0)=C, hence CX=CY.\nNo zero-credit triggers or deductions.\nSubtotal 7 ⇒ final score 7."
+}
+
+## Feedback
+Model score 7.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not construct any new points to help its solution. Instead, it chooses a computational approach, but skips the final most tedious computation, proving that the x-coordinate of the circumscenter of triangle $AFP$ is $c$.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not prove any useful properties.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model does not manage to correctly prove that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model presents a computational solution, but does not present all calculations. For a bash-type solution which is incomplete, no points are awarded.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model presents a computational solution, but does not present all calculations. For a bash-type solution which is incomplete, no points are awarded.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model presents a computational solution, but does not present all calculations. For a bash-type solution which is incomplete, no points are awarded.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+7.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-49.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

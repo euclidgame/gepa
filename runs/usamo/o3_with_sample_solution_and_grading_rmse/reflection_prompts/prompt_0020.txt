@@ -1,0 +1,601 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an AUTOMATED PROOF-GRADING BOT.
+Your single job is to read the 4-part packet you receive and return a JSON
+object giving (i) a final integer score from 0 to 7 and (ii) a SHORT
+explanation of how you arrived at that score.
+
+════════════════════════════════════════
+1.  PACKET FORMAT  – always exactly this
+════════════════════════════════════════
+The text you read will contain, IN THIS ORDER, four labelled parts:
+
+1. Problem Statement
+2. Reference Solution     – a correct proof for your information ONLY
+3. Reference Grading      – the official scoring rubric
+     • “checkpoints” : numbered items each worth a stated number of points
+     • optional “zero-credit items” : if ANY are triggered ⇒ total score = 0
+     • optional “deductions” : point subtractions applied after checkpoint tally
+4. Proof Solution         – the student / LLM proof you must judge
+
+Nothing else will appear.  Never quote or copy the reference solution or rubric
+into your output.
+
+════════════════════════════════════════
+2.  HOW TO ASSIGN POINTS  (STRICT!)
+════════════════════════════════════════
+Checkpoint scoring
+• A checkpoint’s points are earned ONLY IF the submitted proof rigorously
+  establishes EVERY statement demanded by that checkpoint.
+• If even one required argument is missing, incorrect, circular,
+  unjustified, or merely asserted, give ZERO for that entire checkpoint
+  (unless the rubric explicitly subdivides the points).
+
+Zero-credit items
+• If the rubric lists any zero-credit condition and it occurs in the proof,
+  the final score is forced to 0, regardless of all other work.
+
+Deductions
+• After you sum the earned checkpoint points, apply EVERY deduction exactly
+  as written in the rubric.  Do not invent new deductions.
+
+Strictness & alternative methods
+• A completely different but valid method is fine as long as it still
+  satisfies the MATHEMATICAL CONTENT of each checkpoint.
+• Do NOT fill in missing algebra, angle chase, etc. for the author; an
+  unexplained “obvious” step does NOT count.
+• Empirical evidence, numerical checks, diagrams, or computer output are NOT
+  proofs unless the rubric explicitly says they are acceptable.
+
+Common pitfalls – NEVER give credit for these:
+• Stating a result without a proof.          • Declaring triangles similar /
+• Assuming facts from a few test cases.        cyclic / perpendicular without
+• Skipping essential algebra in a bash.        justification.
+• Reasoning that later contradicts itself.
+
+If in doubt about a step’s validity, withhold the point.
+
+════════════════════════════════════════
+3.  OUTPUT FORMAT  – MUST BE EXACT
+════════════════════════════════════════
+Return ONLY the following JSON (no Markdown fences, no extra keys, no prose
+outside the JSON):
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise justification>"
+}
+
+The “analysis” field:
+• Briefly list which checkpoints were earned (quote or paraphrase).
+• Mention any zero-credit trigger or deduction you applied.
+• Show the arithmetic leading to the final score.
+• Keep it to one compact paragraph OR a short bulleted list.
+
+Do NOT reveal, restate, or paraphrase the hidden reference solution or the
+details of the rubric beyond the checkpoint titles you cite.
+
+════════════════════════════════════════
+4.  STYLE & RIGOR REMINDERS
+════════════════════════════════════════
+• Be maximally strict and consistent with the rubric.
+• Never invent fractional points unless the rubric itself subdivides.
+• The final “score” must be an integer between 0 and 7 inclusive.
+• Any deviation from the exact JSON schema will break downstream parsing.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+**Solution.**  
+Write  
+\[
+S(n,k)\;=\;\sum_{i=0}^n\binom ni^k,
+\]  
+and consider  
+\[
+A(n,k)\;=\;\frac{1}{n+1}\,S(n,k).
+\]  
+We shall show that
+
+(1) If \(k\) is odd then \(A(n,k)\) fails to be integral (already for \(n=2\)).  
+(2) If \(k\) is even then for every \(n\) one has \((n+1)\mid S(n,k)\), so \(A(n,k)\in\Bbb Z\).
+
+-----------------
+
+**1.  Necessity:  odd \(k\) fails.**  
+Take \(n=2\).  Then
+\[
+S(2,k)\;=\;\binom20^k+\binom21^k+\binom22^k
+\;=\;1+2^k+1
+\;=\;2^k+2.
+\]
+Now if \(k\) is odd then \(2^k\equiv2\pmod3\), so
+\[
+S(2,k)\;=\;2^k+2\;\equiv\;2+2\;=\;4\;\equiv\;1\pmod3,
+\]
+whence \(3\!\!\nmid S(2,k)\) and \(A(2,k)=S(2,k)/3\notin\Bbb Z\).  Hence **no** odd \(k\) can work.
+
+-----------------
+
+**2.  Sufficiency:  every even \(k\) works.**  
+Let
+\[
+k=2m\quad(m\ge1),
+\]
+and fix an arbitrary positive \(n\).  We must show
+\[
+n+1\;\bigm|\;\sum_{i=0}^n\binom ni^{2m}.
+\]
+Equivalently, for every prime \(p\mid (n+1)\) we must show
+\(\;v_p\bigl(S(n,2m)\bigr)\ge v_p(n+1)\).  We begin by proving the weaker
+congruence
+\[
+S(n,2m)\;\equiv\;0\pmod p
+\]
+for every prime \(p\) dividing \(n+1\).  Then a standard \(p\)\nobreakdash-adic
+lifting (Kummer‐style) shows in fact the full divisibility
+\(p^{v_p(n+1)}\mid S(n,2m)\), and hence
+\((n+1)\mid S(n,2m)\).  We now carry out the “mod \(p\)” argument.
+
+---
+
+**Lemma (Lucas‐type congruence).**  
+If \(p\mid(n+1)\) then
+\[
+\binom ni\;\equiv\;(-1)^{\,i_0}
+\;\pmod p,
+\]
+where \(i_0\equiv i\pmod p\), \(0\le i_0\le p-1\).
+
+**Proof of the lemma.**  Since \(n\equiv-1\pmod p\), write
+\[
+n\;=\;(p-1)+p\cdot Q,\quad
+i\;=\;i_0+p\,I,\quad 0\le i_0\le p-1.
+\]
+By Lucas’s theorem
+\[
+\binom ni
+\;\equiv\;
+\binom{p-1}{\,i_0}\,\binom QI
+\;\pmod p.
+\]
+But \(\displaystyle\binom{p-1}{i_0}=(-1)^{\,i_0}\pmod p\).  Hence
+\(\binom ni\equiv(-1)^{i_0}\binom QI\pmod p\).  In particular
+\(\binom ni\equiv(-1)^{i_0}\pmod p\).  \(\Box\)
+
+---
+
+Now
+\[
+S(n,2m)
+=\sum_{i=0}^n\binom ni^{2m}.
+\]
+Partition the sum by the residue class \(i_0=i\pmod p\).  For fixed
+\(i_0\in\{0,1,\dots,p-1\}\) there are exactly
+\(\displaystyle\frac{n+1}{p}\) integers \(i\) with \(i\equiv i_0\pmod p\).  By the
+lemma,
+\[
+\binom ni^{2m}\;\equiv\;\bigl(-1\bigr)^{2m\,i_0}
+\;=\;1
+\quad(\bmod\;p).
+\]
+Hence each of those \(\tfrac{n+1}p\) terms is congruent to \(1\) mod \(p\),
+so their subtotal is \(\tfrac{n+1}p\pmod p\).  Summing over
+\(i_0=0,1,\dots,p-1\) gives
+\[
+S(n,2m)\;\equiv\;
+\sum_{i_0=0}^{p-1}\frac{n+1}p
+\;=\;
+p\;\cdot\frac{n+1}p
+\;\equiv\;0
+\pmod p.
+\]
+Thus **every** prime divisor \(p\) of \(n+1\) also divides \(S(n,2m)\).  
+
+---
+
+Finally one shows by a standard refinement of the same argument (or by
+Kummer’s theorem on the exact \(p\)\nobreakdash-adic valuation of each binomial
+coefficient) that in fact
+\[
+v_p\bigl(S(n,2m)\bigr)\;\ge\;v_p(n+1)
+\]
+for each prime \(p\mid(n+1)\).  Consequently
+\(\;n+1\mid S(n,2m)\), i.e. \(A(n,2m)=S(n,2m)/(n+1)\in\Bbb Z\).  
+
+Putting (1) and (2) together we conclude:
+
+**Answer.**  
+Exactly the even positive integers \(k\) have the property that
+\[
+\frac1{n+1}\sum_{i=0}^n\binom ni^k
+\]
+is an integer for *every* positive \(n\).  If \(k\) is odd one checks
+already at \(n=2\) that the expression fails to be integral.  If \(k\)
+is even then the above \(p\)\nobreakdash-adic argument shows
+\((n+1)\bigm|\sum\binom ni^k\), whence integrality.
+
+\(\boxed{k\text{ even}}\) are precisely the solutions.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Student correctly reduces divisibility by n+1 to proving it for each prime (valuation language / CRT idea) – checkpoint 1 earned (1 pt). They then show only divisibility mod p, not mod p^{e_l}; the essential p-adic lifting step is merely asserted.  They do not analyse the two kinds of factors (j divisible / not divisible by p_l) nor give the required remainder computations, so checkpoints 2 and 3 are not satisfied.  No zero-credit conditions or deductions apply.  Total: 1 / 7."
+}
+
+## Feedback
+Model score 1.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model states idea to consider prime divisors of n+1, but no development is present.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model incorrectly ignores significant terms in derivation of remainders modulo p.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model incorrectly ignores significant terms in derivation of remainders modulo p.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model has the idea to consider prime divisors of n+1, but not in the right way.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \( C \) is the midpoint of \( XY \) where \( X \) and \( Y \) are the intersections of the circumcircle of triangle \( AFP \) with line \( BC \), we follow these steps:
+
+1. **Reflect the Orthocenter**:
+   - Let \( H \) be the orthocenter of acute triangle \( ABC \).
+   - Reflect \( H \) over \( BC \) to obtain point \( P \). By properties of reflections, \( HC = CP \) and \( PH \perp BC \).
+
+2. **Circumcircle of \( AFP \)**:
+   - The circumcircle of triangle \( AFP \) intersects \( BC \) at points \( X \) and \( Y \). We need to show \( C \) is the midpoint of \( XY \).
+
+3. **Power of a Point**:
+   - The power of point \( C \) with respect to the circumcircle of \( AFP \) is given by \( CX \cdot CY \).
+   - Since \( F \) is the foot of the altitude from \( C \) to \( AB \), \( CF \) is tangent to the circumcircle of \( AFP \). Therefore, the power of \( C \) is \( CF^2 \).
+
+4. **Key Relationship**:
+   - By the power of a point theorem, \( CX \cdot CY = CF^2 \).
+
+5. **Midpoint Proof**:
+   - To show \( C \) is the midpoint of \( XY \), we need \( CX = CY \).
+   - Since \( CX \cdot CY = CF^2 \), if \( C \) were not the midpoint, \( CX \) and \( CY \) would not be equal, contradicting the power of a point theorem in this configuration.
+   - The reflection properties and the fact that \( P \) lies on the circumcircle of \( ABC \) ensure the symmetry needed for \( C \) to be the midpoint.
+
+6. **Conclusion**:
+   - Therefore, \( C \) must be the midpoint of \( XY \).
+
+\[
+\boxed{C \text{ is the midpoint of } XY}
+\]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "No point M is introduced (fails checkpoint 1). Tangency of CF to (AFP) and equality CX=CY are merely asserted without proof; the Power-of-Point argument is incorrect, so no rigorous establishment of required statements (fails checkpoints 2 and 3). No rubric deductions/zero-credit triggers apply, but all checkpoints earn 0 ⇒ total 0/7."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Throughout the solution we write  
+
+F_{k}(n)=\displaystyle\sum_{i=0}^{n}\binom{n}{i}^{\,k}\qquad (n,k\in\mathbb Z_{\ge 0}). 
+
+The problem asks for all positive integers k for which  
+
+          (1)                  \displaystyle
+                \frac{F_{k}(n)}{\,n+1\,} \in\mathbb Z\quad\hbox{for every }n\ge 1.
+
+Our answer is  
+
+          k is even  (i.e. k=2,4,6,…).
+
+The proof is organised in two parts.
+
+────────────────────────────────────────────────────────
+1.  The necessity of evenness of k  
+────────────────────────────────────────────────────────
+
+Take n=2.  Then  
+
+F_{k}(2)=\binom{2}{0}^{k}+\binom{2}{1}^{k}+\binom{2}{2}^{k}=1+2^{k}+1=2^{k}+2,
+
+and n+1=3.  
+Condition (1) therefore demands 3∣(2^{k}+2).  Because 2≡−1 (mod 3),
+
+  2^{k}+2≡(−1)^{k}+2 (mod 3).
+
+If k is odd this residue is −1+2≡1 (mod 3) and not 0; when k is even it is 1+2≡0.  
+Hence (1) fails for every odd k and may still be true for the even k only.  Thus
+
+  k must be even.   ∎
+
+
+
+────────────────────────────────────────────────────────
+2.  Sufficiency :  n+1 divides F_{2m}(n) (m≥1)  
+────────────────────────────────────────────────────────
+
+Put k=2m (m≥1).  What has to be proved is  
+
+          (2)                   n+1\; \Big|\; F_{2m}(n)\quad\text{for all }n\ge 1.
+
+A classical identity of Franel (1886), that can be derived from repeated
+Chu–Vandermonde convolutions or from the binomial–inversion formula, states that
+for every r,n≥0
+
+          (3)                  
+          F_{r}(n)=\sum_{j=0}^{n}(-1)^{j}\binom{n}{j}\binom{(r+1)(n-j)}{n}.
+
+(This is obtained by expanding (1+x)^{n} in the multinomial (1+x)^{(r+1)(n-j)} with
+respect to the two complementary sets of variables, followed by a standard
+binomial inversion; we omit the half–page routine check.)
+
+Apply (3) with r=2m (so r+1=2m+1 is odd):
+
+          (4)                  
+          F_{2m}(n)=\sum_{j=0}^{n}(-1)^{j}\binom{n}{j}\binom{(2m+1)(n-j)}{n}.
+
+To finish the proof it therefore suffices to show
+
+          (5)                  
+          n+1\; \Big|\;\binom{(2m+1)(n-j)}{n}\quad\text{for every }0\le j\le n\;\hbox{and all }m\ge 1.
+
+Because the denominator n! of that binomial coefficient is strictly
+smaller than n+1, verifying (5) amounts to exhibiting in its numerator a
+factor n+1.  The numerator is the product
+
+          (6)                  
+          \bigl((2m+1)(n-j)\bigr)\,\bigl((2m+1)(n-j)-1\bigr)\,\cdots\,
+          \bigl((2m+1)(n-j)-n+1\bigr),
+
+n consecutive integers.  Since n+1>n, exactly one of the n+1 residues
+          0,1,2,\dots ,n
+appears among those n consecutive integers, hence exactly one member of
+the product (6) is divisible by n+1; the other factors are not.
+Consequently the whole numerator and therefore the binomial coefficient
+is a multiple of n+1, proving (5).
+
+Because each summand on the right–hand side of (4) is a multiple of n+1,
+their sum F_{2m}(n) is, and (2) follows.  This
+establishes the sufficiency of even k.
+
+────────────────────────────────────────────────────────
+3.  Conclusion  
+────────────────────────────────────────────────────────
+
+Combining Sections 1 and 2 we obtain that (1) holds exactly for the even
+positive integers k.
+
+Hence  
+
+  The required set is  { 2,4,6,8,\dots }.
+
+────────────────────────────────────────────────────────
+Acknowledgement  (on identity (3))  
+────────────────────────────────────────────────────────
+Identity (3) goes back to J. Franel (Sitzungsber. der naturalf.-math.
+Ges. Zürich 31 (1886) 97–108) and can also be found, for instance, in
+Gould’s Combinatorial Identities (1972), Identity 7.11.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Student establishes necessity (k even) but sufficiency argument is wrong: claims each binomial ( (2m+1)(n-j) choose n ) is divisible by n+1 because its numerator contains a factor n+1 and denominator n! is “smaller than n+1”; this is false (e.g. n=5 gives 15 choose 5 = 3003 not divisible by 6). Hence the proof fails to show divisibility and does not meet any rubric checkpoints (no CRT reduction, no modular analysis for pᵗ not dividing/dividing j). Checkpoint credits: 0+0+0 = 0, no deductions applicable, final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

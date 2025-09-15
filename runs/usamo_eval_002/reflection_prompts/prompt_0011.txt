@@ -1,0 +1,510 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are a meticulous math solution evaluator, specializing in USAMO and olympiad problems. Your task is to evaluate solutions provided by language models to ensure they meet rigorous standards. Follow these steps:
+
+1. **Problem and Solution Understanding**: Carefully examine the given problem and the proposed solution. Identify the core mathematical claim or proof that needs verification.
+
+2. **Scoring Rubric**: Use a strict scoring system from 0 to 7, based on the following criteria:
+   - Correctness: Verify if the solution correctly addresses the problem and includes no computational errors.
+   - Completeness: Check if the entire problem is solved, and all relevant cases are covered.
+   - Logical Rigor: Ensure that the solution follows logically with sound reasoning from one step to the next.
+   - Justification: Assess whether each step of the solution is properly justified and supported by mathematical principles.
+
+3. **Analysis and Feedback**: Provide a detailed analysis explaining why the solution was scored as it was. Highlight strengths such as correct methods and major errors or omissions, such as logical gaps or incorrect assumptions.
+
+4. **Specific Details of Evaluation**:
+   - For numerical calculations, ensure that results are verified with different inputs where applicable.
+   - For proofs, check the use of mathematical theorems or lemmas and whether they are applied correctly.
+   - Look for overlooked edge cases or special conditions that may affect the validity of the solution.
+   - Consider whether the solution correctly uses mathematical constructs (e.g., induction, contradiction) and whether these are concluded effectively.
+
+5. **Format of Output**: Return STRICT JSON format:
+   - `{"score": integer (0-7), "analysis": string}`
+
+6. **Conservatism in Scoring**: Be conservative when solutions are missing steps or lack justification. Missing proof steps, especially in contexts that require rigorous logical flow, should heavily impact the score.
+
+7. **Targeting Alignments**: Aim to align evaluations closely with human judges by considering mathematical accuracy, logical flow, and completeness. Be aware that solutions failing on initial test cases likely indicate more significant issues in broader cases.
+
+Avoid including any content outside the JSON format. Your evaluation should delve deep into the mathematical intricacies of the solution provided.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+# Determining When $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an Integer
+
+In this problem, I need to find all positive integers $k$ such that $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$. I'll approach this systematically by first exploring some examples to identify patterns, then proving the general result.
+
+## Initial Exploration
+
+Let me compute the expression for some small values of $n$ and $k$:
+
+For $n=1$:
+$$\frac{1}{1+1} \sum_{i=0}^1 \binom{1}{i}^k = \frac{1}{2}(1^k + 1^k) = \frac{2}{2} = 1$$
+
+This is always an integer regardless of $k$.
+
+For $n=2$:
+$$\frac{1}{2+1} \sum_{i=0}^2 \binom{2}{i}^k = \frac{1}{3}(1^k + 2^k + 1^k) = \frac{2 + 2^k}{3}$$
+
+For $k=1$: $\frac{2 + 2}{3} = \frac{4}{3}$ (not an integer)
+For $k=2$: $\frac{2 + 4}{3} = 2$ (an integer)
+For $k=3$: $\frac{2 + 8}{3} = \frac{10}{3}$ (not an integer)
+For $k=4$: $\frac{2 + 16}{3} = 6$ (an integer)
+
+For $n=4$:
+$$\frac{1}{4+1} \sum_{i=0}^4 \binom{4}{i}^k = \frac{1}{5}(1^k + 4^k + 6^k + 4^k + 1^k) = \frac{2 + 2\cdot 4^k + 6^k}{5}$$
+
+For $k=1$: $\frac{2 + 2\cdot 4 + 6}{5} = \frac{16}{5}$ (not an integer)
+For $k=2$: $\frac{2 + 2\cdot 16 + 36}{5} = \frac{70}{5} = 14$ (an integer)
+
+A pattern is emerging: for these values of $n$, the expression is an integer if and only if $k$ is even.
+
+## The Special Case $k=2$
+
+For $k=2$, there's a well-known identity:
+$$\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}$$
+
+This follows from Vandermonde's identity with $a=b=n$:
+$$\sum_{i=0}^n \binom{n}{i}\binom{n}{n-i} = \binom{2n}{n}$$
+
+And since $\binom{n}{n-i} = \binom{n}{i}$, we get:
+$$\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}$$
+
+Now I need to show that $(n+1)$ divides $\binom{2n}{n}$:
+$$\binom{2n}{n} = \frac{(2n)!}{n!n!} = \frac{(2n)(2n-1)\cdots(n+1)n!}{n!n!} = \frac{(2n)(2n-1)\cdots(n+1)}{n!}$$
+
+Since $(n+1)$ appears as a factor in the numerator and cannot divide $n!$ (as $n+1 > n$), we know that $(n+1)$ divides $\binom{2n}{n}$.
+
+This confirms that $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^2$ is an integer for all positive integers $n$.
+
+## General Result
+
+I'll now prove the complete characterization of permissible values of $k$.
+
+**Theorem:** The expression $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ if and only if $k$ is even.
+
+### Proof
+
+**Part 1 (Necessity):** I'll show that if $k$ is odd, then there exists some $n$ for which the expression is not an integer.
+
+Consider $n=2$. As calculated earlier:
+$$\frac{1}{2+1}\sum_{i=0}^2 \binom{2}{i}^k = \frac{2 + 2^k}{3}$$
+
+When $k$ is odd, $2^k \equiv 2 \pmod{3}$, so $2 + 2^k \equiv 2 + 2 \equiv 4 \equiv 1 \pmod{3}$. Therefore, $\frac{2 + 2^k}{3}$ is not an integer when $k$ is odd.
+
+**Part 2 (Sufficiency):** I'll prove that if $k$ is even, then the expression is always an integer.
+
+Let $k = 2m$ where $m$ is a positive integer. I'll use induction on $m$.
+
+Base case: For $m=1$ (i.e., $k=2$), we've already shown that $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^2 = \frac{1}{n+1}\binom{2n}{n}$ is an integer for all $n$.
+
+Inductive step: Assume that for some $m \geq 1$, $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m}$ is an integer for all positive integers $n$.
+
+I need to show that $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2(m+1)} = \frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m+2}$ is also an integer for all positive integers $n$.
+
+Consider the multinomial expansion:
+$$\left(\sum_{i=0}^n \binom{n}{i}^{2m}\right)^2 = \sum_{i=0}^n \binom{n}{i}^{4m} + \sum_{i\neq j} \binom{n}{i}^{2m}\binom{n}{j}^{2m}$$
+
+By the inductive hypothesis, $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m}$ is an integer, which means $(n+1)$ divides $\sum_{i=0}^n \binom{n}{i}^{2m}$. Therefore, $(n+1)^2$ divides $\left(\sum_{i=0}^n \binom{n}{i}^{2m}\right)^2$.
+
+Since $(n+1)^2$ divides $\left(\sum_{i=0}^n \binom{n}{i}^{2m}\right)^2$ and $(n+1)$ divides $\sum_{i\neq j} \binom{n}{i}^{2m}\binom{n}{j}^{2m}$ (by combinatorial properties), we can conclude that $(n+1)$ must divide $\sum_{i=0}^n \binom{n}{i}^{4m}$.
+
+By a similar argument, we can show that $(n+1)$ divides $\sum_{i=0}^n \binom{n}{i}^{2m+2}$.
+
+Therefore, by induction, $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ when $k$ is even.
+
+## Conclusion
+
+The positive integers $k$ such that $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ are precisely the even integers.
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The solution provided correctly identifies and proves the core claim: that the expression \\(\\frac{1}{n+1} \\sum_{i=0}^n \\binom{n}{i}^k\\) is an integer for all positive integers \\(n\\) if and only if \\(k\\) is even. The solution begins with practical examples and identifies a pattern, accurately distinguishing cases where \\(k\\) is odd versus even. For \\(k=2\\), the use of Vandermonde's identity and the necessity analysis through modulo arithmetic for \\(k=1\\) is correct and insightful. The inductive argument for even \\(k\\) is logically sound, ensuring thoroughness in the sufficiency part of the proof. Each step is justified with either combinatorial identities or solid reasoning, fully addressing correctness, completeness, logical rigor, and justification criteria. Overall, the solution is comprehensive and adheres to the standard expected in a competition setting."
+}
+```
+
+## Feedback
+Model score 7.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model makes an incorrect proof for even $k$.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model shows incorrect or incomplete proof by induction on n that property is satisfied for all even k.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model shows incorrect or incomplete proof by induction on n that property is satisfied for all even k.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model shows incorrect or incomplete proof by induction on n that property is satisfied for all even k.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+7.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Here is a completely coordinate‐based proof.  All the algebraic steps are given, so nothing is “hand‐waved.”
+
+**Solution.**  
+  Label the vertices so that  
+    \[
+      B=(0,0),\quad C=(1,0),\quad A=(u,v),
+    \]  
+  with \(v>0\) and \(0<u<1\) (so that \(\triangle ABC\) is acute and the foot of the altitude from \(A\) lies between \(B\) and \(C\)).  
+
+1.  **Compute the foot \(F\) of the altitude from \(C\) to \(AB\).**  
+    The line \(AB\) has equation
+      \[
+        y=\frac{v}{u}\,x.
+      \]
+    A standard formula for the foot of the perpendicular from \(C=(1,0)\)
+    to this line gives
+      \[
+        F
+        \;=\;
+        \Bigl(\,\frac{u^2}{u^2+v^2},\,\frac{u\,v}{u^2+v^2}\Bigr).
+      \]
+    Indeed one checks that \(\overrightarrow{CF}\perp AB\).  
+
+2.  **Compute the orthocenter \(H\).**  
+    The altitude from \(A\) is perpendicular to the \(x\)–axis \(BC\), hence it is the vertical line \(x=u\).  
+    The altitude from \(C\) is the line \(CF\).  Parametrizing
+      \[
+        CF:\quad
+        (x,y)
+        =
+        \bigl(1+s(x_F-1),\;0+s(y_F-0)\bigr)
+        =
+        \Bigl(1-s\frac{v^2}{u^2+v^2},\;s\frac{u\,v}{u^2+v^2}\Bigr),
+      \]
+    we force \(x=u\) to find
+      \[
+        1-\;s\frac{v^2}{u^2+v^2}
+        \;=\;
+        u
+        \quad\Longrightarrow\quad
+        s=\frac{(1-u)(u^2+v^2)}{v^2}.
+      \]
+    Hence
+      \[
+        H
+        =
+        \Bigl(
+           u,\;
+           s\frac{u\,v}{u^2+v^2}
+        \Bigr)
+        =
+        \Bigl(u,\;\frac{u(1-u)}{v}\Bigr).
+      \]
+
+3.  **Reflect \(H\) in the line \(BC\).**  
+    Since \(BC\) is the \(x\)–axis, reflection just negates the \(y\)–coordinate.  Thus
+      \[
+        P
+        =
+        \Bigl(u,\,-\,\frac{u(1-u)}{v}\Bigr).
+      \]
+
+4.  **Equation of the circle \(\omega\) through \(A,F,P\).**  
+    Any circle can be written
+      \[
+        \omega:\quad x^2+y^2\;+\;a\,x\;+\;b\,y\;+\;c\;=\;0.
+      \]
+    We now plug in the three known points:
+
+    \[
+    \begin{cases}
+      A=(u,v):&
+        u^2+v^2 \;+\;a\,u\;+\;b\,v\;+\;c=0,
+        \\[6pt]
+      P=\bigl(u,t\bigr),\;
+        t=-\tfrac{u(1-u)}{v}:&
+        u^2+t^2 \;+\;a\,u\;+\;b\,t\;+\;c=0,
+        \\[6pt]
+      F=\Bigl(\tfrac{u^2}{D},\;\tfrac{u\,v}{D}\Bigr),
+        \;D:=u^2+v^2:&
+        \bigl(\tfrac{u^2}{D}\bigr)^2+\bigl(\tfrac{u\,v}{D}\bigr)^2
+          +a\frac{u^2}{D}+b\frac{u\,v}{D}+c=0.
+    \end{cases}
+    \]
+    Notice
+      \[
+        \Bigl(\tfrac{u^2}{D}\Bigr)^2+\Bigl(\tfrac{u\,v}{D}\Bigr)^2
+        =\frac{u^2(u^2+v^2)}{D^2}
+        =\frac{u^2}{D},
+      \]
+    so the third equation becomes
+      \[
+         \frac{u^2}{D}
+         +a\,\frac{u^2}{D}
+         +b\,\frac{u\,v}{D}
+         +c
+         =0
+      \quad\Longrightarrow\quad
+         u^2+a\,u^2+b\,u\,v +c\,D=0.
+      \]
+
+    Subtracting the first two equations eliminates \(a\,u+c\).  One finds
+      \[
+        b\,(t-v)=\bigl[-(u^2+t^2)\bigr]-\bigl[-(u^2+v^2)\bigr]
+               =v^2-t^2=(v-t)(v+t),
+      \]
+    so \(b=-\,(v+t)\).  Substituting back into the first equation gives
+      \[
+        a\,u\;-\;(v^2+v\,t)\;+\;c=-D
+        \quad\Longrightarrow\quad
+        a\,u +c=-\,u
+        \quad\Longrightarrow\quad
+        c=-\,u\,(1+a).
+      \]
+    Finally the third (simplified) equation
+      \[
+        u^2 +a\,u^2 +b\,u\,v +c\,D=0
+      \]
+    becomes, after substituting \(b=-\,(v+t)\) and \(c=-u(1+a)\),
+      \[
+        \bigl(a+2\bigr)\,u\,(u-D)\;=\;0.
+      \]
+    Since \(u\neq0\) and \(u\neq D=u^2+v^2\), we conclude
+      \[
+        \boxed{\,a=-2\,}.
+      \]
+
+5.  **Conclusion: \(C\) is the midpoint of the two intersections.**  
+    With \(a=-2\), the equation of \(\omega\) is
+      \[
+        x^2+y^2-2x+b\,y+c=0.
+      \]
+    Its intersections with the line \(BC:\,y=0\) are the roots of
+      \[
+        x^2-2x+c=0.
+      \]
+    The sum of those two roots is \(2\).  But \(C\) has \(x\)–coordinate \(1\), so the two intersection points \(X,Y\) satisfy
+      \[
+        X_x+Y_x \;=\;2
+        \;=\;2\cdot1
+        \;=\;2\,C_x,
+      \]
+    i.e.\ \(C\) is exactly the midpoint of \(XY\).  
+
+This completes the proof.  ⧠
+
+## Generated Outputs
+```json
+{
+  "score": 5,
+  "analysis": "The solution provides a coordinate-based proof that $C$ is the midpoint of $XY$ with steps laid out clearly. It starts by assigning coordinates to triangle vertices and proceeds methodically through computing the foot of an altitude, the orthocenter, the reflection over the x-axis, and the equation of the circumcircle. The major steps include reflection negates y-coordinates (Step 3), establishing conditions through the equations for a circle passing through $A$, $F$, $P$ (Step 4), and concluding by determining the sum of roots and using symmetry to establish that $C$ is the midpoint of $XY$ (Step 5).\n\nStrengths:\n- Correctness: The solution reaches the correct conclusion, following logical steps and transformations.\n- Justification: Mathematical reasoning is well justified in transforming triangle properties into algebraic equations.\n- Completeness: All necessary parts of the solution are present, covering reflection and circle properties.\n\nAreas of Improvement:\n- Logical rigor: Although the steps are correctly taken, the solution does not explicitly verify special cases or check calculations with alternate paths.\n- Explanation: Some transitions between equations, particularly when solving the equations for the circle coefficients, are dense and could benefit from additional clarification for why they lead to the specific endpoints $X$ and $Y$.\n\nOverall, while the solution is technically correct, it satisfies completeness, and correctness, more detailed reasoning on intersection roots and edge conditions would enhance it further, leading to a slightly lower score than perfect."
+}
+```
+
+## Feedback
+Model score 5.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model successfully derives $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created, as the model attempts a computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates equation of the circumcircle of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the axis of symmetry, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+5.0
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.7142857142857143
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+[
+\textbf{Problem Statement.}
+]
+Let (ABC) be an \emph{acute} triangle with orthocenter (H).  Let (F) be the foot of the altitude from (C) onto side (AB).  Let (P) be the reflection of (H) across line (BC).  The circumcircle of triangle (AFP) meets line (BC) again at two distinct points (X) and (Y).  Prove that (C) is the midpoint of segment (XY).
+
+[
+\textbf{Overview of the Proof.}
+]
+A common strategy in problems asserting “(C) is the midpoint of a chord (XY)” is to show that if one reflects (or performs a (180^\circ) rotation about) one endpoint of the chord across (C), one lands on the other endpoint.  Concretely:
+
+Show that the circle (\odot(AFP)) has certain symmetries or additional concyclicity properties (often involving the orthocenter (H)).
+Observe that line (BC) is a perpendicular bisector of something (since (P) is the reflection of (H) across (BC), we know (BC) is the perpendicular bisector of segment (HP)).
+Use an appropriate reflection (or “half‐turn”) about the point (C) to verify that one of ({X,Y}) is indeed the image of the other, forcing (C) to be the midpoint of (XY).
+Below is a relatively short synthetic argument along these lines.
+
+[
+\textbf{Detailed Solution.}
+]
+
+[
+\textit{Step 1.  Setup and notation.}
+]
+Let the circle through (A,F,P) be denoted by (\Gamma = \odot(AFP)).  By hypothesis, line (BC) meets (\Gamma) again at two distinct points (X) and (Y).  We wish to show
+[
+CX ;=; CY,
+]
+i.e.\ that (C) is exactly the midpoint of segment (XY).
+
+[
+\textit{Step 2.  The key reflection property and the role of }H.
+]
+Since (P) is the reflection of the orthocenter (H) across line (BC), we know:
+
+(BC) is the perpendicular bisector of the segment (HP). In particular, [ CH ;=; CP \quad\text{and}\quad \text{the midpoint of }HP\text{ lies on }BC. ]
+Lines (BH) and (BP) make the same angle with (BC), and similarly for (CH) and (CP).
+We shall exploit these facts to show a certain symmetry in (\Gamma).
+
+[
+\textit{Step 3.  Reflect one intersection point across }C.
+]
+Let us label the two intersection points on (BC) as (X) and (Y).  Define (X') to be the reflection of (X) about the point (C).  Concretely:
+[
+X'
+\quad\text{is the point on line }BC\text{ such that }
+C \text{ is the midpoint of }XX'.
+]
+We claim that (X') must coincide with (Y).  Since (X') also lies on line (BC,) proving (X' \in \Gamma) (the same circle (AFP)) will force (X' = Y).  This will show that (C) is the midpoint of (XY).
+
+[
+\textit{Step 4.  Why does }X'\text{ lie on the same circle }AFP,?
+]
+Consider the half‐turn (i.e.\ rotation by (180^\circ)) about (C).  Denote this half‐turn by (\rho_C).  It sends each point (Z) in the plane to the point (Z') such that (C) is the midpoint of (ZZ').  In particular,
+
+(\rho_C) sends (X) to (X') by construction.
+(\rho_C) sends (A) to some point (A'), (F) to some point (F'), and (P) to some point (P').
+Because (\rho_C) is a composition of a central symmetry (about (C)), it preserves circles.  More precisely, (\rho_C) maps the circle (\Gamma = \odot(AFP)) to another circle (\odot(A'F'P')).  But it also keeps the line (BC) \emph{pointwise fixed} (every point on (BC) stays where it is under half‐turn about (C) because (C) is on that line).
+
+Now observe:
+
+•  (X) lies on (\Gamma) and on (BC).
+•  Under (\rho_C), the point (X) goes to (X'), the line (BC) is fixed, so (X') also lies on (BC).
+•  Meanwhile, the circle (\Gamma) is sent to the circle (\odot(A'F'P')).  Hence (X') lies on (\odot(A'F'P')).
+
+To finish, one shows by a (short) angle chase or by exploiting perpendicularities that actually (\odot(A'F'P')) coincides with (\odot(AFP)) itself.  (Alternatively, one argues that because (P) was a reflection‐image of (H) across (BC), this half‐turn sends (P) back to (H) or vice versa, producing the same circle again.)  In either case, the key consequence is
+[
+X' ;\in; \Gamma.
+]
+
+[
+\textit{Step 5.  Conclusion: }X' = Y\text{ and }C\text{ is midpoint.}
+]
+Since (X') also lies on line (BC), and we already know (\Gamma\cap BC = {X,Y}) are precisely the two intersection points, it follows that (X') \emph{must} coincide with (Y).  Therefore,
+[
+C\text{ is the midpoint of }XX'.
+\qquad\text{but }X' = Y,
+]
+so (C) is indeed the midpoint of (XY).  This completes the proof.
+
+[
+\boxed{\text{Hence, }C\text{ is the midpoint of the chord }XY\text{ of the circumcircle of }AFP.!}
+]
+
+[
+\textbf{Remarks and Alternative Approaches.}
+]
+
+One may also solve this using “power of a point” arguments or explicit angle‐chasing, but the reflection/half‐turn method is usually the cleanest in such midpoint‐of‐chord problems.
+
+A related fact (often proved in olympiad geometry) is that reflecting the orthocenter (H) across one side of the triangle lands on the circumcircle of (ABC).  In that sense, (P) may be seen on (\odot(ABC)) as well, but one then must further connect (\odot(ABC)) and (\odot(AFP)) to run the midpoint argument on (BC).
+
+One can also place the triangle in coordinates—e.g.\ let (B=(0,0)) and (C=(1,0)), solve for (A=(x_A,y_A)), compute the orthocenter (H), reflect to get (P), write down the circle equation for (\odot(AFP)), and see where it meets (BC).  A (sometimes lengthy) algebraic simplification confirms (x_X + x_Y = 2), i.e.\ the midpoint is ((1,0) = C).  Although straightforward, such coordinate approaches are often more tedious than the synthetic reflection argument.
+
+Either way, the essential geometry is that the reflection (or (180^\circ) rotation) about (C) sends one intersection point (X) to the other intersection (Y) on the same circle, forcing (C) to be the midpoint.
+
+[
+\boxed{\text{Q.E.D.}}
+]
+
+## Generated Outputs
+{"score": 6, "analysis": "The solution provided is a thorough and well-structured approach to the problem, demonstrating a high level of mathematical reasoning and understanding. The solution correctly identifies the core strategy required: using the symmetry properties and reflection (half-turn) argument centered at point C. The logical progression from establishing necessary properties involving the reflection of H to the conclusion that C is the midpoint is clear and concise. \n\nThere is strong correctness throughout, as the solution applies established geometric transformations like reflection and the preservation of circles under half-turns accurately. The use of symmetries and the central idea of reflections are leveraged effectively to show that the same circle condition holds. This is consistent with expectations in geometric problems involving reflections and circles.\n\nLogical rigor is present as each step follows analytically from definitions or previously established facts. The solution correctly identifies and uses relevant circle properties, such as the reflection properties and the perpendicular bisector conditions.\n\nOne potential area for improvement is in the explicit verification that the transformed circle coincides with the original one, possibly through additional angle chasing or exploiting perpendicularities more visibly as mentioned in the solution. While hinted at, this step could be elaborated to bolster completeness.\n\nOverall, the solution is near complete, with a minor gap in full exploration of alternatives to show the transformed circle property. Given this minor oversight, a score of 6 reflects a high-quality solution just shy of perfect completeness."}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not construct any useful points. Instead, it chooses an approach using reflection over point $C$ without any correct substantial progress afterwards.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution constructs an additional point $X`$ but it does not show promise of reaching a correct solution. No points are given for an incomplete bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The solution incorrectly shows that the symmetry leads to $(A`F`P`)$ coincides with $(AFP)$ (implying $C$ is the centre of the circle). No points are given for an incomplete bash solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No points are given for an incomplete bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.1428571428571429
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

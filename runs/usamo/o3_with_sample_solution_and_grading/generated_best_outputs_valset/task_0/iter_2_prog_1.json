@@ -1,0 +1,19 @@
+{
+    "eval_response_text": "{\n  \"score\": 0,\n  \"analysis\": \"Checkpoint 1 (CRT / reduction to prime\u2013power moduli): proof works only modulo n+1 and never decomposes into prime-power congruences or cites CRT \u2192 0/1.\\nCheckpoint 2 (analysis of factors with p_l\u2224j): no such factor-by-factor discussion appears \u2192 0/3.\\nCheckpoint 3 (analysis of factors with p_l|j): likewise absent \u2192 0/3.\\nNo zero-credit clause triggered, but none of the rubric\u2019s specific steps are met.\\nTotal = 0 \u21d2 score 0\"\n}",
+    "eval_response_json": {
+        "score": 0,
+        "analysis": "Checkpoint 1 (CRT / reduction to prime\u2013power moduli): proof works only modulo n+1 and never decomposes into prime-power congruences or cites CRT \u2192 0/1.\nCheckpoint 2 (analysis of factors with p_l\u2224j): no such factor-by-factor discussion appears \u2192 0/3.\nCheckpoint 3 (analysis of factors with p_l|j): likewise absent \u2192 0/3.\nNo zero-credit clause triggered, but none of the rubric\u2019s specific steps are met.\nTotal = 0 \u21d2 score 0"
+    },
+    "gold_score": 0.0,
+    "model_score": 0.0,
+    "abs_error": 0.0,
+    "squared_error": 0.0,
+    "aggregate_metrics": {
+        "mae": 0.4807692307692308,
+        "rmse": 1.0047961905856255,
+        "pearson": 0.5884389414473131,
+        "spearman": 0.4551611153621085,
+        "num_valid": 26.0,
+        "num_total": 26.0
+    }
+}

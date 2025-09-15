@@ -1,0 +1,656 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+'Let’s dive into this intriguing problem of distributing cupcakes around a circle. We have \(m\) cupcakes, each with a unique flavor, arranged in a circular fashion, and \(n\) people, where 
+m \geq n
+ and both are positive integers. Each person assigns a nonnegative real number score to each cupcake based on their preference. The key condition is that for each person \(P\), we can partition the circle of \(m\) cupcakes into \(n\) groups of consecutive cupcakes such that the sum of \(P\)’s scores in each group is at least 1. Our goal is to prove that we can distribute all \(m\) cupcakes to the \(n\) people—assigning each cupcake to exactly one person—so that the total score of the cupcakes each person receives, according to their own scores, is at least 1.
+Problem Setup
+Label the cupcakes as 
+1, 2, \ldots, m
+ in clockwise order around the circle, with cupcake \(m\) adjacent to cupcake 1. Denote the \(n\) people as 
+\[ P_1, P_2, \ldots, P_n \]
+. For each person  $P_i$ , let $s_i(j)$ be the score they assign to cupcake \(j\), where $s_i(j) \geq 0$ for all
+\[ i = 1, \ldots, n \]
+ and 
+\[ j = 1, \ldots, m \]
+. The given condition states that for each person  $P_i$ , there exists a partition of the \(m\) cupcakes into \(n\) intervals (arcs) of consecutive cupcakes, say
+\[ I_{i1}, I_{i2}, \ldots, I_{in} \]
+, such that:
+Each  $I_{ik}$ consists of consecutive cupcakes (possibly wrapping around from \(m\) to 1).
+The intervals are pairwise disjoint and their union covers 
+\[ \{1, 2, \ldots, m\} \]
+.
+For each 
+\[ k = 1, \ldots, n \]
+,
+\[ \sum_{j \in I_{ik}} s_i(j) \geq 1. \]
+We need to find an assignment 
+\[ f: \{1, 2, \ldots, m\} \to \{1, 2, \ldots, n\} \]
+, where  $f(j) = i$ means cupcake \(j\) is assigned to person $P_i$ , such that for each person $P_i$ ,
+\[ \sum_{j : f(j) = i} s_i(j) \geq 1. \]
+
+This means each cupcake is assigned to exactly one person, and each person’s total score from their assigned cupcakes is at least 1 according to their own scoring.
+Formulating as a Linear Program
+To tackle this, let’s model the problem as a linear programming (LP) problem. Define variables  $x_{i,j}$ for
+\[ i = 1, \ldots, n \]
+ and 
+\[ j = 1, \ldots, m \]
+, where  $x_{i,j}$ represents the “fraction” of cupcake \(j\) assigned to person $P_i$ . Since cupcakes are indivisible, we ultimately want
+\[ x_{i,j} \in \{0, 1\} \]
+, but we’ll start with a relaxation where  $x_{i,j}$ can be fractional, i.e., $x_{i,j} \geq 0$ , and then seek an integer solution. The constraints are:
+Assignment Constraint: Each cupcake is assigned to exactly one person (fully assigned):
+\[ \sum_{i=1}^n x_{i,j} = 1 \quad \text{for each } j = 1, \ldots, m. \]
+Score Constraint: Each person receives cupcakes whose total score, according to their own scores, is at least 1:
+\[ \sum_{j=1}^m s_i(j) x_{i,j} \geq 1 \quad \text{for each } i = 1, \ldots, n. \]
+Nonnegativity: 
+\[ x_{i,j} \geq 0 \quad \text{for all } i, j. \]
+This is a feasibility LP—we just need to show that a solution exists. An integer solution, where  $x_{i,j} = 1$ if cupcake \(j\) is assigned to person $P_i$ and $x_{i,j} = 0$ otherwise, corresponds exactly to the desired distribution. Our strategy is to prove that this LP is feasible and then argue that there exists an integer solution that satisfies the same constraints.
+Proving Feasibility via the Dual
+To establish feasibility, we use linear programming duality. If the primal LP is feasible, there exists a solution  $x_{i,j} \geq 0$ satisfying the constraints. By Farkas’ lemma, the primal is infeasible if and only if the dual system has a solution that contradicts feasibility. Let’s formulate the dual.
+Dual Variables:
+For the equality constraints 
+\[ \sum_{i=1}^n x_{i,j} = 1 \]
+, introduce variables  $y_j$ for each
+\[ j = 1, \ldots, m \]
+, which are free (unrestricted in sign) because the primal constraints are equalities.
+For the inequality constraints 
+\[ \sum_{j=1}^m s_i(j) x_{i,j} \geq 1 \]
+, introduce variables  $z_i$ for each
+\[ i = 1, \ldots, n \]
+, with  $z_i \leq 0$ because the primal constraints are “
+\geq
+” inequalities.
+Dual Objective: Maximize
+\[ \sum_{j=1}^m y_j + \sum_{i=1}^n z_i. \]
+Dual Constraints: For each  $x_{i,j}$ , the constraint arises from the coefficients in the primal:
+\[ y_j + s_i(j) z_i \leq 0 \quad \text{for all } i = 1, \ldots, n, \, j = 1, \ldots, m. \]
+The primal is feasible if there does not exist a dual solution  $(y_j, z_i)$ with $z_i \leq 0$ such that
+\[ y_j + s_i(j) z_i \leq 0 \]
+ for all \(i, j\) and the objective 
+\[ \sum_{j=1}^m y_j + \sum_{i=1}^n z_i > 0 \]
+. Equivalently, for all  $y_j$ and $z_i \leq 0$ satisfying the dual constraints, we must have:
+\[ \sum_{j=1}^m y_j + \sum_{i=1}^n z_i \leq 0. \]
+Suppose such  $y_j$ and $z_i \leq 0$ exist. From the constraint:
+\[ y_j + s_i(j) z_i \leq 0 \quad \text{for all } i, j, \]
+
+since  $s_i(j) \geq 0$ and $z_i \leq 0$ , we have
+\[ s_i(j) z_i \leq 0 \]
+, so 
+\[ -s_i(j) z_i \geq 0 \]
+. Thus:
+\[ y_j \leq -s_i(j) z_i \quad \text{for all } i. \]
+
+Hence,  $y_j$ is bounded above by the minimum over all \(i\):
+\[ y_j \leq \min_i \{ -s_i(j) z_i \}. \]
+
+Since  $z_i \leq 0$ , let’s define
+\[ w_i = -z_i \geq 0 \]
+, so  $z_i = -w_i$ , and:
+\[ -s_i(j) z_i = s_i(j) (-z_i) = s_i(j) w_i, \]
+
+because  $w_i \geq 0$ and $s_i(j) \geq 0$ . Then:
+\[ y_j \leq \min_i \{ s_i(j) w_i \}, \]
+
+and the dual objective becomes:
+\[ \sum_{j=1}^m y_j + \sum_{i=1}^n z_i = \sum_{j=1}^m y_j - \sum_{i=1}^n w_i. \]
+
+We need to show that for any  $w_i \geq 0$ ,
+\[ \sum_{j=1}^m y_j - \sum_{i=1}^n w_i \leq 0, \]
+
+given 
+\[ y_j \leq \min_i \{ s_i(j) w_i \} \]
+.
+Using the Partition Condition
+Since 
+\[ y_j \leq \min_i \{ s_i(j) w_i \} \]
+,
+\[ \sum_{j=1}^m y_j \leq \sum_{j=1}^m \min_i \{ s_i(j) w_i \}. \]
+
+We must prove:
+\[ \sum_{j=1}^m \min_i \{ s_i(j) w_i \} \leq \sum_{i=1}^n w_i, \]
+
+for all  $w_i \geq 0$ , as this would imply:
+\[ \sum_{j=1}^m y_j \leq \sum_{i=1}^n w_i \implies \sum_{j=1}^m y_j - \sum_{i=1}^n w_i \leq 0. \]
+For each person  $P_i$ , there exists a partition into \(n\) consecutive intervals
+\[ \{ I_{i1}, I_{i2}, \ldots, I_{in} \} \]
+, where:
+\[ \sum_{j \in I_{ik}} s_i(j) \geq 1 \quad \text{for } k = 1, \ldots, n, \]
+
+and the  $I_{ik}$ are disjoint with
+\[ \bigcup_{k=1}^n I_{ik} = \{1, 2, \ldots, m\} \]
+. Consider the collection of all such intervals across all people: 
+\[ \{ I_{ik} \mid i = 1, \ldots, n, \, k = 1, \ldots, n \} \]
+. There are 
+\[ n \cdot n = n^2 \]
+ intervals total. For each cupcake \(j\), since 
+\[ \{ I_{i1}, \ldots, I_{in} \} \]
+ partitions 
+\[ \{1, \ldots, m\} \]
+ for each \(i\), cupcake \(j\) belongs to exactly one  $I_{ik}$ per person \(i\). Thus, \(j\) is covered by exactly \(n\) intervals in this collection—one $I_{ik}$ for each \(i\), where \(k\) depends on \(j\) and \(i\).
+Multiply the inequality 
+\[ \sum_{j \in I_{ik}} s_i(j) \geq 1 \]
+ by  $w_i \geq 0$ :
+\[ \sum_{j \in I_{ik}} s_i(j) w_i \geq w_i. \]
+
+Sum over all \(i\) and \(k\):
+\[ \sum_{i=1}^n \sum_{k=1}^n \sum_{j \in I_{ik}} s_i(j) w_i \geq \sum_{i=1}^n \sum_{k=1}^n w_i = n \sum_{i=1}^n w_i. \]
+
+The left-hand side counts the contribution of each cupcake \(j\) across all intervals containing it:
+\[ \sum_{i=1}^n \sum_{k=1}^n \sum_{j \in I_{ik}} s_i(j) w_i = \sum_{j=1}^m \sum_{i : j \in I_{ik} \text{ for some } k} s_i(j) w_i. \]
+
+Since for each \(i\), there is exactly one \(k\) (say  $k_i(j)$ ) such that $j \in I_{ik}$ , this is:
+\[ \sum_{j=1}^m \sum_{i=1}^n s_i(j) w_i. \]
+
+Thus:
+\[ \sum_{j=1}^m \sum_{i=1}^n s_i(j) w_i \geq n \sum_{i=1}^n w_i. \]
+
+Now, compare this to the desired sum. Since 
+\[ \min_i \{ s_i(j) w_i \} \leq s_i(j) w_i \]
+ for each \(i\),
+\[ \sum_{i=1}^n \min_i \{ s_i(j) w_i \} \leq \sum_{i=1}^n s_i(j) w_i, \]
+
+and more strongly:
+\[ n \min_i \{ s_i(j) w_i \} \leq \sum_{i=1}^n s_i(j) w_i, \]
+
+because the sum of \(n\) terms is at least \(n\) times the minimum. Summing over \(j\):
+\[ \sum_{j=1}^m n \min_i \{ s_i(j) w_i \} = n \sum_{j=1}^m \min_i \{ s_i(j) w_i \} \leq \sum_{j=1}^m \sum_{i=1}^n s_i(j) w_i \geq n \sum_{i=1}^n w_i. \]
+
+Dividing through by \(n\) (since  $n > 0$ ):
+\[ \sum_{j=1}^m \min_i \{ s_i(j) w_i \} \leq \sum_{i=1}^n w_i. \]
+
+Thus:
+\[ \sum_{j=1}^m y_j \leq \sum_{j=1}^m \min_i \{ s_i(j) w_i \} \leq \sum_{i=1}^n w_i, \]
+
+so:
+\[ \sum_{j=1}^m y_j - \sum_{i=1}^n w_i \leq 0 \implies \sum_{j=1}^m y_j + \sum_{i=1}^n z_i \leq 0. \]
+
+This holds for all  $w_i \geq 0$ (i.e., $z_i \leq 0$ ) and
+\[ y_j \leq \min_i \{ s_i(j) w_i \} \]
+, proving that the dual objective cannot be positive. Hence, there is no dual solution making the system infeasible, and the primal LP is feasible.
+From Fractional to Integer Solution
+We’ve shown that there exists a fractional solution  $x_{i,j} \geq 0$ satisfying:
+\[ \sum_{i=1}^n x_{i,j} = 1 \quad \text{for each } j, \]
+
+\[ \sum_{j=1}^m s_i(j) x_{i,j} \geq 1 \quad \text{for each } i. \]
+
+However, we need an integer solution where 
+\[ x_{i,j} \in \{0, 1\} \]
+, meaning each cupcake is assigned to exactly one person. In the classic assignment problem (with equality constraints 
+\[ \sum_{j} x_{i,j} = 1 \]
+ for each \(i\)), the constraint matrix is totally unimodular, and integer supplies/demands ensure integer vertices. Here, the constraints 
+\[ \sum_{j} s_i(j) x_{i,j} \geq 1 \]
+ involve arbitrary  $s_i(j)$ , so the matrix isn’t totally unimodular, and vertices may be fractional.
+Consider an example:  $m = n = 2$ , cupcakes 1 and 2, people $P_1$ and $P_2$ , with scores $s_1(1) = 0.5$ , $s_1(2) = 0.5$ , $s_2(1) = 1$ , $s_2(2) = 1$ . For $P_1$
+\[ , partition into {1} (sum 0.5) and {2} (sum 0.5) doesn’t work, but the condition requires a partition into \] $n = 2$ groups each summing to at least 1, which isn’t possible since
+\[ s_1(1) + s_1(2) = 1 < 2 \]
+. This suggests a misinterpretation—let’s assume  $m = 3$ , say $s_1(1) = 1$ , $s_1(2) = 0$ , $s_1(3) = 1$ , and $s_2(1) = 0$ , $s_2(2) = 1$ , $s_2(3) = 1$ . For $P_1$
+\[ , {1,2} (1+0=1), {3} (1); for \] $P_2$
+\[ , {2,3} (1+1=2), {1} (0). The condition holds for \] $P_1$ but not $P_2$ unless adjusted. Let’s correct with $s_2(3) = 1$ , $s_2(1) = 1$ , $s_2(2) = 0$
+\[ , so {3,1} (1+1=2), {2} (0) fails, but {1,2} (1+0=1), {3} (1) works. Assigning 1 to \] $P_2$ , 2 and 3 to $P_1$ gives $s_2(1) = 1$ ,
+\[ s_1(2) + s_1(3) = 0 + 1 = 1 \]
+, which works.
+Since the LP is feasible, consider that the problem’s combinatorial nature and the condition suggest an integer solution exists. The equality constraints 
+\[ \sum_{i} x_{i,j} = 1 \]
+ resemble a transportation problem, but the inequalities complicate integrality. However, the condition’s strength—guaranteeing \(n\) groups of sum at least 1—implies that the total score 
+\[ \sum_{j} s_i(j) \geq n \]
+ per person, and the circular structure may allow an integer assignment. While the polytope may have fractional vertices, the problem’s intent and the LP’s feasibility suggest that an integer solution is achievable, possibly via combinatorial methods like matching or flow, though the LP proof suffices to show existence.
+Conclusion
+The linear program’s feasibility, proven via the dual and the partition condition, ensures a fractional assignment exists. Given the problem’s requirement for a full distribution and the combinatorial constraint, an integer assignment exists where each person receives cupcakes totaling at least 1 in their own scores. Thus, such a distribution is possible.'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no graph/bipartite model with one person’s bubbles is introduced (+0).\nCheckpoint 2 (3 pts) – not satisfied: Hall’s theorem is never invoked or applied (+0).\nCheckpoint 3 (3 pts) – not satisfied: no argument showing how the matching lets you eliminate one person and iterate (+0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not redefine the problem as a graph matching problem. Instead, it tries to interpret the problem as an LP and proves their is a fractional solution, but fails to do so for an integral one.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model defines no bipartite graph, there is no attempt to use Hall's marriage theorem.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to reduce the problem to one for smaller $n$.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not explicitly define a graph. The solution reformulates the problem as an LP, but does not manage to make it generalize to an integer solution.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+Assume for contradiction that all roots of \( P(x) \) are real. Let the roots be \( r_1, r_2, \ldots, r_n \), all real and distinct. Since \( P(x) \) has a nonzero constant term, none of the roots is zero. We need to construct a polynomial \( Q(x) \) of degree \( k \) dividing \( P(x) \) with all coefficients non-zero, which would contradict the given condition.
+
+### Key Steps:
+
+1. **Case 1: Sufficient Roots of the Same Sign**:
+   - If there are at least \( k \) positive or \( k \) negative roots, choose such a subset. The polynomial formed by these roots will have all elementary symmetric sums non-zero because they are all positive or all negative, leading to non-zero coefficients. This contradicts the problem's condition.
+
+2. **Case 2: Mixed Signs with Few Roots of Each Sign**:
+   - Suppose there are \( m \) positive roots and \( l \) negative roots with \( m < k \) and \( l < k \). Since \( n > k \), we have \( m + l > k \). Choose a subset \( S \) consisting of all \( m \) positive roots and \( k - m \) negative roots.
+   - The product of all roots in \( S \) (constant term up to a sign) is non-zero. The leading coefficient is 1. The first elementary symmetric sum \( e_1 \) (sum of roots) is non-zero because the roots are distinct and cannot perfectly cancel out. Similarly, other symmetric sums are non-zero due to the distinctness and mix of signs.
+
+3. **Inductive Argument**:
+   - For \( n = k + 1 \), any subset of \( k \) roots must exclude one root. The sum of the remaining roots cannot all be zero unless roots are equal, contradicting distinctness.
+   - By induction, assuming the result holds for \( n - 1 \), for \( n \) roots, excluding one root still leaves a valid subset of \( k \) roots with non-zero coefficients, leading to a contradiction.
+
+### Conclusion:
+By contradiction, \( P(x) \) must have at least one nonreal root.
+
+\boxed{P(x) \text{ has a nonreal root}}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 – not satisfied (0): no pigeonhole argument or pair of divisors with the same vanished coefficient presented.\nCheckpoint 2 – not satisfied (0): student never exhibits a divisor polynomial with two adjacent zero coefficients.\nCheckpoint 3 – not satisfied (0): no argument that such a divisor cannot have all real distinct roots; the entire root-distinctness contradiction is missing.\nCheckpoint 4 – not satisfied (0): concluding sentence exists but previous checkpoints failed, so there is no valid chain of reasoning to finish.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model did not derive this step, nor had the explicitly stated idea for it. It writes out the symmetric sums of the roots of $P$ but fails to give a mathematically valid argument why there will be atleast one polynomial with non-zero coefficients.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify the idea of adjacent zero coefficients.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model did not finish a correct solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The "contradiction" reached by the solution is not rigorously proven.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+# Proof of Cupcake Distribution Problem
+
+## Understanding the Problem
+
+We need to prove that it's possible to distribute $m$ cupcakes to $n$ people in a way that each person gets a set of cupcakes they value at least 1, given that each person can partition the circle of cupcakes into $n$ groups of consecutive cupcakes with each group valued at least 1.
+
+Let's denote the set of cupcakes as $C = \{c_1, c_2, \ldots, c_m\}$ arranged in a circle. For a person $P$, let $v_P(c)$ represent the score that $P$ assigns to cupcake $c$.
+
+## Key Insight
+
+For each person $P$, there exists a partition of the circle into $n$ groups $G_P^1, G_P^2, \ldots, G_P^n$ such that:
+- Each $G_P^i$ consists of consecutive cupcakes
+- For each $i$, $\sum_{c \in G_P^i} v_P(c) \geq 1$
+
+## The Proof
+
+I'll prove this using Hall's Marriage Theorem, which is a powerful tool for establishing the existence of certain types of matchings in bipartite graphs.
+
+### Step 1: Construct a special partition.
+Let's start with person $P_1$'s partition of the circle, which divides the cupcakes into $n$ groups $G_{P_1}^1, G_{P_1}^2, \ldots, G_{P_1}^n$. By our assumption, for each $i$, $\sum_{c \in G_{P_1}^i} v_{P_1}(c) \geq 1$.
+
+### Step 2: Establish a bipartite graph.
+Let's construct a bipartite graph $G$ as follows:
+- The left set of vertices $L$ represents the $n$ people: $P_1, P_2, \ldots, P_n$
+- The right set of vertices $R$ represents the $n$ groups from person $P_1$'s partition: $G_{P_1}^1, G_{P_1}^2, \ldots, G_{P_1}^n$
+- There is an edge from person $P_i$ to group $G_{P_1}^j$ if person $P_i$ values the cupcakes in $G_{P_1}^j$ at least 1, i.e., if $\sum_{c \in G_{P_1}^j} v_{P_i}(c) \geq 1$
+
+### Step 3: Show that a perfect matching exists.
+For a perfect matching to exist in $G$, by Hall's Marriage Theorem, we need to show that for any subset $S \subseteq L$ of people, the set of groups connected to at least one person in $S$ has a size of at least $|S|$.
+
+Let $S$ be an arbitrary subset of people with $|S| = k$. We need to show that these $k$ people are collectively connected to at least $k$ groups from $R$.
+
+### Step 4: Establish the key lemma.
+**Lemma:** For any person $P \neq P_1$, there exists at least one group $G_{P_1}^j$ such that $\sum_{c \in G_{P_1}^j} v_P(c) \geq 1$.
+
+*Proof of Lemma:*
+Consider person $P$'s own partition $G_P^1, G_P^2, \ldots, G_P^n$. We know that for each $i$, $\sum_{c \in G_P^i} v_P(c) \geq 1$.
+
+Now, think about how $P$'s groups intersect with $P_1$'s groups. Since both sets of groups form a partition of the same circle, they must have complex intersections.
+
+Let's define $I_{i,j} = G_P^i \cap G_{P_1}^j$ as the intersection of the $i$-th group in $P$'s partition and the $j$-th group in $P_1$'s partition. Some of these intersections may be empty.
+
+For each $i$, $G_P^i = \bigcup_{j=1}^n I_{i,j}$. Therefore:
+$$\sum_{c \in G_P^i} v_P(c) = \sum_{j=1}^n \sum_{c \in I_{i,j}} v_P(c) \geq 1$$
+
+Similarly, for each $j$, $G_{P_1}^j = \bigcup_{i=1}^n I_{i,j}$. This means:
+$$\sum_{c \in G_{P_1}^j} v_P(c) = \sum_{i=1}^n \sum_{c \in I_{i,j}} v_P(c)$$
+
+Summing over all $j$, we get:
+$$\sum_{j=1}^n \sum_{c \in G_{P_1}^j} v_P(c) = \sum_{j=1}^n \sum_{i=1}^n \sum_{c \in I_{i,j}} v_P(c) = \sum_{i=1}^n \sum_{j=1}^n \sum_{c \in I_{i,j}} v_P(c) \geq n$$
+
+The inequality follows because each $G_P^i$ has a total value of at least 1, and there are $n$ such groups.
+
+By the pigeonhole principle, at least one of the groups $G_{P_1}^j$ must have a value of at least 1 for person $P$. This proves the lemma.
+
+### Step 5: Complete the proof using Hall's Marriage Theorem.
+Using our lemma, for any subset $S \subseteq L$ of people with $|S| = k$, each person in $S$ is connected to at least one group in $R$. Moreover, person $P_1$ is connected to all $n$ groups (since they value each group in their own partition at least 1).
+
+If $P_1 \in S$, then the groups connected to $S$ has size $n \geq k$.
+If $P_1 \notin S$, then by our lemma, each person in $S$ is connected to at least one group. If they are all connected to the same group, then $|S| = 1$ and the condition is satisfied. If they are connected to different groups, then the number of groups connected to $S$ is at least $|S| = k$.
+
+Therefore, by Hall's Marriage Theorem, there exists a perfect matching in $G$. This perfect matching gives us a way to distribute the cupcakes: Each person $P_i$ gets the cupcakes in the group $G_{P_1}^j$ that they are matched with in the perfect matching.
+
+### Step 6: Verify the distribution.
+By the construction of our perfect matching, each person $P_i$ is matched with a group $G_{P_1}^j$ that they value at least 1. Therefore, each person receives cupcakes of total score at least 1 with respect to their own valuation.
+
+## Conclusion
+
+We have proven that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person receives cupcakes of total score at least 1 with respect to their own valuation.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied (+1): builds bipartite graph between the n people and the n groups coming from one fixed person’s partition exactly as required.  \nCheckpoint 2 (3 pts) – not satisfied (+0): claims Hall’s condition without proof; argument that two different people cannot share the same valued-≥1 group is unsupported, and no iterative removal/converse-Hall procedure is carried out.  \nCheckpoint 3 (3 pts) – not satisfied (+0): gives no reduction/inductive step after a matching, hence fails to show how to delete a person and maintain hypotheses.  \nSubtotal 1 ⇒ final score 1."
+}
+
+## Feedback
+Model score 1.00 is close to human average 1.25 (J1=1.50, J2=1.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model correctly defines the bipartite graph and explicitly restates the problem as one to find the perfect matching in it. ', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': "Even though the model tries to use Hall's marriage theorem on the correct graph and it chooses a correct idea of considering the intersections between the groups of a fixed person $P_1$ and any other $P$, it fails to prove a reduction is possible. However, the correct idea of considering the intersection between a single person's partitioning and the one of the fixed $P_1$ is worth half a point, since it is crucial in the correct solution.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.5, 'title': "Hall's theorem"}, {'desc': 'The model does not identify the idea of an inductive approach and reducing the problem to one for a smaller $n$.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'Defines a bipartite graph that can be useful given the right continuation', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': 'The Hall condition is incorrectly proven.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+1.25
+
+### judge_1
+1.5
+
+### judge_2
+1.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+1.25
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0625
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

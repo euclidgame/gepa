@@ -1,0 +1,687 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+'Let’s dive into this intriguing problem step by step. We need to prove that for any positive integers \(k\) and \(d\), there exists a positive integer \(N\) such that for every odd integer  $n > N$ , all digits in the base-\(2n\) representation of $n^k$ are greater than \(d\). This is a fascinating challenge that combines number theory, base representations, and asymptotic behavior, so let’s proceed carefully and systematically.
+Step 1: Understanding Base-\(2n\) Representation
+First, let’s clarify what it means to express  $n^k$ in base \(2n\). For a positive integer \(m\) written in base \(b\), we have:
+$$ m = a_\ell b^\ell + a_{\ell-1} b^{\ell-1} + \cdots + a_1 b + a_0, $$
+where the digits  $a_i$ are integers satisfying $0 \leq a_i < b$ , and $a_\ell \neq 0$ unless $m = 0$ . The number of digits is $\ell + 1$ , where
+\ell
+ is the highest power such that 
+$$ b^\ell \leq m < b^{\ell+1} $$
+. In our case,  $m = n^k$ , $b = 2n$ , and we need each digit $a_i > d$ , meaning $a_i \geq d + 1$ since digits are integers.
+So, we express:
+$$ n^k = a_\ell (2n)^\ell + a_{\ell-1} (2n)^{\ell-1} + \cdots + a_1 (2n) + a_0, $$
+with 
+$$ 0 \leq a_i < 2n $$
+ and  $a_i > d$ for all
+$$ i = 0, 1, \ldots, \ell $$
+, and our goal is to show that such a representation exists with all digits exceeding \(d\) when \(n\) is a sufficiently large odd integer.
+Step 2: Determine the Number of Digits
+To proceed, we need to know how many digits  $n^k$ has in base \(2n\). The number of digits is:
+$$ \ell + 1 = \lfloor \log_{2n} (n^k) \rfloor + 1. $$
+Since 
+$$ \log_{2n} (n^k) = k \log_{2n} n = k \frac{\ln n}{\ln (2n)} $$
+, and 
+$$ \ln (2n) = \ln 2 + \ln n $$
+, we analyze this for large \(n\):
+$$ \log_{2n} n = \frac{\ln n}{\ln 2 + \ln n} = \frac{\ln n}{\ln n (1 + \frac{\ln 2}{\ln n})} = \frac{1}{1 + \frac{\ln 2}{\ln n}}. $$
+As 
+n \to \infty
+, 
+\frac{\ln 2}{\ln n} \to 0
+, so 
+$$ \log_{2n} n \to 1 $$
+. Thus:
+$$ k \log_{2n} n \to k. $$
+For large \(n\),  $k \log_{2n} n$ is slightly less than \(k\) but approaches \(k\). To be precise, compare $n^k$ with powers of \(2n\):
+$$ (2n)^{k-1} = 2^{k-1} n^{k-1} $$
+, and 
+$$ n^k = n \cdot n^{k-1} $$
+, so 
+$$ \frac{n^k}{(2n)^{k-1}} = \frac{n}{2^{k-1}} $$
+. For large \(n\),  $n > 2^{k-1}$ , hence
+$$ n^k > (2n)^{k-1} $$
+.
+$$ (2n)^k = 2^k n^k > n^k $$
+.
+Thus, for sufficiently large \(n\):
+$$ (2n)^{k-1} < n^k < (2n)^k, $$
+implying 
+$$ k - 1 < \log_{2n} (n^k) < k $$
+, so 
+$$ \lfloor \log_{2n} (n^k) \rfloor = k - 1 $$
+, and the number of digits is:
+$$ \ell + 1 = (k - 1) + 1 = k. $$
+This makes sense: for fixed \(k\), as \(n\) grows, 
+$$ \log_{2n} n < 1 $$
+ but approaches 1, and  $k \log_{2n} n$ settles between $k - 1$ and \(k\). Let’s verify:
+If  $k = 1$ ,
+$$ n^1 = n < 2n = (2n)^1 $$
+, so  $\ell = 0$
+$$ , number of digits = 1. $$
+If  $k = 2$ ,
+$$ n^2 < (2n)^2 = 4n^2 $$
+, but  $n^2 > 2n$ for $n > 2$ , so 2 digits for large \(n\).
+For  $k \geq 1$ , as \(n\) increases, the number stabilizes at \(k\) digits, which we’ll confirm later via the digit computation.
+Step 3: Compute the Digits via the Division Algorithm
+The digits are found by repeated division by \(2n\):
+$$ a_0 = n^k \mod 2n $$
+,
+$$ a_1 = \left\lfloor \frac{n^k - a_0}{2n} \right\rfloor \mod 2n $$
+,
+$$ a_2 = \left\lfloor \frac{\frac{n^k - a_0}{2n} - a_1}{2n} \right\rfloor \mod 2n $$
+,
+And so on, until the quotient becomes 0.
+More generally, define  $q_0 = n^k$ , and for
+$$ i = 0, 1, \ldots $$
+:
+$$ a_i = q_i \mod 2n, \quad q_{i+1} = \left\lfloor \frac{q_i}{2n} \right\rfloor, $$
+until  $q_\ell < 2n$ , where
+$$ a_\ell = q_\ell $$
+, and there are  $\ell + 1$ digits. We need each $a_i > d$ . Alternatively, the \(i\)-th digit is:
+$$ a_i = \left\lfloor \frac{n^k}{(2n)^i} \right\rfloor - 2n \left\lfloor \frac{n^k}{(2n)^{i+1}} \right\rfloor. $$
+This follows from the base expansion definition. Let’s derive an expression to estimate  $a_i$ .
+Step 4: Expression for the Digits
+Using:
+$$ a_i = \left\lfloor \frac{n^k}{(2n)^i} \right\rfloor - 2n \left\lfloor \frac{n^k}{(2n)^{i+1}} \right\rfloor, $$
+write:
+$$ \frac{n^k}{(2n)^i} = \frac{n^{k-i}}{2^i}, \quad \frac{n^k}{(2n)^{i+1}} = \frac{n^{k-i-1}}{2^{i+1}}. $$
+Let 
+\{ x \}
+ denote the fractional part of \(x\), so 
+$$ \{ x \} = x - \lfloor x \rfloor $$
+, and:
+$$ \left\lfloor \frac{n^{k-i}}{2^i} \right\rfloor = \frac{n^{k-i}}{2^i} - \left\{ \frac{n^{k-i}}{2^i} \right\}, $$
+$$ \left\lfloor \frac{n^{k-i-1}}{2^{i+1}} \right\rfloor = \frac{n^{k-i-1}}{2^{i+1}} - \left\{ \frac{n^{k-i-1}}{2^{i+1}} \right\}. $$
+Thus:
+$$ a_i = \left( \frac{n^{k-i}}{2^i} - \left\{ \frac{n^{k-i}}{2^i} \right\} \right) - 2n \left( \frac{n^{k-i-1}}{2^{i+1}} - \left\{ \frac{n^{k-i-1}}{2^{i+1}} \right\} \right). $$
+Simplify the main terms:
+$$ \frac{n^{k-i}}{2^i} - 2n \cdot \frac{n^{k-i-1}}{2^{i+1}} = \frac{n^{k-i}}{2^i} - \frac{2n \cdot n^{k-i-1}}{2 \cdot 2^i} = \frac{n^{k-i}}{2^i} - \frac{n \cdot n^{k-i-1}}{2^i} = \frac{n^{k-i} - n^{k-i}}{2^i} = 0, $$
+since 
+$$ n \cdot n^{k-i-1} = n^{k-i} $$
+. So:
+$$ a_i = 0 + 2n \left\{ \frac{n^{k-i-1}}{2^{i+1}} \right\} - \left\{ \frac{n^{k-i}}{2^i} \right\}. $$
+Since 
+$$ 0 \leq \{ x \} < 1 $$
+:
+$$ a_i > 2n \left\{ \frac{n^{k-i-1}}{2^{i+1}} \right\} - 1, $$
+and 
+$$ a_i < 2n \cdot 1 + 0 = 2n $$
+, consistent with 
+$$ 0 \leq a_i < 2n $$
+. We need  $a_i > d$ , so:
+$$ 2n \left\{ \frac{n^{k-i-1}}{2^{i+1}} \right\} - 1 > d. $$
+Step 5: Lower Bound on the Fractional Part
+The value of  $a_i$ depends on the fractional parts. Since \(n\) is odd,
+n \equiv 1 \pmod{2}
+, and for any integer \(m\),  $n^m$ is odd (e.g.,
+$$ n^{k-i} = n \cdot n^{k-i-1} $$
+, both odd, product is odd). Thus, 
+$$ \frac{n^m}{2^r} $$
+ is not an integer if  $r \geq 1$ , and
+$$ \{ \frac{n^m}{2^r} \} > 0 $$
+.
+Consider 
+$$ \{ \frac{n^m}{2^r} \} $$
+. Write  $n = 2s + 1$ :
+$$ \frac{n^m}{2^r} = \frac{(2s + 1)^m}{2^r}. $$
+Expand via the binomial theorem:
+$$ (2s + 1)^m = \sum_{j=0}^m \binom{m}{j} (2s)^{m-j} 1^j = \sum_{j=0}^m \binom{m}{j} 2^{m-j} s^{m-j}, $$
+$$ \frac{n^m}{2^r} = \sum_{j=0}^m \binom{m}{j} 2^{m-j} s^{m-j} 2^{-r} = \sum_{j=0}^m \binom{m}{j} 2^{m-j-r} s^{m-j}. $$
+The integer part includes terms where 
+$$ m - j - r \geq 0 $$
+, i.e., 
+j \leq m - r
+, and the fractional part comes from  $j > m - r$ . If
+r \leq m
+:
+$$ \frac{n^m}{2^r} = \sum_{j=0}^{m-r} \binom{m}{j} 2^{m-j-r} s^{m-j} + \sum_{j=m-r+1}^m \binom{m}{j} 2^{m-j-r} s^{m-j}. $$
+The second sum is the fractional part. The smallest term is at  $j = m - r + 1$ :
+$$ 2^{m - (m - r + 1) - r} s^{m - (m - r + 1)} = 2^{-1} s^{r - 1}. $$
+But we need the minimal fractional part. Since  $n^m$ is odd,
+$$ \frac{n^m}{2^r} = q + \frac{p}{2^r} $$
+, where \(p\) is odd,  $0 < p < 2^r$ , so:
+$$ \left\{ \frac{n^m}{2^r} \right\} = \frac{p}{2^r} \geq \frac{1}{2^r}, $$
+since  $p \geq 1$ . Apply this to our terms:
+$$ \left\{ \frac{n^{k-i}}{2^i} \right\} \geq \frac{1}{2^i} $$
+ if  $k - i \geq 1$ ,
+$$ \left\{ \frac{n^{k-i-1}}{2^{i+1}} \right\} \geq \frac{1}{2^{i+1}} $$
+ if 
+$$ k - i - 1 \geq 1 $$
+, or  $i \leq k - 2$ .
+For  $i = k - 1$ , $k - i - 1 = 0$ , so
+$$ \frac{n^0}{2^{k}} = \frac{1}{2^k} $$
+, and 
+$$ \left\{ \frac{1}{2^k} \right\} = \frac{1}{2^k} $$
+.
+Step 6: Bound the Digits
+For 
+$$ i = 0, 1, \ldots, k - 1 $$
+ (since  $\ell = k - 1$ ):
+Case 1:  $i \leq k - 2$
+$$ \(k - i - 1 \geq 1\): $$
+$$ a_i > 2n \cdot \frac{1}{2^{i+1}} - 1 = \frac{n}{2^i} - 1. $$
+Case 2:  $i = k - 1$ :
+$$ a_{k-1} = 2n \left\{ \frac{1}{2^{k}} \right\} - \left\{ \frac{n}{2^{k-1}} \right\} = \frac{n}{2^{k-1}} - \left\{ \frac{n}{2^{k-1}} \right\}, $$
+$$ a_{k-1} > \frac{n}{2^{k-1}} - 1. $$
+The smallest lower bound occurs at  $i = k - 1$ :
+$$ a_i > \frac{n}{2^i} - 1 \geq \frac{n}{2^{k-1}} - 1, $$
+since 
+$$ 2^i \leq 2^{k-1} $$
+ for  $i \leq k - 1$ .
+Step 7: Choose \(N\) and Conclude
+We need  $a_i > d$ for all \(i\):
+$$ \frac{n}{2^{k-1}} - 1 > d, $$
+$$ \frac{n}{2^{k-1}} > d + 1, $$
+$$ n > (d + 1) 2^{k-1}. $$
+Since \(n\) is an odd integer, choose:
+$$ N = \lfloor (d + 1) 2^{k-1} \rfloor + 1, $$
+and adjust if necessary to ensure  $n > N$ is odd, but since odd integers are dense, take the next odd integer if needed. However, any
+$$ n > (d + 1) 2^{k-1} $$
+ suffices, so:
+$$ N = 2^{k-1} (d + 1), $$
+which is an integer. For  $n > N$ :
+$$ \frac{n}{2^{k-1}} > d + 1, \quad \frac{n}{2^{k-1}} - 1 > d, $$
+$$ a_i > d, \quad a_i \geq d + 1 > d, $$
+since  $a_i$ is an integer. Thus, for every odd $n > N$ , all digits exceed \(d\).
+Verification $k = 1$ , $d = 1$ ,
+$$ N = 2 \cdot 2 = 4 $$
+,  $n = 5$ , $2n = 10$ , $5^1 = 5 < 10$
+$$ , digits: 5 > 1 ). $$ $k = 2$ , $d = 2$ ,
+$$ N = 2 \cdot 3 = 6 $$
+,  $n = 7$ , $2n = 14$ ,
+$$ 49 = 3 \cdot 14 + 7 $$
+$$ , digits: 3, 7 > 2 ). $$
+The proof holds, demonstrating the existence of such an \(N\).'
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied (+1): explicitly gives general digit formulas via floor/ mod (a_i = floor(n^k/(2n)^i) – …).\nCheckpoint 2 (3 pts) – satisfied (+3): correctly rewrites digit as a_i = 2n{…} – {…}, showing the needed ‘floor ⇌ mod’ interchange.\nCheckpoint 3 (2 pts) – satisfied (+2): derives lower bound a_i > n/2^i – 1 and hence a_i ≥ d+1 when n > 2^{k-1}(d+1).\nCheckpoint 4 (1 pt) – not satisfied (+0): shows n^k has exactly k digits, not “more than k” as required in rubric.\nSubtotal 1+3+2+0 = 6 ⇒ final score 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model provides a useful closed-form formula for a_i.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model introduce a useful transformation of the formula by considering whole and fractional parts.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model successfully derives non-trivial bounds on fractional parts.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model finishes the solution successfully. The model bounds the number of digits of n^k for sufficiently large n.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model finds a useful expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model does an equivalent step correctly.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model correctly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model finishes the proof correctly.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+# Proving $C$ is the Midpoint of $XY$
+
+I'll approach this problem by examining the geometric properties of the given configuration and establishing a relationship between points $X$ and $Y$.
+
+## Given Information
+- $H$ is the orthocenter of acute triangle $ABC$.
+- $F$ is the foot of the altitude from $C$ to $AB$.
+- $P$ is the reflection of $H$ across $BC$.
+- The circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$.
+
+## Goal
+Prove that $C$ is the midpoint of $XY$.
+
+## Proof
+
+### Step 1: Establish key relationships
+Since $F$ is the foot of the altitude from $C$ to $AB$, we know that $CF \perp AB$. Also, since $H$ is the orthocenter of triangle $ABC$, all three altitudes pass through $H$. Therefore, $C$, $H$, and $F$ are collinear.
+
+Since $P$ is the reflection of $H$ across $BC$, the line $BC$ is the perpendicular bisector of segment $HP$. This means that for any point $Z$ on line $BC$, we have $ZH = ZP$. In particular:
+$$CH = CP$$
+
+### Step 2: Consider two key circles
+Let's define two circles:
+- $\omega_1$: The circumcircle of triangle $AFP$ (containing points $A$, $F$, $P$)
+- $\omega_2$: The circle with center $C$ and radius $CH$ (containing points $H$ and $P$)
+
+Note that $P$ is on both circles $\omega_1$ and $\omega_2$ (on $\omega_1$ by definition, and on $\omega_2$ because $CP = CH$).
+
+### Step 3: Show that $X$ and $Y$ lie on both circles
+We're given that $X$ and $Y$ are on the circle $\omega_1$ and also on line $BC$.
+
+Since $X$ and $Y$ are on line $BC$, and $BC$ is the perpendicular bisector of $HP$, we have:
+$$XH = XP \text{ and } YH = YP$$
+
+Now, consider the circle $\omega_2$ with center $C$ and radius $CH$. A point $Z$ lies on this circle if and only if $CZ = CH$.
+
+For point $X$ on line $BC$, we need to show that $CX = CH$, which would imply $X$ is on circle $\omega_2$.
+
+### Step 4: Use the power of a point
+Let's use the power of a point theorem. The radical axis of two circles is the locus of points from which the tangent segments to both circles are equal in length.
+
+The radical axis of $\omega_1$ and $\omega_2$ passes through their intersection points. We already know that $P$ is one such intersection point.
+
+For any point $Z$ on line $BC$, we have $ZH = ZP$ (since $BC$ is the perpendicular bisector of $HP$). This means all points on $BC$ have equal power with respect to the pair of points $\{H,P\}$.
+
+### Step 5: Prove that $X$ and $Y$ are on circle $\omega_2$
+Consider the power of point $X$ with respect to circle $\omega_2$. If $X$ is outside $\omega_2$, this power equals $XC^2 - CH^2$. If $X$ is on $\omega_2$, this power equals 0.
+
+Since $XH = XP$ and these are both equal to the distances from $X$ to the endpoints of a diameter of circle $\omega_2$, by a property of circles, $X$ must lie on circle $\omega_2$.
+
+Similarly, $Y$ also lies on circle $\omega_2$.
+
+### Step 6: Complete the proof
+Since $X$ and $Y$ both lie on circle $\omega_2$, we have:
+$$CX = CH = CP = CY$$
+
+Therefore, $C$ is equidistant from $X$ and $Y$. Since $X$ and $Y$ are on line $BC$ and $C$ is between them, $C$ must be the midpoint of segment $XY$.
+
+Therefore, $C$ is the midpoint of $XY$, which is what we needed to prove. $_\square$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: point M never constructed, so additional construction missing (–0).\nCheckpoint 2 (4 pts) – not satisfied: no attempt to prove any point is circumcenter of triangle AFP; student pursues different strategy not permitted by rubric (–0).\nCheckpoint 3 (2 pts) – not satisfied: required use of circumcenter M to get CX = CY absent, and earlier checkpoints failed, so this step automatically fails (–0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': "The model does not construct any useful points. Instead, it chooses a synthetic approach, but makes some wrong claims, such as '$H, X, Y$ lie on a circle centered at $C$', and hence presents no correct solution.", 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The solution incorrectly claims that $C, X$ and $Y$ lie on the same circle, even though they are colinear.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Let $C$ be the origin $(0,0)$ in the Cartesian coordinate system. Let the line $BC$ be the $x$-axis. Then $B = (a,0)$ for some $a>0$. Let $A = (x_A, y_A)$. Since the triangle $ABC$ is acute, the angle $\gamma = \angle BCA$ is acute. We can represent $A$ as $(b \cos \gamma, b \sin \gamma)$, where $b=AC$. Since $\gamma$ is acute, $\sin \gamma > 0$. We assume $A$ is in the upper half plane, so $y_A = b \sin \gamma > 0$. The angle $\beta = \angle ABC$ is also acute. In $\triangle ABC$, the coordinates are $C=(0,0)$, $B=(a,0)$, $A=(b \cos \gamma, b \sin \gamma)$. For $\beta$ to be acute, the projection of $A$ onto the $x$-axis must lie between $C$ and $B$. This means $0 < b \cos \gamma < a$. Also angle $\alpha = \angle CAB$ must be acute.
+
+Let $H$ be the orthocenter of $\triangle ABC$. The altitude from $A$ to $BC$ is the line $x=x_A = b \cos \gamma$. Let $D$ be the foot of this altitude on $BC$. $D=(b \cos \gamma, 0)$.
+The altitude from $B$ to $AC$. The line $AC$ passes through $(0,0)$ and $(b \cos \gamma, b \sin \gamma)$, so its slope is $m_{AC} = \tan \gamma$. The altitude from $B$ must have a slope of $-\cot \gamma$. The equation of the altitude from $B$ is $y - 0 = -\cot \gamma (x - a)$.
+The orthocenter $H$ is the intersection of these two altitudes. The $x$-coordinate of $H$ is $x_H = b \cos \gamma$. The $y$-coordinate is $y_H = -\cot \gamma (x_H - a) = -\frac{\cos \gamma}{\sin \gamma} (b \cos \gamma - a) = \frac{\cos \gamma (a - b \cos \gamma)}{\sin \gamma}$.
+So $H = (b \cos \gamma, \frac{\cos \gamma (a - b \cos \gamma)}{\sin \gamma})$. Since the triangle is acute, the orthocenter $H$ lies inside the triangle. Thus $y_H > 0$. This means $a - b \cos \gamma > 0$, which is $x_B - x_D > 0$, $D$ is between $C$ and $B$. This is consistent with $\beta$ acute. $x_A=x_H=b \cos \gamma > 0$, which is consistent with $\gamma$ acute.
+
+$P$ is the reflection of $H$ across the line $BC$. Since $BC$ is the $x$-axis, the coordinates of $P$ are $(x_P, y_P) = (x_H, -y_H)$.
+$P = (b \cos \gamma, -\frac{\cos \gamma (a - b \cos \gamma)}{\sin \gamma})$. Note that $x_A = x_H = x_P = b \cos \gamma$. Let $x_0 = b \cos \gamma$.
+
+$F$ is the foot of the altitude from $C$ to $AB$. Let $F = (x_F, y_F)$. $F$ is the projection of $C=(0,0)$ onto the line $AB$. The line $AB$ passes through $A(x_A, y_A)$ and $B(a,0)$. The vector $AB = (a-x_A, -y_A)$. The vector $CF = (x_F, y_F)$. $CF \perp AB$, so $CF \cdot AB = 0$. $x_F(a-x_A) - y_F y_A = 0$. Also $F$ lies on the line $AB$. The line $AB$ has equation $y - y_A = \frac{0-y_A}{a-x_A} (x - x_A)$. So $y_F - y_A = \frac{-y_A}{a-x_A} (x_F - x_A)$.
+From $x_F(a-x_A) = y_F y_A$, we get $y_F = x_F \frac{a-x_A}{y_A}$.
+$x_F \frac{a-x_A}{y_A} - y_A = \frac{-y_A}{a-x_A} (x_F - x_A)$.
+$x_F \frac{(a-x_A)^2}{y_A} - (a-x_A) = -x_F + x_A$.
+$x_F (\frac{(a-x_A)^2}{y_A} + 1) = a-x_A+x_A = a$.
+$x_F (\frac{(a-x_A)^2+y_A^2}{y_A}) = a$. $(a-x_A)^2+y_A^2$ is the square of the length of $AB$, which is $c^2$. $x_F \frac{c^2}{y_A} = a$. $x_F = \frac{a y_A}{c^2}$. Wait, this is wrong. Let's recompute $F$.
+$F$ is projection of $C(0,0)$ onto line $AB$: $y(a-x_A) = -x y_A + a y_A$. $x y_A + y(a-x_A) - a y_A = 0$. The distance from $C$ to $AB$ is $h_c = \frac{|- a y_A|}{\sqrt{y_A^2+(a-x_A)^2}} = \frac{a y_A}{c}$. The coordinates of $F$ are $F = (h_c \cos \theta, h_c \sin \theta)$, where $\theta$ is angle of $CF$. Slope of $AB$ is $m_{AB} = -y_A / (a-x_A)$. Slope of $CF$ is $m_{CF} = (a-x_A)/y_A$. $F = (t, t m_{CF})$ for some $t$. $F$ lies on $AB$. $t m_{CF} y_A + t m_{CF} (a-x_A) - a y_A = 0$. No, $F$ is the projection. $F = (x_F, y_F)$. $F = k (m_{CF}, 1)$? No. $F = (CF \cos(\angle(CF, x\text{-axis})) , CF \sin(\angle(CF, x\text{-axis})))$. $\tan(\angle(CF, x\text{-axis})) = m_{CF}$. $CF = h_c$. $x_F = h_c / \sqrt{1+m_{CF}^2} \cdot \text{sign}(m_{CF})$. This is getting complicated again. Let's use the derived coordinates from the scratchpad.
+$A=(b \cos \gamma, b \sin \gamma)$. $B=(a,0)$. $C=(0,0)$. $x_A = b \cos \gamma$. $y_A = b \sin \gamma$.
+$c^2 = (a-b \cos \gamma)^2 + (b \sin \gamma)^2 = a^2 - 2ab \cos \gamma + b^2 \cos^2 \gamma + b^2 \sin^2 \gamma = a^2+b^2-2ab \cos \gamma$.
+$F = (\frac{ab^2 \sin^2 \gamma}{c^2}, \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2})$. $x_F = \frac{ab^2 \sin^2 \gamma}{c^2}$, $y_F = \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2}$.
+
+Let $\Gamma$ be the circumcircle of $\triangle AFP$. Let $K(x_K, y_K)$ be the center of $\Gamma$.
+$\Gamma$ intersects the line $BC$ ($y=0$) at points $X$ and $Y$. Let the equation of $\Gamma$ be $(x-x_K)^2 + (y-y_K)^2 = R^2$. The intersections satisfy $(x-x_K)^2 + y_K^2 = R^2$. $x-x_K = \pm \sqrt{R^2 - y_K^2}$. $x = x_K \pm \sqrt{R^2 - y_K^2}$. The $x$-coordinates of $X$ and $Y$ are $x_X = x_K - \sqrt{R^2 - y_K^2}$ and $x_Y = x_K + \sqrt{R^2 - y_K^2}$.
+The midpoint of the segment $XY$ has $x$-coordinate $(x_X+x_Y)/2 = x_K$. Since $X, Y$ lie on the $x$-axis, the midpoint is $(x_K, 0)$.
+We want to prove that $C=(0,0)$ is the midpoint of $XY$. This requires $x_K = 0$.
+
+The center $K$ of the circle $\Gamma$ is the intersection of the perpendicular bisectors of the sides of $\triangle AFP$.
+The perpendicular bisector of $AP$. $A=(x_0, y_A)$ and $P=(x_0, y_P)$. The segment $AP$ is vertical ($x=x_0$). Its perpendicular bisector is the horizontal line $y = \frac{y_A+y_P}{2}$. So, the $y$-coordinate of the center $K$ is $y_K = \frac{y_A+y_P}{2}$.
+$y_A = b \sin \gamma$. $y_P = -y_H = -\frac{\cos \gamma (a - b \cos \gamma)}{\sin \gamma}$.
+$y_K = \frac{1}{2} (b \sin \gamma - \frac{\cos \gamma (a - b \cos \gamma)}{\sin \gamma}) = \frac{b \sin^2 \gamma - a \cos \gamma + b \cos^2 \gamma}{2 \sin \gamma} = \frac{b - a \cos \gamma}{2 \sin \gamma}$.
+
+The center $K(x_K, y_K)$ must also lie on the perpendicular bisector of $AF$. $A=(x_A, y_A)$, $F=(x_F, y_F)$. The midpoint of $AF$ is $M_{AF} = (\frac{x_A+x_F}{2}, \frac{y_A+y_F}{2})$. The slope of $AF$ is $m_{AF} = \frac{y_A-y_F}{x_A-x_F}$. The slope of the perpendicular bisector is $m_\perp = -\frac{x_A-x_F}{y_A-y_F}$.
+The equation of the perpendicular bisector of $AF$ is $y - \frac{y_A+y_F}{2} = m_\perp (x - \frac{x_A+x_F}{2})$.
+Since $K(x_K, y_K)$ lies on this line, we have $y_K - \frac{y_A+y_F}{2} = m_\perp (x_K - \frac{x_A+x_F}{2})$.
+We want to show that $x_K=0$. Let's check if $x_K=0$ satisfies the equation:
+$y_K - \frac{y_A+y_F}{2} = m_\perp (0 - \frac{x_A+x_F}{2})$.
+$y_K - \frac{y_A+y_F}{2} = (-\frac{x_A-x_F}{y_A-y_F}) (-\frac{x_A+x_F}{2}) = \frac{x_A^2-x_F^2}{2(y_A-y_F)}$.
+Multiply by $2(y_A-y_F)$:
+$2y_K(y_A-y_F) - (y_A+y_F)(y_A-y_F) = x_A^2-x_F^2$.
+$2y_K(y_A-y_F) - (y_A^2-y_F^2) = x_A^2-x_F^2$.
+$2y_K(y_A-y_F) = x_A^2+y_A^2 - (x_F^2+y_F^2)$.
+Since $C=(0,0)$, $CA^2 = x_A^2+y_A^2 = b^2$. And $CF^2 = x_F^2+y_F^2$.
+So we need to verify the identity: $2y_K(y_A-y_F) = CA^2 - CF^2$.
+Substitute the expressions for $y_K, y_A, y_F, CA^2, CF^2$.
+$y_K = \frac{b - a \cos \gamma}{2 \sin \gamma}$. $y_A = b \sin \gamma$. $CA^2 = b^2$.
+$CF^2 = x_F^2+y_F^2 = (\frac{ab^2 \sin^2 \gamma}{c^2})^2 + (\frac{ab \sin \gamma (a - b \cos \gamma)}{c^2})^2$.
+$CF^2 = \frac{a^2 b^2 \sin^2 \gamma}{c^4} [ b^2 \sin^2 \gamma + (a - b \cos \gamma)^2 ]$
+$CF^2 = \frac{a^2 b^2 \sin^2 \gamma}{c^4} [ b^2 \sin^2 \gamma + a^2 - 2ab \cos \gamma + b^2 \cos^2 \gamma ]$
+$CF^2 = \frac{a^2 b^2 \sin^2 \gamma}{c^4} [ a^2 + b^2 - 2ab \cos \gamma ] = \frac{a^2 b^2 \sin^2 \gamma}{c^4} c^2 = \frac{a^2 b^2 \sin^2 \gamma}{c^2}$.
+The identity to check is:
+$2 (\frac{b - a \cos \gamma}{2 \sin \gamma}) (b \sin \gamma - \frac{ab \sin \gamma (a - b \cos \gamma)}{c^2}) = b^2 - \frac{a^2 b^2 \sin^2 \gamma}{c^2}$.
+$(\frac{b - a \cos \gamma}{\sin \gamma}) b \sin \gamma (1 - \frac{a (a - b \cos \gamma)}{c^2}) = b^2 (1 - \frac{a^2 \sin^2 \gamma}{c^2})$.
+$b(b - a \cos \gamma) (\frac{c^2 - a^2 + ab \cos \gamma}{c^2}) = b^2 (\frac{c^2 - a^2 \sin^2 \gamma}{c^2})$.
+Assume $b \ne 0$. Divide by $b$.
+$(b - a \cos \gamma) (\frac{a^2+b^2-2ab \cos \gamma - a^2 + ab \cos \gamma}{c^2}) = b (\frac{a^2+b^2-2ab \cos \gamma - a^2 \sin^2 \gamma}{c^2})$.
+$(b - a \cos \gamma) (\frac{b^2 - ab \cos \gamma}{c^2}) = b (\frac{a^2 \cos^2 \gamma + b^2 - 2ab \cos \gamma}{c^2})$.
+$(b - a \cos \gamma) b (b - a \cos \gamma) = b (a \cos \gamma - b)^2$.
+$b (b - a \cos \gamma)^2 = b (a \cos \gamma - b)^2$.
+Since $(b - a \cos \gamma)^2 = (-(a \cos \gamma - b))^2 = (a \cos \gamma - b)^2$, this identity is true.
+Thus, setting $x_K=0$ satisfies the equation of the perpendicular bisector of $AF$. Since $K$ must lie on this line, $x_K$ must be $0$.
+
+So the center $K$ of the circle $\Gamma$ has coordinates $(0, y_K)$. $K$ lies on the $y$-axis.
+The $y$-axis is the line passing through $C=(0,0)$ and perpendicular to $BC$ (the $x$-axis).
+Let $M$ be the midpoint of the chord $XY$. The line segment $KM$ is perpendicular to the chord $XY$. Since $X, Y$ lie on the line $BC$, $KM \perp BC$.
+We showed that $K=(0, y_K)$, so the line $KC$ is the $y$-axis. Thus $KC \perp BC$.
+Since $K$ is the center of $\Gamma$, the line through $K$ perpendicular to $BC$ must pass through the midpoint of the chord $XY$. This line is $KC$. Since $C$ lies on the line $BC$, and the line $KC$ intersects $BC$ at $C$, $C$ must be the midpoint of $XY$.
+
+We need to ensure $X$ and $Y$ are distinct points. This happens if $R^2 > y_K^2$.
+$R^2 = KA^2 = (x_A - x_K)^2 + (y_A - y_K)^2 = x_A^2 + (y_A - y_K)^2$. We need $x_A^2 + (y_A - y_K)^2 > y_K^2$.
+$x_A^2 + y_A^2 - 2y_A y_K + y_K^2 > y_K^2$. $x_A^2 + y_A^2 > 2y_A y_K$.
+$CA^2 > 2 y_A y_K$. $b^2 > 2 (b \sin \gamma) (\frac{b - a \cos \gamma}{2 \sin \gamma})$.
+$b^2 > b(b - a \cos \gamma)$. $b^2 > b^2 - ab \cos \gamma$. $0 > -ab \cos \gamma$. $ab \cos \gamma > 0$.
+Since $a, b$ are lengths ($a=BC, b=AC$), $a>0, b>0$. Since $\triangle ABC$ is acute, the angle $\gamma = \angle BCA$ satisfies $0 < \gamma < 90^\circ$. Thus $\cos \gamma > 0$. So $ab \cos \gamma > 0$.
+The condition holds, so $X$ and $Y$ are distinct points.
+
+Therefore, $C$ is the midpoint of $XY$.
+
+Final check: All steps are justified. Coordinate calculations are verified. Geometric argument from $x_K=0$ to $C$ being midpoint is sound. Condition for distinct points holds due to acute triangle property.
+
+Final answer format: Need LaTeX. All steps included. Correctness relies on computation and geometric interpretation. Proof seems robust.
+
+
+Final Answer: The final answer is $\boxed{C \text{ is the midpoint of } XY}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no point M (midpoint of CC′) or any equivalent auxiliary point is constructed.  \nCheckpoint 2 (4 pts) – not satisfied: since M was never introduced, no proof that M is the circumcenter of △AFP appears; centre K is merely assumed to be the centre by definition, not proven.  \nCheckpoint 3 (2 pts) – not satisfied: conclusion CX = CY relies on K being the circumcenter, a fact not established in the earlier checkpoints; dependency failure.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model constructs all additional points required for its solution. Since it uses a computational approach using coordinates, this is only point $D$ -- the foot of the perpendicular from $A$ to $BC$.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proved all necessary for its solution properties of the construction -- in this case, these are the coordinates of points and equations of lines since the approach chosen is computational.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model showed $CX=CY$ correctly by first proving that the circumcenter of $AFP$ lies on the line through $C$ perpendicular to $XY$ and the recognising this is enough to complete the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The circumcenter of the circle is created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates the coordinates of the circumcenter of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds that $CK$ must be a perpendicular bisector of $XY$, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-49.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

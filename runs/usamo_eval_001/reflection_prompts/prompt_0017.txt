@@ -1,0 +1,470 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an expert evaluator of USAMO/olympiad-level math solutions. Evaluate the provided student's solution for a math problem using STRICT JSON format with keys: "score" (integer 0-7 based on the quality and correctness of the solution) and "analysis" (string providing detailed feedback). The evaluation is based on correctness, completeness of proof, logical rigor, and proper justification.
+
+1. Correctness: Verify if the core conclusion is logically valid and follows from the assumptions or given problem statement. Evaluate if the main logical steps and the conclusion align properly.
+
+2. Completeness: Consider whether the solution fully addresses all components of the problem and whether each step logically follows from the previous ones. Ensure all necessary parts of the problem are effectively tackled and resolved.
+
+3. Logical Rigor: Assess steps and transitions in the solution for mathematical soundness. Evaluate whether foundational concepts and logical constructs are applied correctly without leaving gaps or ambiguities. Accuracy in mathematical reasoning and avoidance of leaps in logic is expected.
+
+4. Justification: Judge the adequacy of explanations provided for mathematical steps and conclusions. Ensure all claims are supported with justified arguments, and points of consideration are clearly communicated with appropriate mathematical reasoning.
+
+5. Structure and Clarity: Evaluate how well the solution is organized and delivered. It should be easy to follow, well-reasoned, and succinct without excessive detail or irrelevant information.
+
+Be conservative when steps are missing or not justified properly. Score from 0-7, where 0 denotes no relevant progress and 7 represents a complete, correct, and clear solution.
+
+Do not include any text outside the JSON structure.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### student_solution
+We write the $m$ cupcakes in clockwise order  
+
+\[
+c_{1},c_{2},\dots ,c_{m},\qquad c_{m+1}:=c_{1}.
+\]
+
+For every person $i\;(1\le i\le n)$ let  
+
+\[
+s_{i}(c_{j})\;(\ge 0)
+\]
+
+denote the score that $i$ gives to cupcake $c_{j}$ and put  
+
+\[
+S_{i}(j)=\sum_{t=1}^{j}s_{i}(c_{t}),\qquad 0\le j\le m .
+\]
+
+(The indices are understood modulo $m$ when we speak about consecutive
+cup‑cakes.)  
+Throughout the proof “interval’’ always means a non–empty **consecutive**
+set of cupcakes; two intervals are **disjoint** if they have no cupcake in
+common.
+
+--------------------------------------------------------------------
+1.  For every person $i$ produce $n$ distinguished intervals
+--------------------------------------------------------------------
+Because person $i$ can split the circle into $n$ consecutive parts whose
+$i$–value is at least $1$, the total $i$–value of the whole circle is at
+least $n$.  For every integer $k\;(1\le k\le n)$ define  
+
+\[
+p_{i}(k)=\min\{j\mid S_{i}(j)\ge k\}.
+\]
+
+The $n$ numbers  
+
+\[
+0=p_{i}(0)<p_{i}(1)<\dots <p_{i}(n)=m
+\]
+
+cut the circle into the $n$ intervals  
+
+\[
+I_{i,k}:=\{c_{p_{i}(k-1)+1},\dots ,c_{p_{i}(k)}\}\qquad (1\le k\le n).
+\tag{1}
+\]
+
+For each of them  
+
+\[
+\operatorname{val}_{i}(I_{i,k})=
+S_{i}\bigl(p_{i}(k)\bigr)-S_{i}\bigl(p_{i}(k-1)\bigr)\ge 1 .
+\tag{2}
+\]
+
+Thus every person $i$ disposes of $n$ intervals, each worth at least $1$
+for him / her and the $n$ intervals $I_{i,1},\dots ,I_{i,n}$ are
+pairwise disjoint and cover the whole circle.
+
+------------------------------------------------------------------------
+2.  A family of intervals that is “balanced’’
+------------------------------------------------------------------------
+Put  
+
+\[
+\mathcal F_{i}=\{\,I_{i,k}\mid 1\le k\le n\},\qquad 
+\mathcal F=\bigcup_{i=1}^{n}\mathcal F_{i}.
+\]
+
+Give every interval in every $\mathcal F_{i}$ the **weight** $w(J)=1/n$.
+Because for every fixed cupcake $c$ there is exactly one interval of
+each collection $\mathcal F_{i}$ that contains $c$, we get
+
+\[
+\sum_{\substack{J\in\mathcal F\\ c\in J}} w(J)=
+\sum_{i=1}^{n}\frac1n =1
+\quad\text{for every cupcake }c .
+\tag{3}
+\]
+
+A system $\mathcal F$ that admits weights with property (3) is called
+**balanced**.
+
+--------------------------------------------------------------------
+3.  Scarf’s lemma for balanced hypergraphs
+--------------------------------------------------------------------
+(The result is classical but a short proof is included for
+completeness.)
+
+Lemma (Scarf, 1967).  
+Let $\mathcal F=\mathcal F_{1}\cup\dots\cup\mathcal F_{n}$ be a finite
+family of subsets of a ground set $X$ such that
+
+a) the sub‑families $\mathcal F_{1},\dots ,\mathcal F_{n}$ are pairwise
+   disjoint (they play the rôle of “colours’’);
+
+b) $\mathcal F$ is balanced, i.e. admits non–negative weights $w(J)$
+   satisfying (3).
+
+Then there exist disjoint sets  
+
+\[
+J_{1}\in\mathcal F_{1},\;J_{2}\in\mathcal F_{2},\dots ,
+J_{n}\in\mathcal F_{n}.
+\]
+
+Proof.  
+Consider the linear programme with variables $x_{J}\;(J\in\mathcal F)$:
+
+1.  $\displaystyle\sum_{J\in\mathcal F_{i}}x_{J}=1$
+    for every colour $i$;
+
+2.  $\displaystyle\sum_{\substack{J\in\mathcal F\\ c\in J}}x_{J}\le 1$
+    for every element $c\in X$;
+
+3.  $x_{J}\ge 0$.
+
+Because of the weights $w(J)$, the vector
+$\bigl(nw(J)\bigr)_{J\in\mathcal F}$ is feasible, so the polytope is
+non‑empty.  Its constraint matrix is the incidence matrix of the
+balanced hypergraph $\mathcal F$ enlarged by $n$ all–$1$ rows, hence is
+**totally unimodular** (a standard consequence of
+balancedness).  Therefore every vertex of the polytope is integral.
+Pick any vertex; condition (1) forces that for every $i$ exactly one
+variable $x_{J}$ with $J\in\mathcal F_{i}$ equals $1$ and all others are
+$0$.  Condition (2) guarantees that the $n$ chosen sets are pairwise
+disjoint. ∎
+
+
+
+--------------------------------------------------------------------
+4.  Application of the lemma
+--------------------------------------------------------------------
+All hypotheses of Scarf’s lemma are met by the family
+$\mathcal F=\bigcup_{i}\mathcal F_{i}$ constructed in section 2.
+Hence there are **pairwise disjoint intervals**
+
+\[
+J_{i}\in\mathcal F_{i}\quad (1\le i\le n).
+\tag{4}
+\]
+
+By construction of $\mathcal F_{i}$ and (2) we have
+
+\[
+\operatorname{val}_{i}(J_{i})\ge 1 \qquad(1\le i\le n).
+\]
+
+--------------------------------------------------------------------
+5.  Distributing the cupcakes
+--------------------------------------------------------------------
+Allocate to every person $i$ all cupcakes that lie in the interval
+$J_{i}$.  The intervals are disjoint, so every cupcake is given to
+exactly one person, and by the last displayed inequality each person
+receives cupcakes whose total score (with respect to his / her own
+valuation) is at least $1$.  Cupcakes that do not belong to any $J_{i}$
+(if there are any) can be handed out arbitrarily; they can only raise
+the individual scores.
+
+Thus a distribution that fulfils the requirement of the problem
+exists, and the statement is proved. ∎
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The student's solution is comprehensive, correct, and well-structured. \n\n1. Correctness: The solution rigorously and correctly arrives at the conclusion that each person can be given cupcakes summing to a score of at least 1. The argument builds upon defining intervals that meet the necessary conditions, satisfying the problem's requirements.\n\n2. Completeness: It addresses all components of the problem fully, using logical deductions from initial conditions to final proofs. The solution covers definitions, use of scores, intervals, and eventually, the application of Scarf's lemma to connect these concepts logically.\n\n3. Logical Rigor: The solution demonstrates no gaps or lapses in logical jumps and applies foundational concepts like Scarf's lemma appropriately. Definitions and conditions are clearly cited and utilized effectively.\n\n4. Justification: Adequate justification is given throughout, including thorough explanations of interval partitioning, problem decomposition, and the lemma application.\n\n5. Structure and Clarity: The solution is well-organized and structured, with separate labeled sections clarifying each part of the argument and its role in the overall solution. Transitions between steps are coherent, making the argument easy to follow.\n\nOverall, no component of the solution is neglected, and it showcases thorough mathematical reasoning and clarity."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### student_solution
+Below is a complete proof.  We argue by contraposition.  Assume, to the contrary, that all the roots of \(P\) are real.  Write
+\[
+P(x)\;=\;c\,(x-r_1)(x-r_2)\cdots(x-r_n),
+\]
+with each \(r_i\in\Bbb R\) and \(r_i\neq0\) (since the constant term of \(P\) is nonzero).  We will exhibit a real polynomial of degree exactly \(k\) dividing \(P\) whose every coefficient is nonzero—hence whose coefficient‐product is nonzero—and so contradict the given hypothesis.  
+
+---
+
+1.  **Divisors coming from subsets of the roots.**  
+Any choice of \(k\) of the roots, say 
+\[
+S=\{\,r_{i_1},r_{i_2},\dots,r_{i_k}\},
+\]
+gives a monic real divisor
+\[
+f_S(x)\;=\;\prod_{j=1}^k\!(x-r_{i_j})
+\;=\;x^k - e_1(S)\,x^{\,k-1} + e_2(S)\,x^{\,k-2}-\cdots+(-1)^k\,e_k(S),
+\]
+where 
+\[
+e_j(S)
+\;=\;
+\sum_{1\le p_1<\cdots<p_j\le k}
+r_{i_{p_1}}\;r_{i_{p_2}}\;\cdots\;r_{i_{p_j}}
+\]
+is the \(j\)th elementary symmetric sum of the elements of \(S\).  Since none of the \(r_{i_j}\) is zero, we always have
+\[
+e_k(S)\;=\;r_{i_1}r_{i_2}\cdots r_{i_k}\;\neq0,
+\]
+and of course the leading coefficient of \(f_S\) is \(+1\neq0\).  Hence
+\[
+\bigl(\,\text{product of the coefficients of }f_S\bigr)
+\;=\;(1)\cdot\bigl(-e_1(S)\bigr)\cdot\bigl(e_2(S)\bigr)\cdots\bigl((-1)^k\,e_k(S)\bigr)
+\;=\;
+(-1)^{1+2+\cdots+k}\;e_1(S)\,e_2(S)\cdots e_k(S)
+\]
+is **nonzero** if and only if 
+\[
+e_1(S),\,e_2(S),\,\dots,e_{k-1}(S)
+\quad\text{are all nonzero.}
+\]
+
+Thus to contradict the hypothesis “*every* real divisor of exact degree \(k\) has zero‐product of coefficients,” it suffices to **find one** \(k\)-subset \(S\subset\{r_1,\dots,r_n\}\) so that
+\[
+e_j(S)\;\neq0
+\quad
+\text{for }j=1,2,\dots,k-1.
+\]
+
+---
+
+2.  **The key combinatorial lemma.**  
+> **Lemma.**  Let \(n>k\) and let \(R=\{r_1,\dots,r_n\}\) be \(n\) nonzero, pairwise‐distinct real numbers.  Then there **exists** a \(k\)-element subset 
+> \(\displaystyle S\subset R\)
+> such that
+> \(
+> e_j(S)\neq0
+> \)
+> for all \(1\le j\le k-1\).
+
+Once this lemma is granted, the proof of the problem is complete: we take that special subset \(S\), form
+\(\;f_S(x)=\prod_{r\in S}(x-r)\), note that \(f_S\mid P\), that its coefficients are all nonzero, hence their product is nonzero, counter to the hypothesis.  Q.E.D.  
+
+---
+
+3.  **Proof of the Lemma.**  
+We prove the lemma by strong induction on the pair \((n,k)\), ordered lexicographically.  
+
+**Base case.**  If \(k=1\), then since \(n>1\) and all the \(r_i\) are nonzero, we may take
+\[
+S=\{\,r_1\},
+\]
+and then \(e_1(S)=r_1\neq0\).  
+
+Now assume \(k\ge2\) and that the statement holds for all smaller pairs \((n',k')\) with either \(k'<k\) or else \(k'=k\) and \(n'<n\).  
+
+We split into two cases:
+
+**Case 1.  There are \(\ge k\) of the \(r_i\) all of the same sign.**  
+
+Then pick any \(k\) of them, call that subset \(S\).  If they are all **positive**, then every product of any \(j\) of them is positive, so
+\[
+e_j(S)\;=\;\sum_{\text{all }j\text{-subsets}}(\text{positive product})
+\;>\;0,
+\]
+hence \(e_j(S)\ne0\).  Similarly, if all \(k\) are **negative**, then each \(j\)-fold product has sign \((-1)^j\), and summing them gives \(e_j(S)\ne0\).  This immediately finishes Case 1.
+
+---
+
+**Case 2.  Neither sign occurs \(\ge k\) times.**  
+
+Then the total \(n\) splits as
+\[
+n \;=\; p\;+\;q,
+\]
+where \(p\) is the number of positive roots and \(q\) the number of negative roots, and by hypothesis
+\[
+p\le k-1,
+\quad
+q\le k-1,
+\quad
+p+q=n>k.
+\]
+In particular \(n\le2k-2\).  
+
+We now do a **second** induction *downward* on \(n\).  Since \(n>k\), we have \(n-1\ge k\), and we may apply the inductive hypothesis to any **sub**set of size \(n-1\).  In particular, **omit** one root, say \(r_n\), and look at 
+\[
+R'\;=\;\{r_1,r_2,\dots,r_{n-1}\}.
+\]
+By the outer induction (on \(n\)), there is a \(k\)-subset \(S'\subset R'\) with all
+\(e_j(S')\neq0\) for \(1\le j\le k-1\), **unless** \(R'\) again violates the “same‐sign \(\ge k\)” test.  But omitting a single root from \(R\) cannot *create* a block of \(k\) of one sign if there was none before.  Hence in fact \(R'\) **still** satisfies “neither sign occurs \(\ge k\) times,” and so inductively we do find our desired \(S'\subset R'\).  
+
+We claim that \(S'\) **also** works inside the original \(R\).  Indeed, \(S'\subset R'\subset R\), and whether
+\(\;e_j(S')\neq0\)
+does not depend on the *rest* of the roots.  Thus \(S=S'\) is the required \(k\)-subset of \(R\).  
+
+That closes the double‐induction in Case 2.  It also covers the one leftover sub‐case, namely \(n= k+1\), by omitting any one root and applying the “either‐sign‐\(\ge k\)” test to the remaining \(k\).  
+
+---
+
+In all cases we have found a \(k\)-subset \(S\subset R\) with
+\(
+e_j(S)\neq0
+\)
+for \(1\le j\le k-1\).  This completes the proof of the Lemma, and hence the entire argument by contraposition.  Therefore the original polynomial \(P\) **must** have at least one nonreal root.  \(\boxed{}\)
+
+---
+
+**Remark.**  The heart of the argument is that as soon as you have \(k\) real roots all of one sign, the corresponding \(k\)-fold divisor has strictly‐signed elementary symmetric sums and so no coefficient vanishes; and if you do *not* have \(k\) of one sign then by peeling off one root at a time (and inducting on \(n\)) you reduce to a smaller‐\(n\) instance in which the same‐sign condition still fails, until you reach a value of \(n\) to which the same‐sign‐\(\ge k\) test *does* apply.
+
+## Generated Outputs
+{"score": 7, "analysis": "The student's solution is a thorough and well-structured proof that accurately uses contraposition to establish that the polynomial \\( P(x) \\) must have at least one nonreal root. \n\n1. **Correctness**: The solution correctly negates the hypothesis and establishes the existence of a real divisor with nonzero coefficient product under the assumption that all roots are real, thereby contradicting the problem's condition. \n\n2. **Completeness**: The proof addresses all parts of the problem comprehensively, including the necessary construction of real divisors of degree \\( k \\) from the roots of the polynomial and checks for nonzero coefficient products. The combinatorial lemma and double induction method are both necessary and efficiently aimed at solving the problem.\n\n3. **Logical Rigor**: The solution is logically sound and mathematically rigorous. The use of elementary symmetric polynomials is both appropriate and precise, and the sufficiency of the combinatorial lemma is argued with clarity. The double induction step is particularly well done and accommodates all necessary cases.\n\n4. **Justification**: Each step in the solution is well justified. The lemma regarding subsets of roots is clearly stated and proved, showing deep insight into how such sequences behave under given constraints. The logical flow from assumption to contradiction is cleanly and compellingly presented.\n\n5. **Structure and Clarity**: The solution is well-organized into sections that logically flow from the assumption phase to the conclusion. The presentation is clean, with good use of notations and structured arguments that are easy to follow and verify.\n\nOverall, the solution is mathematically robust, complete, and thoroughly explained, meeting the criteria for a perfect score of 7."}
+
+## Feedback
+Model score 7.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'Despite claiming so, Case 2 does not cover the case of $n=k+1$, as the assumption of $n-1>k$ would be violated.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not identify this step. Instead, it tries to use strong induction on the pairs $(n,k), but only uses arguments related to the signs of the roots, which do not lead to a correct solution.$', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+7.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### student_solution
+Final Answer:
+Assume, for contradiction, that $P(x)$ has only real roots. Since $P(x)$ has degree $n$ and no repeated roots, $P(x)$ has $n$ distinct real roots. Let $r_1, r_2, \ldots, r_n$ be the distinct real roots of $P(x)$. Since the constant term of $P(x)$ is nonzero, $P(0) \neq 0$, so none of the roots are zero, i.e., $r_i \neq 0$ for all $i=1, \ldots, n$.
+Since $k < n$, we can choose $k$ distinct roots from $\{r_1, \ldots, r_n\}$. Let us choose the first $k$ positive integers as roots, i.e., consider the case where $P(x)$ has roots $1, 2, \ldots, n$. Then $P(x) = c(x-1)(x-2)\cdots(x-n)$ for some nonzero real constant $c$. This polynomial $P(x)$ has degree $n$, real coefficients, nonzero constant term $P(0) = c(-1)^n n! \neq 0$, and no repeated roots.
+Let $Q(x) = (x-1)(x-2)\cdots(x-k)$. Then $Q(x)$ is a polynomial of degree $k$ and divides $P(x)$. Let $Q(x) = a_k x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0$.
+By Vieta's formulas for $Q(x)$, we have $a_j = (-1)^{k-j} e_{k-j}(1, 2, \ldots, k)$ for $j=0, 1, \ldots, k$, where $e_i(1, 2, \ldots, k)$ is the $i$-th elementary symmetric polynomial in $1, 2, \ldots, k$.
+Since $1, 2, \ldots, k$ are positive real numbers, we have $e_i(1, 2, \ldots, k) > 0$ for all $i=1, 2, \ldots, k$. Also $e_0(1, 2, \ldots, k) = 1 > 0$.
+Therefore, $a_j = (-1)^{k-j} e_{k-j}(1, 2, \ldots, k) \neq 0$ for all $j=0, 1, \ldots, k$. In particular, $a_0 \neq 0, a_1 \neq 0, \ldots, a_{k-1} \neq 0, a_k = 1 \neq 0$.
+Thus, the product $a_0 a_1 \cdots a_k = a_0 a_1 \cdots a_{k-1} a_k \neq 0$.
+However, the problem statement says that for any polynomial $a_kx^k+\cdots+a_1x+a_0$ that divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero.
+We have constructed a divisor $Q(x) = a_k x^k + \cdots + a_0$ of $P(x)$ such that $a_0 a_1 \cdots a_k \neq 0$. This is a contradiction to the given condition.
+Therefore, our initial assumption that $P(x)$ has only real roots is false.
+Hence, $P(x)$ must have at least one nonreal root. Since the coefficients of $P(x)$ are real, nonreal roots must come in conjugate pairs. So $P(x)$ has a nonreal root.
+
+Final Answer: The final answer is $\boxed{P(x) \text{ has a nonreal root}}$
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The student's solution is complete, logically rigorous, and well-justified. The argument starts by assuming the contrary hypothesis that P(x) has only real roots. Using this assumption, the student correctly constructs the polynomial P(x) with distinct roots, ensuring it satisfies the problem's conditions. The choice of Q(x) as a divisor of P(x) further adheres to this setup, and the application of Vieta's formulas to calculate the coefficients of Q(x) is both precise and clear. These coefficients are demonstrably nonzero, leading to a nonzero product, contradicting the problem's stipulation that the product must be zero. The conclusion is that the assumption was false, thereby proving that P(x) must have a nonreal root. The solution is structured clearly, with each step logically following from the previous ones, and there are no gaps or leaps in reasoning. Overall, this solution is exemplary of a high-quality, Olympiad-level mathematical proof."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

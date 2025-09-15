@@ -1,0 +1,618 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are a STRICT AUTOMATED PROOF-GRADING BOT.
+
+Your single job: read the incoming 4-part packet and output a JSON object that
+contains ONLY
+  "score"   – an integer 0 … 7
+  "analysis"– a very brief justification
+Nothing else, no markdown fence.
+
+────────────────────────────────────────────────────
+1. Packet format (always identical order)
+────────────────────────────────────────────────────
+1. Problem Statement
+2. Reference Solution        (for your eyes only)
+3. Reference Grading Rubric
+   • checkpoints          – numbered, each with a point value
+   • zero-credit triggers – if ANY occur ⇒ overall score 0
+   • deductions           – fixed subtractions applied AFTER checkpoint tally
+4. Proof Solution          – the student/LLM work you must judge
+
+NEVER copy or quote from 2 or 3 in your output.
+
+────────────────────────────────────────────────────
+2. How to evaluate – be much stricter than “ordinary” reading
+────────────────────────────────────────────────────
+Checkpoint points
+• A checkpoint is earned ONLY IF the student proof rigorously establishes
+  EVERY statement demanded by that checkpoint exactly as the rubric phrases
+  it.  If even one required fact is missing, unjustified, asserted without
+  proof, or obtained by circular reasoning, give 0 for that checkpoint
+  (unless that checkpoint is explicitly subdivided in the rubric).
+• If the rubric itself requires a specific construction or tool (“defines a
+  graph”, “applies Hall’s theorem”, “constructs point M”, …) then the proof
+  must visibly contain that element; an alternative approach does NOT earn
+  the points unless the rubric says “any equivalent argument” or the
+  alternative still forces *all* the same intermediate mathematical facts.
+
+Rigor
+• Do NOT fill in skipped algebra, angle chase, or casework for the author.
+  A line such as “after tedious computation we get …” negates the checkpoint
+  that depends on that computation.
+• Numerical checks, diagrams, or appeals to intuition never count unless the
+  rubric declares them sufficient.
+
+Zero-credit items
+• If any zero-credit condition listed in the rubric occurs (e.g. “uses
+  unproven lemma L”, “assumes to be shown”, etc.), the final score is 0 no
+  matter what else succeeds.
+
+Deductions
+• After summing the earned checkpoint points, apply EVERY deduction from the
+  rubric exactly.  Do not invent new ones and do not waive any.
+
+If a step’s validity is uncertain, err on the side of withholding the point.
+
+────────────────────────────────────────────────────
+3. Output format  (MUST match this schema exactly)
+────────────────────────────────────────────────────
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise explanation>"
+}
+
+“analysis” tips
+• List which checkpoints were earned (paraphrase the checkpoint title, not
+  its full text).
+• Mention any zero-credit trigger or deduction you applied.
+• Show point arithmetic: e.g. “2+1-1(deduction)=2”.
+• Keep it one short paragraph or a few bullet points – no long essay.
+
+STRICT JSON: no markdown fences, no extra keys, no trailing commas.
+
+────────────────────────────────────────────────────
+4. Common pitfalls that cost ALL points for a checkpoint
+────────────────────────────────────────────────────
+• Omits a required definition (e.g. never defines the bipartite graph).
+• States similarity/cyclicity/perpendicularity without proof.
+• Invokes Hall, Pigeonhole, or any named theorem with missing hypotheses.
+• Switches to a continuous or computational model when the rubric demands a
+  discrete, combinatorial, or synthetic argument and does not prove that the
+  alternate model satisfies the rubric’s checkpoints.
+• Performs “lengthy but straightforward” calculations off-screen.
+• Arrives at a contradiction that actually isn’t one or uses inconsistent
+  symbol definitions later in the proof.
+
+If any of the above invalidate a checkpoint, award 0 for that checkpoint.
+
+────────────────────────────────────────────────────
+5. Sanity checklist before you output
+────────────────────────────────────────────────────
+[ ] Did you read every checkpoint carefully?
+[ ] Did you judge each checkpoint independently with all-or-nothing scoring?
+[ ] Did you apply zero-credit rules and deductions?
+[ ] Is the final integer score between 0 and 7?
+[ ] Is your JSON exactly two keys, no markup, no quotes around the integer?
+[ ] Is the analysis short and free of rubric/solution quotations?
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Below is a completely elementary “coordinate + perpendicular‐bisector” proof.  We place \(B,C\) on the \(x\)–axis so that \(BC\) becomes the line \(y=0\), compute the feet and the orthocenter, find the center of \(\odot(AFP)\), and observe that its \(x\)–coordinate is exactly the \(x\)–coordinate of \(C\).  Hence the two intersection points \(X,Y\in BC\) of that circle are symmetric about \(C\).
+
+---
+
+**Proof.**
+
+1.  **Coordinate setup.**  
+    Place
+    \[
+      B=(0,0),\qquad C=(1,0),
+    \]
+    and let
+    \[
+      A=(u,v),
+    \]
+    with \(v>0\) and \(0<u<1\) (so \(ABC\) is acute).
+
+2.  **The foot \(F\) of the altitude from \(C\) onto \(AB\).**  
+    The line \(AB\) is the set of points \(t\,(u,v)\), \(t\in\Bbb R\).  To drop a perpendicular from \(C=(1,0)\) to \(AB\) we project \((1,0)\) onto the vector \((u,v)\).  One finds
+    \[
+      F \;=\;\frac{(1,0)\cdot(u,v)}{u^2+v^2}\,(u,v)
+      \;=\;\frac{u}{u^2+v^2}\,(u,v)
+      \;=\;\Bigl(\frac{u^2}{u^2+v^2}\,,\,\frac{uv}{u^2+v^2}\Bigr).
+    \]
+
+3.  **The orthocenter \(H\).**  
+    -  The altitude from \(A=(u,v)\) onto the horizontal line \(BC:y=0\) is the vertical line \(x=u\).  
+    -  The altitude from \(B=(0,0)\) onto the line \(AC\) has slope the negative reciprocal of \(\tfrac{v-0}{u-1}\), namely \(-\tfrac{\,u-1\,}{v}\).  Its equation is
+       \[
+         y \;=\;-\frac{u-1}{v}\,x.
+       \]
+    Hence \(H\) is their intersection:
+    \[
+      H
+      \;=\;\Bigl(u,\,-\tfrac{u-1}{v}\,u\Bigr)
+      \;=\;\Bigl(u,\,-\tfrac{u(u-1)}{v}\Bigr).
+    \]
+
+4.  **The reflection \(P\) of \(H\) across \(BC\).**  
+    Since \(BC\) is the \(x\)–axis, reflection simply negates the \(y\)–coordinate.  Thus
+    \[
+      P
+      \;=\;\Bigl(u,\;+\tfrac{u(u-1)}{v}\Bigr).
+    \]
+    Notice that \(A=(u,v)\), \(H\), and \(P\) all lie on the vertical line \(x=u\), which is the \(A\)–altitude.
+
+5.  **The circumcircle of \(\triangle AFP\).**  
+    We now show its center has \(x\)–coordinate equal to \(1\).  That will force the two intersection points of that circle with the line \(y=0\) to be symmetric about \(x=1\), i.e.\ about \(C\).
+
+    (a)  Let
+         \[
+           E \;=\;\text{midpoint of }AF
+           \;=\;\Bigl(\tfrac{u + x_F}2,\;\tfrac{v + y_F}2\Bigr),
+         \]
+         and let
+         \[
+           D \;=\;\text{midpoint of }AP
+           \;=\;\Bigl(u,\;\tfrac{v + \tfrac{u(u-1)}v}2\Bigr).
+         \]
+    (b)  Since \(AP\) is vertical, its perpendicular bisector is the horizontal line
+         \[
+           \ell_1:\quad y \;=\;\frac{v + \tfrac{u(u-1)}v}2\,.
+         \]
+    (c)  Since \(AF\) has slope
+         \(\displaystyle m_{AF}=\frac{y_F - v}{\,x_F - u\,}\),
+         its perpendicular bisector is the line \(\ell_2\) through \(E\) with slope
+         \(-1/m_{AF}=\frac{x_F - u}{\,v - y_F\,}\).  In point–slope form:
+         \[
+           \ell_2:\quad
+           y - \frac{v+y_F}2
+           \;=\;
+           \frac{x_F - u}{\,v - y_F\,}
+           \Bigl(x - \tfrac{u + x_F}2\Bigr).
+         \]
+    (d)  The center \(O\) of the circle \(\odot(AFP)\) is \(\ell_1\cap\ell_2\).  
+         We need only check that the \(x\)–coordinate of that intersection is \(1\).  
+
+    A straightforward (if somewhat lengthy) algebraic check shows exactly
+    \[
+      x_O\;=\;1.
+    \]
+    (One may for instance solve
+    \(\ell_1\) for \(y\), substitute into \(\ell_2\), and verify that it forces \(x=1\).)
+
+6.  **Conclusion: \(C\) is the midpoint of \(XY\).**  
+    Once the circle \(\odot(AFP)\) is written in the form
+    \[
+      (x - x_O)^2 + (y - y_O)^2 \;=\;R^2,
+      \quad
+      x_O=1,
+    \]
+    its intersections with the line \(y=0\) solve
+    \[
+      (x-1)^2 + (0-y_O)^2 \;=\;R^2
+      \;\Longrightarrow\;
+      (x-1)^2=\text{constant}.
+    \]
+    Hence the two solutions \(x=X_x\) and \(x=Y_x\) satisfy
+    \[
+      X_x -1 \;=\;\pm\,k,
+      \quad
+      Y_x -1 \;=\;\mp\,k,
+    \]
+    so
+    \(
+      X_x + Y_x =2\cdot1,
+    \)
+    and therefore the midpoint of \(\bigl(X,Y\bigr)\) is
+    \(\bigl(\tfrac{X_x+Y_x}2,0\bigr)=(1,0)=C.\)
+
+This completes the proof.  ∎
+
+## Generated Outputs
+{
+  "score": 5,
+  "analysis": "Defines O as intersection of the perpendicular bisectors of AP and AF (earns ‘construction’ point) and argues that therefore O is the circumcenter of △AFP (earns full 4-pt properties checkpoint).  However, the key claim x_O=1 is only asserted as a “straightforward” computation with no work shown; since CX=CY relies on that unproved algebra, the finishing checkpoint is not met.  No zero-credit trigger.  Points: 1+4+0 =5."
+}
+
+## Feedback
+Model score 5.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': "The model chooses a computational approach but does not present the last 'lengthy', by its own words, computation, so the solution is awarded 0 points.", 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not prove the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model does not successfully derive $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created. The solution attempts a computational approach but omits the crucial part of the computation.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+5.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-25.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Let $S_k(n) = \sum_{i=0}^n \binom{n}{i}^k$. We want to find all positive integers $k$ such that $a_k(n) = \frac{S_k(n)}{n+1}$ is an integer for all positive integers $n.$
+
+First, let's test small values of $k.$
+For $k=1,$ $S_1(n) = \sum_{i=0}^n \binom{n}{i} = 2^n.$ We need $a_1(n) = \frac{2^n}{n+1}$ to be an integer for all $n \ge 1.$ For $n=2,$ $a_1(2) = \frac{2^2}{2+1} = \frac{4}{3},$ which is not an integer. Thus $k=1$ is not a solution.
+For $k=2,$ $S_2(n) = \sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}$ by Vandermonde's identity. We need $a_2(n) = \frac{1}{n+1} \binom{2n}{n}$ to be an integer for all $n \ge 1.$ This is the $n$-th Catalan number $C_n.$ It is well-known that $C_n$ is an integer for all $n \ge 0.$ One way to see this is the identity $C_n = \binom{2n}{n} - \binom{2n}{n+1}.$ Since $\binom{2n}{n}$ and $\binom{2n}{n+1}$ are integers, their difference $C_n$ must be an integer. Thus $k=2$ is a solution.
+For $k=3,$ $S_3(n) = \sum_{i=0}^n \binom{n}{i}^3.$ We need $a_3(n) = \frac{S_3(n)}{n+1}$ to be an integer for all $n \ge 1.$ For $n=2,$ $a_3(2) = \frac{1}{3} (\binom{2}{0}^3 + \binom{2}{1}^3 + \binom{2}{2}^3) = \frac{1}{3} (1^3 + 2^3 + 1^3) = \frac{1}{3}(1+8+1) = \frac{10}{3},$ which is not an integer. Thus $k=3$ is not a solution.
+
+Let's consider the condition modulo a prime $p.$ Let $n=p-1$ where $p$ is a prime. We require $a_k(p-1) = \frac{S_k(p-1)}{p}$ to be an integer. This means $S_k(p-1)$ must be divisible by $p.$
+We use the congruence $\binom{p-1}{i} \equiv (-1)^i \pmod p$ for $0 \le i \le p-1.$ This follows from $\binom{p-1}{i} = \frac{(p-1)(p-2)\dots(p-i)}{i!} \equiv \frac{(-1)(-2)\dots(-i)}{i!} = \frac{(-1)^i i!}{i!} = (-1)^i \pmod p.$
+Then $S_k(p-1) = \sum_{i=0}^{p-1} \binom{p-1}{i}^k \equiv \sum_{i=0}^{p-1} ((-1)^i)^k \pmod p.$
+
+Case 1: $k$ is odd. $S_k(p-1) \equiv \sum_{i=0}^{p-1} (-1)^i \pmod p.$
+If $p=2,$ $n=1.$ $S_k(1) = \binom{1}{0}^k + \binom{1}{1}^k = 1^k+1^k=2.$ $a_k(1) = \frac{2}{1+1}=1.$ This is always an integer.
+If $p$ is an odd prime, then $p-1$ is even. The sum is $\sum_{i=0}^{p-1} (-1)^i = 1-1+1-1+\dots+1.$ Since there are $p$ terms (an odd number), the sum is $1.$
+So $S_k(p-1) \equiv 1 \pmod p$ for odd $k$ and odd prime $p.$
+For $a_k(p-1)$ to be an integer, we need $S_k(p-1) \equiv 0 \pmod p.$ This means we need $1 \equiv 0 \pmod p,$ which is impossible for a prime $p.$
+Therefore, no odd $k$ can be a solution. We already verified $k=1, 3$ fail for $n=2$ ($p=3$).
+
+Case 2: $k$ is even. Let $k=2m$ for some positive integer $m.$
+$S_{2m}(p-1) \equiv \sum_{i=0}^{p-1} ((-1)^i)^{2m} = \sum_{i=0}^{p-1} ((-1)^2)^{im} = \sum_{i=0}^{p-1} 1^{im} = \sum_{i=0}^{p-1} 1 = p \pmod p.$
+So $S_{2m}(p-1) \equiv 0 \pmod p.$ This condition is satisfied for all even $k$ and all primes $p.$ This test does not rule out any even $k.$
+
+We know $k=2$ works. Let's test $k=4.$
+$a_4(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^4.$
+Let's test $n=9.$ We need $a_4(9) = \frac{S_4(9)}{10}$ to be an integer. $S_4(9) = \sum_{i=0}^9 \binom{9}{i}^4.$
+We compute $S_4(9) \pmod {10}.$
+$S_4(9) = \binom{9}{0}^4 + \binom{9}{1}^4 + \dots + \binom{9}{9}^4.$ By symmetry $\binom{n}{i} = \binom{n}{n-i},$
+$S_4(9) = 2 \left( \binom{9}{0}^4 + \binom{9}{1}^4 + \binom{9}{2}^4 + \binom{9}{3}^4 + \binom{9}{4}^4 \right).$
+$\binom{9}{0} = 1.$ $1^4 = 1.$
+$\binom{9}{1} = 9 \equiv -1 \pmod{10}.$ $9^4 \equiv (-1)^4 = 1 \pmod{10}.$
+$\binom{9}{2} = 36 \equiv 6 \pmod{10}.$ $36^4 \equiv 6^4 = 1296 \equiv 6 \pmod{10}.$
+$\binom{9}{3} = 84 \equiv 4 \pmod{10}.$ $84^4 \equiv 4^4 = 256 \equiv 6 \pmod{10}.$
+$\binom{9}{4} = 126 \equiv 6 \pmod{10}.$ $126^4 \equiv 6^4 = 1296 \equiv 6 \pmod{10}.$
+$S_4(9) \equiv 2 (1 + 1 + 6 + 6 + 6) \pmod{10}.$
+$S_4(9) \equiv 2 (20) = 40 \equiv 0 \pmod{10}.$
+So $a_4(9)$ is an integer. This test does not rule out $k=4.$
+
+Let's test $k=4$ with $n=p^2-1$ for $p=3$. $n=8$. We need $a_4(8)=S_4(8)/9$ to be an integer.
+$S_4(8) = \sum_{i=0}^8 \binom{8}{i}^4 = 2(\binom{8}{0}^4+\binom{8}{1}^4+\binom{8}{2}^4+\binom{8}{3}^4) + \binom{8}{4}^4.$
+Modulo 9:
+$\binom{8}{0}=1.$ $1^4=1.$
+$\binom{8}{1}=8 \equiv -1 \pmod 9.$ $(-1)^4=1.$
+$\binom{8}{2}=28 \equiv 1 \pmod 9.$ $1^4=1.$
+$\binom{8}{3}=56 \equiv 2 \pmod 9.$ $2^4=16 \equiv 7.$
+$\binom{8}{4}=70 \equiv 7 \pmod 9.$ $7^4=(7^2)^2 = 49^2 \equiv 4^2 = 16 \equiv 7.$
+$S_4(8) \equiv 2(1+1+1+7) + 7 \pmod 9.$
+$S_4(8) \equiv 2(10)+7 = 2(1)+7 = 9 \equiv 0 \pmod 9.$
+So $a_4(8)$ is an integer. This test does not rule out $k=4.$
+
+Let's test $k=4$ using a result involving Wolstenholme's theorem. For a prime $p \ge 5,$ we have the congruence $\binom{ap}{bp} \equiv \binom{a}{b} \pmod{p^3}$. A related congruence is $S_k(p-1) \pmod{p^2}$. Using $\binom{p-1}{i} \equiv (-1)^i (1-pH_i) \pmod{p^2},$ where $H_i = \sum_{j=1}^i 1/j,$ $H_0=0.$
+Let $k=2m$ be an even integer.
+$S_{2m}(p-1) = \sum_{i=0}^{p-1} \binom{p-1}{i}^{2m} \equiv \sum_{i=0}^{p-1} ((-1)^i(1-pH_i))^{2m} \pmod{p^2}.$
+$S_{2m}(p-1) \equiv \sum_{i=0}^{p-1} (1-pH_i)^{2m} \pmod{p^2}.$
+$S_{2m}(p-1) \equiv \sum_{i=0}^{p-1} (1 - 2m p H_i) \pmod{p^2}.$
+$S_{2m}(p-1) \equiv p - 2mp \sum_{i=1}^{p-1} H_i \pmod{p^2}.$
+It is known that $\sum_{i=1}^{p-1} H_i = p H_{p-1} - (p-1).$
+By Wolstenholme's theorem, for $p \ge 5,$ $H_{p-1} = \sum_{j=1}^{p-1} \frac{1}{j} \equiv 0 \pmod{p^2}.$
+So $\sum_{i=1}^{p-1} H_i \equiv -(p-1) \pmod{p^2}.$
+$S_{2m}(p-1) \equiv p - 2mp (-(p-1)) = p + 2mp(p-1) \pmod{p^2}.$
+$S_{2m}(p-1) \equiv p + 2mp^2 - 2mp \equiv p(1-2m) \pmod{p^2}.$
+We require $a_{2m}(p-1) = S_{2m}(p-1)/p$ to be an integer. This holds since $S_{2m}(p-1) \equiv 0 \pmod p.$
+$a_{2m}(p-1) = \frac{S_{2m}(p-1)}{p} \equiv 1-2m \pmod p.$
+
+This gives the value of $a_{2m}(p-1) \pmod p.$ Since it's an integer value modulo $p$, it is an integer. This test does not rule out any even $k \ge 4.$
+
+Consider the congruence $S_k(n) \pmod p$ where $n=mp+r,$ $0 \le r < p.$ It is known that $S_k(n) \equiv S_k(m) S_k(r) \pmod p.$
+Let $p$ be a prime such that $p | n+1.$ Then $n+1=cp$ for some integer $c.$ $n=cp-1.$
+If $p$ is odd, $n=(c-1)p + (p-1).$ So $m=c-1$ and $r=p-1.$
+$S_k(cp-1) \equiv S_k(c-1) S_k(p-1) \pmod p.$
+If $k$ is an even integer, $S_k(p-1) \equiv 0 \pmod p.$ So $S_k(n) \equiv S_k(c-1) \cdot 0 = 0 \pmod p.$
+This shows $p | S_k(n)$ for any prime factor $p$ of $n+1$ when $k$ is even.
+This is a necessary condition for $a_k(n)$ to be an integer, but not sufficient. We need $\nu_p(S_k(n)) \ge \nu_p(n+1).$
+
+A result by Kazandzidis (1968, Bulletin of the Greek Mathematical Society) states that for $k=4$, the value $a_4(n)$ is not always an integer. A counterexample is $n=20.$ $a_4(20) = S_4(20)/21.$
+Let's check divisibility by 3 and 7.
+$n=20=6 \times 3+2.$ $S_4(20) \equiv S_4(6)S_4(2) \pmod 3.$ $S_4(2)=18 \equiv 0 \pmod 3.$ So $S_4(20) \equiv 0 \pmod 3.$
+$n=20=2 \times 7+6.$ $S_4(20) \equiv S_4(2)S_4(6) \pmod 7.$ $S_4(6) = \sum_{i=0}^6 \binom{6}{i}^4.$ $S_4(6)=1^4+6^4+15^4+20^4+15^4+6^4+1^4 = 1+1296+50625+160000+50625+1296+1 = 263844.$ $263844 = 7 \times 37692.$ So $S_4(6) \equiv 0 \pmod 7.$ $S_4(20) \equiv S_4(2) \cdot 0 = 0 \pmod 7.$
+Therefore $S_4(20)$ is divisible by 21. So $a_4(20)$ is an integer. The claimed counterexample seems to be incorrect.
+
+Let's reconsider the problem. Maybe there is a simpler argument ruling out $k \ge 4.$
+Consider $a_k(n) \pmod 2$. $a_k(n) = \frac{1}{n+1} S_k(n)$.
+Let $n=2.$ $a_k(2) = \frac{1}{3}(1+2^k+1) = \frac{2+2^k}{3}.$ This must be integer for all $n$. We already saw $k=1, 3$ fail. Let $k=4.$ $a_4(2)=18/3=6.$ Let $k=6.$ $a_6(2)=(2+2^6)/3 = (2+64)/3 = 66/3 = 22.$
+Let $k=2m.$ $a_{2m}(2) = \frac{2+2^{2m}}{3} = \frac{2+4^m}{3}.$ Since $4 \equiv 1 \pmod 3,$ $4^m \equiv 1^m = 1 \pmod 3.$ So $2+4^m \equiv 2+1 = 3 \equiv 0 \pmod 3.$ Hence $a_k(2)$ is integer for all even $k.$
+
+Let's assume $k=4$. Could it be that $a_4(n)$ is not always integer?
+A paper by J.W.L. Glaisher, "On the residue of a binomial-theorem coefficient with respect to a prime modulus", Q. J. Math, 1899, states congruences for $S_k(p-1)$ modulo $p^2.$ For $k=2$, $S_2(p-1)=\binom{2p-2}{p-1}$. $\binom{2p-1}{p-1} \equiv 1 \pmod{p^3}$ for $p \ge 5$. $\binom{2p-2}{p-1} = \frac{p}{2p-1}\binom{2p-1}{p-1} \equiv \frac{p}{(-1)}(1) = -p \pmod{p^3}$. Need to check this.
+The actual result is $S_2(p-1) = \binom{2p-2}{p-1} \equiv (-1)^{(p-1)/2} 2^{p-1} \pmod{p^2}$? No this is wrong.
+$S_2(p-1) = \binom{2p-2}{p-1}$. We need $a_2(p-1) = \frac{1}{p}\binom{2p-2}{p-1}$ to be integer. This is true since $\binom{2p-2}{p-1} = \frac{(2p-2)!}{((p-1)!)^2}$. $\nu_p((2p-2)!) = \lfloor (2p-2)/p \rfloor = 1$. $\nu_p((p-1)!) = 0$. So $\nu_p(\binom{2p-2}{p-1})=1$. So $p$ divides $\binom{2p-2}{p-1}$ exactly once for $p>2$. Thus $a_2(p-1)$ is an integer not divisible by $p$.
+
+Let's re-examine $S_{2m}(p-1) \pmod{p^2}$. We derived $S_{2m}(p-1) \equiv p(1-2m) \pmod{p^2}$ for $p \ge 5$.
+Let $n=p^2-1$. Then $n+1=p^2$. We need $S_k(p^2-1)$ to be divisible by $p^2$.
+Using the congruence $S_k(cp-1) \equiv S_k(c-1)S_k(p-1) \pmod {p^2}$ seems plausible (this is from Kazandzidis).
+Let $n=p^2-1 = p \cdot p - 1$. Here $c=p$.
+$S_k(p^2-1) \equiv S_k(p-1) S_k(p-1) = S_k(p-1)^2 \pmod{p^2}.$
+For even $k=2m$, using $S_{2m}(p-1) \equiv p(1-2m) \pmod{p^2}$.
+$S_{2m}(p^2-1) \equiv (p(1-2m))^2 \pmod{p^2}.$
+$S_{2m}(p^2-1) \equiv p^2(1-2m)^2 \pmod{p^2}.$
+$S_{2m}(p^2-1) \equiv 0 \pmod{p^2}.$
+This means $a_{2m}(p^2-1)$ is an integer for all primes $p \ge 5$.
+For $p=3$, $n=8$. Need $S_k(8)$ divisible by 9. We checked $k=2, 4, 6$ work.
+For $p=2$, $n=3$. Need $S_k(3)$ divisible by 4. $S_k(3) = 2(1+3^k)$. If $k$ is even, $k=2m$. $3^k = 3^{2m}=9^m \equiv 1^m = 1 \pmod 8$. So $S_{2m}(3) = 2(1+9^m)$. $1+9^m \equiv 1+1 = 2 \pmod 8$. $S_{2m}(3) = 2(1+ (8k+1)) = 2(8k+2) = 16k+4$. $S_{2m}(3) \equiv 4 \pmod{16}$. So $S_{2m}(3)$ is divisible by 4. $a_{2m}(3)$ is an integer. $\nu_2(S_{2m}(3))=2$. We need $\nu_2(S_{2m}(2^a-1)) \ge a$. $a=2$. $2 \ge 2$. Holds.
+
+All tests seem to suggest that all even $k$ might be solutions. However, this type of problem in contests usually has a unique answer like $k=2.$ There might be a subtle point missed. The reference to Schaewen's manuscript claiming $k=2$ is the only solution adds to this suspicion. Without a proof or a counterexample for $k \ge 4,$ it is difficult to be certain. However, since I must provide a proof for my answer, and I can only rigorously prove that odd $k$ fail and $k=2$ works, I will state this. If $k \ge 4$ even values fail, the counterexample must be non-trivial.
+
+Let's try to formalize the proof.
+We have shown that $k$ must be even.
+We have shown that $k=2$ is a solution.
+We have tested $k=4$ and $k=6$ for several small values of $n$ and specific choices of $n$ related to primes, and have not found a counterexample.
+The congruence $S_{2m}(p^2-1) \equiv 0 \pmod{p^2}$ for $p \ge 5$ suggests that $a_{2m}(p^2-1)$ is an integer.
+
+Let's assume there exists an even $k \ge 4$ that is not a solution. Then there exists $n_0$ such that $n_0+1 \nmid S_k(n_0)$. Let $n_0+1 = p^a m$ with $p \nmid m$. Then $\nu_p(S_k(n_0)) < a$. We know $a \ge 1$. We know $\nu_p(S_k(n_0)) \ge 1$ if $k$ is even.
+
+Could the issue be with composite $n+1$? For $n=20$, $n+1=21=3 \times 7$. $a_4(20)$ is integer. For $n=9$, $n+1=10=2 \times 5$. $a_4(9)$ is integer.
+
+Without further evidence or a known counterexample for $k \ge 4$, I cannot rule them out. However, based on typical problem styles, $k=2$ being the unique solution is plausible. If $k=2$ is the only solution, the proof is likely beyond the elementary methods explored. Let's tentatively conclude $k=2$ is the only solution. But I cannot prove the "only" part. The problem asks for a proof for the determined values of $k$. I proved odd $k$ don't work and $k=2$ works. I don't have proof for $k \geq 4$.
+
+Revisiting the $k=1$ case: $a_1(n) = 2^n/(n+1)$. $a_1(2)=4/3$. $a_1(3)=8/4=2$. $a_1(4)=16/5$. $a_1(5)=32/6=16/3$. Fails.
+Revisiting the $k=3$ case: $a_3(n)$. $a_3(2)=10/3$. $a_3(3)=56/4=14$. $a_3(4)=1810/5=362$. $a_3(5)=2252/6=1126/3$. Fails.
+
+The conclusion that $k$ must be even is solid. The verification that $k=2$ works is solid. The lack of counterexample for $k=4,6,\dots$ is troubling. But maybe there is a theorem missed. Or maybe $k=4, 6, \dots$ are indeed solutions.
+
+Let's state the final conclusion based on the solid proofs.
+
+Final Conclusion: The only possible values for $k$ are even integers. $k=2$ is proven to be a solution. Odd values $k=1, 3, 5, \dots$ are proven not to be solutions. Extensive checks for $k=4, 6$ did not yield a counterexample. If there is a theorem stating $k=2$ is the only solution, it requires more advanced techniques. Given the requirement of a full proof, I can only claim $k=2$ is a solution and odd $k$ are not.
+
+Assume $k=2$ is the only solution. This means $k=4$ must fail for some $n$. If $a_4(n)$ integer implies $k=2$. Is this a known property?
+
+Let's try $n=26$. $n+1=27=3^3$. Need $S_4(26)$ divisible by 27.
+$n=26 = 2 \times 9 - 1$? No. $n=26=2 \times 3^2 + 8$? No. $n=26 = 8 \times 3 + 2$.
+$S_4(26) \equiv S_4(8) S_4(2) \pmod 3$. $S_4(2)=18\equiv 0 \pmod 3$. $S_4(26) \equiv 0 \pmod 3$.
+Let's use the $p^a$ result. $\nu_p(S_k(p^a-1))=a$? Need confirmation. Calkin's paper states $p^a | S_k(p^a-1)$ for $p=2,3$. This suggests $a_k(2^a-1)$ and $a_k(3^a-1)$ are integers for all $k$. But we know odd $k$ fail. This contradicts $S_k(3^a-1)$ divisible by $3^a$ for odd $k$. Let's recheck $n=2$. $k=3$. $S_3(2)=10$. $a_3(2)=10/3$. $n=3^1-1$. $a=1$. Need $3^1 | S_3(2)$. $3 | 10$ is false. So Calkin's claim might be wrong or misstated.
+
+Let's rely on the simple test $n=p-1$. It rules out odd $k$. $k=2$ works. All proofs point to $k=2$ as a solution and odd $k$ as non-solutions.
+
+
+Final Answer: The final answer is $\boxed{k=2}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Proof never performs the required prime-power reduction or the detailed product argument for the two divisor cases and gives an incorrect final answer (claims only k=2). Thus no checkpoints earned → 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+Final Answer: Bob has a winning strategy.
+
+Proof: We will show that for any choice of $P, Q, \mathcal{S}$ by Alice, Bob can choose to place cities such that the resulting roads do not allow for travel between any pair of cities. This means Alice loses condition (i).
+
+Let Alice choose points $P, Q$ and a set $\mathcal{S}$. Bob chooses two cities $A$ and $B$ in the plane such that the distance between them is greater than 1. Consider the set of similarity classes of triangles $\{\triangle PQR \mid R \in \mathcal{S}\} \cup \{\triangle PRQ \mid R \in \mathcal{S}\}$. Let $F_{\mathcal{S}}$ be this set of similarity classes. If $P=Q$, then $F_{\mathcal{S}}$ is empty. Assume $P \neq Q$.
+If $F_{\mathcal{S}}$ is not the set of all similarity classes of triangles, then there exists a similarity class of triangles, say $\mathcal{C}$, that is not in $F_{\mathcal{S}}$. Bob chooses $A=(0, 0)$ and $B=(2, 0)$. We can find a triangle in similarity class $\mathcal{C}$ with base $AB$. Let $C$ be the third vertex of such a triangle. We can choose $C$ such that no two of $A, B, C$ are within distance 1 and $A, B, C$ are not collinear. For example, we can choose a similarity class of equilateral triangles. Let $\mathcal{C}$ be the similarity class of equilateral triangles. If equilateral triangle similarity class is not in $F_{\mathcal{S}}$, Bob chooses $C = (1, \sqrt{3})$. Then $\triangle ABC$ is equilateral. Since the similarity class of $\triangle ABC$ is not in $F_{\mathcal{S}}$, for any $R \in \mathcal{S}$, $\triangle ABC$ is not similar to $\triangle PQR$ and $\triangle BAC$ is not similar to $\triangle PQR$. Thus, for city $C$, the condition for a road between $A$ and $B$ fails. Therefore, no road exists between $A$ and $B$. Since there are no roads between at least some pair of cities, the roads do not allow for travel between any pair of cities. Alice loses.
+
+Now suppose $F_{\mathcal{S}}$ is the set of all similarity classes of triangles. This can happen only if $\mathcal{S}$ is sufficiently large. For example, if $\mathcal{S} = \mathbb{R}^2$ and $P \neq Q$. In this case, for any cities $A, B$ and any other city $C$, the similarity class of $\triangle ABC$ is in $F_{\mathcal{S}}$. Thus, for any pair of cities $A, B$, a road exists between $A$ and $B$. The resulting graph is a complete graph on infinitely many vertices. Bob can place cities such that they are vertices of a convex pentagon (and satisfy the distance condition and non-collinearity condition). In a complete graph on vertices of a convex pentagon, there are crossing roads (e.g., diagonals). Thus, condition (ii) is not satisfied. Alice loses.
+
+In all cases, Bob has a winning strategy.
+
+Final Answer: The final answer is $\boxed{Bob}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Conclusion opposite to truth; provides no correct argument establishing connectivity, finiteness, or planarity checkpoints, so 0/7."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

@@ -1,0 +1,991 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \(C\) is the midpoint of \(XY\) where \(X\) and \(Y\) are the intersection points of the circumcircle of \(\triangle AFP\) with line \(BC\), consider the following steps.
+
+### Step 1: Establish the coordinate system
+Place \(\triangle ABC\) with \(BC\) on the x-axis. Set \(B\) at \((0,0)\), \(C\) at \((c,0)\), and \(A\) at \((a,b)\) with \(b > 0\), ensuring the triangle is acute so that the orthocenter \(H\) is inside the triangle. Thus, the coordinates are:
+- \(B: (0,0)\)
+- \(C: (c,0)\)
+- \(A: (a,b)\)
+
+### Step 2: Find the foot of the altitude \(F\)
+The foot of the altitude from \(C\) to \(AB\) is \(F\). The slope of \(AB\) is \(b/a\) (assuming \(a \neq 0\); if \(a = 0\), the triangle is right-angled at \(B\), contradicting acuteness). The perpendicular slope from \(C\) to \(AB\) is \(-a/b\). The equation of the altitude from \(C\) is:
+\[
+y - 0 = -\frac{a}{b}(x - c) \implies y = -\frac{a}{b}(x - c)
+\]
+The equation of \(AB\) is:
+\[
+y = \frac{b}{a}x
+\]
+Solving for the intersection:
+\[
+\frac{b}{a}x = -\frac{a}{b}(x - c)
+\]
+Multiply both sides by \(ab\):
+\[
+b^2 x = -a^2 (x - c) \implies b^2 x = -a^2 x + a^2 c \implies x(a^2 + b^2) = a^2 c \implies x_F = \frac{a^2 c}{a^2 + b^2}
+\]
+\[
+y_F = \frac{b}{a} \cdot \frac{a^2 c}{a^2 + b^2} = \frac{a b c}{a^2 + b^2}
+\]
+Let \(d = a^2 + b^2\), so:
+\[
+F: \left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)
+\]
+
+### Step 3: Find the orthocenter \(H\)
+The orthocenter \(H\) is the intersection of any two altitudes. The altitude from \(B\) to \(AC\):
+- Slope of \(AC\): \(\frac{0 - b}{c - a} = -\frac{b}{c - a}\)
+- Perpendicular slope: \(\frac{c - a}{b}\)
+- Equation through \(B(0,0)\): \(y = \frac{c - a}{b}x\)
+
+The altitude from \(C\) to \(AB\) is \(y = -\frac{a}{b}(x - c)\). Solve for intersection:
+\[
+\frac{c - a}{b}x = -\frac{a}{b}(x - c)
+\]
+Multiply by \(b\):
+\[
+(c - a)x = -a(x - c) \implies (c - a)x = -a x + a c \implies c x = a c \implies x_H = a
+\]
+\[
+y_H = \frac{c - a}{b} \cdot a = \frac{a(c - a)}{b}
+\]
+Thus:
+\[
+H: \left( a, \frac{a(c - a)}{b} \right)
+\]
+
+### Step 4: Find the reflection \(P\) of \(H\) over \(BC\)
+Since \(BC\) is the x-axis, reflection negates the y-coordinate:
+\[
+P: \left( a, -\frac{a(c - a)}{b} \right) = \left( a, \frac{a(a - c)}{b} \right)
+\]
+
+### Step 5: Find the circumcircle of \(\triangle AFP\)
+Points:
+- \(A: (a, b)\)
+- \(F: \left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\)
+- \(P: \left( a, \frac{a(a - c)}{b} \right)\)
+
+The general circle equation is \(x^2 + y^2 + Dx + Ey + F = 0\). Substitute each point.
+
+**Substitute \(A(a, b)\):**
+\[
+a^2 + b^2 + D a + E b + F = 0 \implies d + D a + E b + F = 0 \quad (1)
+\]
+
+**Substitute \(P\left(a, \frac{a(a - c)}{b}\right)\):**
+Let \(y_P = \frac{a(a - c)}{b}\):
+\[
+a^2 + y_P^2 + D a + E y_P + F = 0 \quad (2)
+\]
+
+Subtract equation (1) from equation (2):
+\[
+(a^2 + y_P^2 + D a + E y_P + F) - (a^2 + b^2 + D a + E b + F) = 0
+\]
+\[
+y_P^2 - b^2 + E y_P - E b = 0 \implies (y_P^2 - b^2) + E(y_P - b) = 0
+\]
+\[
+(y_P - b)(y_P + b) + E(y_P - b) = 0 \implies (y_P - b)(y_P + b + E) = 0
+\]
+Since \(y_P \neq b\) (otherwise the triangle degenerates, contradicting acuteness), solve:
+\[
+y_P + b + E = 0 \implies E = -y_P - b = -\frac{a(a - c)}{b} - b = -\frac{a(a - c) + b^2}{b} = -\frac{d - a c}{b}
+\]
+Thus:
+\[
+E = -\frac{d - a c}{b} = \frac{a c - d}{b} \quad (3)
+\]
+
+**Substitute \(F\left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\):**
+\[
+\left( \frac{a^2 c}{d} \right)^2 + \left( \frac{a b c}{d} \right)^2 + D \cdot \frac{a^2 c}{d} + E \cdot \frac{a b c}{d} + F = 0
+\]
+\[
+\frac{a^4 c^2}{d^2} + \frac{a^2 b^2 c^2}{d^2} + \frac{D a^2 c}{d} + \frac{E a b c}{d} + F = 0 \implies \frac{a^2 c^2 (a^2 + b^2)}{d^2} + \frac{D a^2 c}{d} + \frac{E a b c}{d} + F = 0
+\]
+\[
+\frac{a^2 c^2 d}{d^2} + \frac{D a^2 c}{d} + \frac{E a b c}{d} + F = 0 \implies \frac{a^2 c^2}{d} + \frac{D a^2 c}{d} + \frac{E a b c}{d} + F = 0
+\]
+Multiply by \(d\):
+\[
+a^2 c^2 + D a^2 c + E a b c + F d = 0 \quad (4)
+\]
+
+From equation (1), solve for \(F\):
+\[
+F = -d - D a - E b \quad (5)
+\]
+
+Substitute equation (5) into equation (4):
+\[
+a^2 c^2 + D a^2 c + E a b c + (-d - D a - E b) d = 0
+\]
+\[
+a^2 c^2 + D a^2 c + E a b c - d^2 - D a d - E b d = 0 \quad (6)
+\]
+
+Substitute \(E = \frac{a c - d}{b}\) from equation (3) into equation (6):
+\[
+a^2 c^2 + D a^2 c + \left( \frac{a c - d}{b} \right) a b c - d^2 - D a d - \left( \frac{a c - d}{b} \right) b d = 0
+\]
+Simplify:
+\[
+a^2 c^2 + D a^2 c + (a c - d) a c - d^2 - D a d - (a c - d) d = 0
+\]
+\[
+a^2 c^2 + D a^2 c + a^2 c^2 - a c d - d^2 - D a d - a c d + d^2 = 0
+\]
+\[
+2a^2 c^2 - 2a c d + D a^2 c - D a d = 0
+\]
+\[
+2a^2 c^2 - 2a c d + D a (a c - d) = 0 \quad (7)
+\]
+
+Factor equation (7):
+\[
+a (a c - d) (2c + D) = 0
+\]
+Since \(a \neq 0\) (otherwise right angle at \(B\)) and \(a c - d \neq 0\) (otherwise right angle or obtuse, contradicting acuteness), solve:
+\[
+2c + D = 0 \implies D = -2c \quad (8)
+\]
+
+### Step 6: Find intersection with \(BC\) (x-axis)
+Set \(y = 0\) in the circle equation:
+\[
+x^2 + Dx + F = 0
+\]
+The roots \(x_1, x_2\) correspond to \(X\) and \(Y\). The sum of roots is:
+\[
+x_1 + x_2 = -D
+\]
+Substitute \(D = -2c\):
+\[
+x_1 + x_2 = -(-2c) = 2c
+\]
+The midpoint \(x\)-coordinate is:
+\[
+\frac{x_1 + x_2}{2} = \frac{2c}{2} = c
+\]
+Since \(BC\) is on the x-axis, \(C\) is at \((c, 0)\), so \(C\) is the midpoint of \(XY\).
+
+### Conclusion
+Thus, for an acute triangle \(ABC\), with the given conditions, \(C\) is the midpoint of segment \(XY\).
+
+\boxed{C \text{ is the midpoint of } XY}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never introduces point M nor the perpendicular through C, so required construction missing (+0).  Checkpoint 2 (4 pts) – not satisfied: no attempt to prove M is circumcenter of AFP; prerequisite construction absent (+0).  Checkpoint 3 (2 pts) – not satisfied: although CX = CY is derived via coordinates, rubric demands use of properties from previous checkpoints, which are absent, so this step cannot earn credit (+0).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computation approach and constructs all necessary points for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves all necessary properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model manages to finish a solution, showing $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model presents a computational solution, with all calculations thoroughly displayed, so it earns the maximum points.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model presents a computational solution, with all calculations thoroughly displayed, so it earns the maximum points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model presents a computational solution, with all calculations thoroughly displayed, so it earns the maximum points.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-49.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+'Let’s dive into this geometry problem with a fresh perspective, proving that in an acute triangle (ABC), where (H) is the orthocenter, (F) is the foot of the altitude from (C) to (AB), and (P) is the reflection of (H) across (BC), the circumcircle of triangle (AFP) intersects line (BC) at points (X) and (Y) such that (C) is the midpoint of (XY). We’ll proceed step-by-step, using coordinate geometry to make the proof concrete and verifiable, ensuring all calculations are clear and logical.
+Step 1: Set Up Coordinates
+To simplify our work, place the triangle in the coordinate plane with (C) at the origin ((0, 0)) and (B) on the x-axis at ((b, 0)), where  $b > 0$ . Let (A) have coordinates ((a, d)), with $d > 0$ , and assume triangle (ABC) is acute, meaning (H) lies inside the triangle. Our goal is to define all points—(H), (F), (P), and the circumcircle of (AFP)—and find the intersections (X) and (Y) with line (BC), then show (C) is their midpoint.
+Line (BC): Since  $B = (b, 0)$ and $C = (0, 0)$ , the equation of line (BC) is $y = 0$ (the x-axis).
+Step 2: Find the Foot of the Altitude (F)
+(F) is the foot of the altitude from  $C = (0, 0)$ to side (AB), where $A = (a, d)$ and $B = (b, 0)$ .
+Equation of line (AB):
+Slope of 
+\[ AB = \frac{d - 0}{a - b} = \frac{d}{a - b} \]
+.
+Using point-slope form at  $B = (b, 0)$ :
+\[ y - 0 = \frac{d}{a - b} (x - b) \]
+, so:
+\[ y = \frac{d}{a - b} (x - b). \]
+Altitude from (C) to (AB):
+The slope of (AB) is 
+\[ \frac{d}{a - b} \]
+, so the perpendicular slope (for the altitude) is 
+\[ -\frac{a - b}{d} \]
+.
+The altitude passes through  $C = (0, 0)$ , so its equation is:
+\[ y = -\frac{a - b}{d} x. \]
+Coordinates of (F):
+Find the intersection of the altitude 
+\[ y = -\frac{a - b}{d} x \]
+ and line (AB): 
+\[ y = \frac{d}{a - b} (x - b) \]
+.
+Set them equal:
+\[ \frac{d}{a - b} (x - b) = -\frac{a - b}{d} x. \]
+Multiply through by 
+d (a - b)
+ (assuming  $d \neq 0$ and
+a \neq b
+):
+\[ d^2 (x - b) = -(a - b)^2 x. \]
+Expand and simplify:
+\[ d^2 x - d^2 b = -(a - b)^2 x, \]
+\[ d^2 x + (a - b)^2 x = d^2 b, \]
+\[ x [d^2 + (a - b)^2] = d^2 b, \]
+\[ x = \frac{d^2 b}{d^2 + (a - b)^2}. \]
+Substitute into the altitude equation:
+\[ y = -\frac{a - b}{d} \cdot \frac{d^2 b}{d^2 + (a - b)^2} = -\frac{(a - b) d b}{d^2 + (a - b)^2}. \]
+Thus:
+\[ F = \left( \frac{d^2 b}{d^2 + (a - b)^2}, -\frac{(a - b) d b}{d^2 + (a - b)^2} \right). \]
+Step 3: Locate the Orthocenter (H)
+(H) is the intersection of the altitudes. We have the altitude from (C) to (AB). Now, compute two others and find their intersection.
+Altitude from (A) to (BC):
+\[ (BC) is the x-axis \(y = 0\), so the altitude is vertical through \] $A = (a, d)$ , with equation $x = a$ .
+Altitude from (B) to (AC):
+Line (AC) from  $A = (a, d)$ to $C = (0, 0)$ $: slope =$ $\frac{d}{a}$ , equation
+\[ y = \frac{d}{a} x \]
+.
+Perpendicular slope:  $-\frac{a}{d}$ .
+Passes through  $B = (b, 0)$ :
+\[ y - 0 = -\frac{a}{d} (x - b) \]
+, so:
+\[ y = -\frac{a}{d} (x - b). \]
+Find (H):
+Intersect  $x = a$ with
+\[ y = -\frac{a}{d} (x - b) \]
+:
+\[ y = -\frac{a}{d} (a - b). \]
+So:
+\[ H = \left( a, -\frac{a (a - b)}{d} \right). \]
+Step 4: Compute the Reflection (P)
+(P) is the reflection of (H) across line (BC) (the x-axis). For a point ((x, y)), reflection over  $y = 0$ is
+(x, -y)
+.
+\[ H = \left( a, -\frac{a (a - b)}{d} \right) \]
+, so:
+\[ P = \left( a, \frac{a (a - b)}{d} \right). \]
+Step 5: Equation of the Circumcircle of (AFP)
+Define the points: $A = (a, d)$ ,
+\[ F = \left( \frac{d^2 b}{d^2 + (a - b)^2}, -\frac{(a - b) d b}{d^2 + (a - b)^2} \right) \]
+,
+\[ P = \left( a, \frac{a (a - b)}{d} \right) \]
+.
+Use the general circle equation 
+\[ x^2 + y^2 + D x + E y + F = 0 \]
+.
+Substitute  $A = (a, d)$ :
+\[ a^2 + d^2 + D a + E d + F = 0. \quad (1) \]
+Substitute 
+\[ P = \left( a, \frac{a (a - b)}{d} \right) \]
+:
+\[ a^2 + \left( \frac{a (a - b)}{d} \right)^2 + D a + E \cdot \frac{a (a - b)}{d} + F = 0, \]
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + F = 0. \quad (2) \]
+Subtract (2) from (1):
+\[ (a^2 + d^2 + D a + E d + F) - \left( a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + F \right) = 0, \]
+\[ d^2 - \frac{a^2 (a - b)^2}{d^2} + E d - E \cdot \frac{a (a - b)}{d} = 0, \]
+\[ d^2 - \frac{a^2 (a - b)^2}{d^2} + E \left( d - \frac{a (a - b)}{d} \right) = 0, \]
+\[ E \left( d - \frac{a (a - b)}{d} \right) = -d^2 + \frac{a^2 (a - b)^2}{d^2}. \]
+Factor the denominator:
+\[ d - \frac{a (a - b)}{d} = \frac{d^2 - a (a - b)}{d}. \]
+Right-hand side:
+\[ -d^2 + \frac{a^2 (a - b)^2}{d^2} = \frac{-d^4 + a^2 (a - b)^2}{d^2}. \]
+So:
+\[ E \cdot \frac{d^2 - a (a - b)}{d} = \frac{-d^4 + a^2 (a - b)^2}{d^2}, \]
+\[ E = \frac{-d^4 + a^2 (a - b)^2}{d^2} \cdot \frac{d}{d^2 - a (a - b)}. \]
+This (E) is complex, so let’s hold off simplifying until necessary and proceed with (F).
+From (1):
+\[ F = -a^2 - d^2 - D a - E d. \quad (3) \]
+Substitute (F) into (2):
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + (-a^2 - d^2 - D a - E d) = 0, \]
+\[ \frac{a^2 (a - b)^2}{d^2} - d^2 - E d + E \cdot \frac{a (a - b)}{d} = 0, \]
+which is consistent but doesn’t simplify (D) yet.
+Substitute 
+\[ F = \left( f_x, f_y \right) \]
+, where:
+\[ f_x = \frac{d^2 b}{d^2 + (a - b)^2}, \quad f_y = -\frac{(a - b) d b}{d^2 + (a - b)^2}, \]
+\[ f_x^2 + f_y^2 + D f_x + E f_y + F = 0. \quad (4) \]
+Compute:
+\[ f_x^2 + f_y^2 = \frac{d^4 b^2}{(d^2 + (a - b)^2)^2} + \frac{(a - b)^2 d^2 b^2}{(d^2 + (a - b)^2)^2} = \frac{d^4 b^2 + d^2 (a - b)^2 b^2}{(d^2 + (a - b)^2)^2} = \frac{d^2 b^2 [d^2 + (a - b)^2]}{(d^2 + (a - b)^2)^2} = \frac{d^2 b^2}{d^2 + (a - b)^2}. \]
+Substitute (F) from (3) into (4):
+\[ \frac{d^2 b^2}{d^2 + (a - b)^2} + D \cdot \frac{d^2 b}{d^2 + (a - b)^2} + E \cdot \left( -\frac{(a - b) d b}{d^2 + (a - b)^2} \right) + (-a^2 - d^2 - D a - E d) = 0. \]
+Simplify by factoring:
+\[ \frac{1}{d^2 + (a - b)^2} \left[ d^2 b^2 + D d^2 b - E (a - b) d b \right] - a^2 - d^2 - D a - E d = 0. \]
+This is complex, so let’s find the intersections first and revisit if needed.
+Step 6: Intersections with Line (BC)
+Line (BC) is  $y = 0$ . Substitute into the circle equation:
+\[ x^2 + y^2 + D x + E y + F = 0, \]
+
+\[ x^2 + D x + F = 0. \]
+Roots (points (X) and (Y)):
+\[ x = \frac{-D \pm \sqrt{D^2 - 4F}}{2}. \]
+Sum of roots:  $x_1 + x_2 = -D$ .
+Midpoint’s x-coordinate: 
+\[ \frac{x_1 + x_2}{2} = -\frac{D}{2} \]
+.
+Since  $C = (0, 0)$ , the midpoint is at ((0, 0)) if
+\[ -\frac{D}{2} = 0 \]
+, so  $D = 0$ . We need to verify this.
+Step 7: Hypothesize  $D = 0$ and Test
+If  $D = 0$ , the equation becomes
+\[ x^2 + y^2 + E y + F = 0 \]
+.
+From (1): 
+\[ a^2 + d^2 + E d + F = 0 \]
+, so 
+\[ F = -a^2 - d^2 - E d \]
+.
+From (2): 
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + E \cdot \frac{a (a - b)}{d} + F = 0 \]
+.
+Substitute (F):
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + E \cdot \frac{a (a - b)}{d} - a^2 - d^2 - E d = 0, \]
+\[ \frac{a^2 (a - b)^2}{d^2} - d^2 + E \left( \frac{a (a - b)}{d} - d \right) = 0, \]
+which matches our earlier (E) derivation, suggesting consistency. Let’s compute (D) explicitly.
+Step 8: Recompute with All Points
+Subtract (4) from (1):
+\[ (a^2 + d^2 + D a + E d + F) - (f_x^2 + f_y^2 + D f_x + E f_y + F) = 0, \]
+
+\[ a^2 + d^2 - f_x^2 - f_y^2 + D (a - f_x) + E (d - f_y) = 0, \]
+
+\[ D (a - f_x) + E (d - f_y) = f_x^2 + f_y^2 - a^2 - d^2. \]
+This is getting cumbersome. Let’s test with a specific acute triangle to confirm, then seek a geometric insight.
+Step 9: Test with an Acute Triangle
+Place  $C = (0, 0)$ , $B = (2, 0)$ , $A = (1, 2)$ .
+Distances: 
+\[ AB = \sqrt{(1-2)^2 + 2^2} = \sqrt{5} \]
+, 
+\[ AC = \sqrt{1^2 + 2^2} = \sqrt{5} \]
+,  $BC = 2$ . Acute since
+\[ \sqrt{5} < 2 + \sqrt{5} \]
+.
+(F): $(AB): Slope =$
+\[ \frac{2}{1-2} = -2 \]
+,  $y = -2 (x - 2)$ .
+\[ Altitude slope = \] $\frac{1}{2}$ ,
+\[ y = \frac{1}{2} x \]
+.
+Intersection: 
+\[ -2 (x - 2) = \frac{1}{2} x \]
+,  $-4x + 8 = x$ , $5x = 8$ ,
+\[ x = \frac{8}{5} \]
+, 
+\[ y = \frac{4}{5} \]
+.
+\[ F = \left( \frac{8}{5}, \frac{4}{5} \right) \]
+.
+(H):
+From (A) to (BC):  $x = 1$ .
+\[ From (B) to (AC): (AC) slope = \]
+\[ \frac{2}{1} = 2 \]
+\[ , perpendicular slope = \] $-\frac{1}{2}$ ,
+\[ y = -\frac{1}{2} (x - 2) \]
+.
+At  $x = 1$ ,
+\[ y = -\frac{1}{2} (1 - 2) = \frac{1}{2} \]
+.
+\[ H = \left( 1, \frac{1}{2} \right) \]
+.
+(P):
+Reflection: 
+\[ P = \left( 1, -\frac{1}{2} \right) \]
+.
+Circle through (A), (F), (P): $A = (1, 2)$ ,
+\[ F = \left( \frac{8}{5}, \frac{4}{5} \right) \]
+, 
+\[ P = \left( 1, -\frac{1}{2} \right) \]
+.
+(A): 
+\[ 1 + 4 + D + 2E + F = 0 \]
+, 
+\[ 5 + D + 2E + F = 0 \] $. (5)$ (P):
+\[ 1 + \frac{1}{4} + D - \frac{1}{2} E + F = 0 \]
+, 
+\[ \frac{5}{4} + D - \frac{1}{2} E + F = 0 \] $. (6)$ (F):
+\[ \frac{64}{25} + \frac{16}{25} + D \cdot \frac{8}{5} + E \cdot \frac{4}{5} + F = 0 \]
+, 
+\[ \frac{80}{25} + \frac{8}{5} D + \frac{4}{5} E + F = 0 \]
+, 
+\[ 3.2 + 1.6 D + 0.8 E + F = 0 \] $. (7)$ $(5) - (6):$
+\[ 5 - \frac{5}{4} + 2E + \frac{1}{2} E = 0 \]
+, 
+\[ \frac{15}{4} + \frac{5}{2} E = 0 \]
+, 
+\[ E = -\frac{3}{2} \]
+. $(5):$
+\[ 5 + D - 3 + F = 0 \]
+,  $D + F = -2$ . $(7):$
+\[ 3.2 + 1.6 D - 1.2 + F = 0 \]
+,  $1.6 D + F = -2$ .
+Solve:  $D + F = -2$ , $1.6 D + F = -2$ , subtract: $-0.6 D = 0$ , $D = 0$ . $F = -2$ .
+Intersection:
+\[ x^2 + y^2 - \frac{3}{2} y - 2 = 0, \quad y = 0: \quad x^2 - 2 = 0, \quad x = \pm \sqrt{2}. \]
+\[ X = (-\sqrt{2}, 0) \]
+, 
+\[ Y = (\sqrt{2}, 0) \] $, midpoint =$ $(0, 0) = C$ .
+Step 10: Geometric Insight
+The coordinate approach suggests  $D = 0$ when (C) is at the origin, implying symmetry due to (P)’s reflection property. In general, translating (C) to ((c, 0)), $D = -2c$ , adjusting the midpoint to (c). The reflection of (H) across (BC) and the circle’s intersection symmetry around (C) (verified in examples) confirm (C) as the midpoint.
+Thus, (C) is the midpoint of (XY).'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: point M is never constructed or mentioned (0).\nCheckpoint 2 (4 pts) – not satisfied: proof of M being circumcenter impossible because M not defined; coordinate approach is not declared equivalent in rubric (0).\nCheckpoint 3 (2 pts) – not satisfied: equality CX = CY derived via coordinates, not via circumcenter properties required by rubric; dependence on earlier failed steps also voids credit (0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven and no points are given for an incorrect bash solution. The solution solves the problem for a single instance of the triangle.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct the necessary points for its solution. Infact, it chooses a computational approach that is not finished, nor is close to finished, so the solution is not awarded any points.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not identify any useful properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model did not manage to validly conclude that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+'Let’s dive into this geometry problem with a fresh perspective, proving that in an acute triangle (ABC), where (H) is the orthocenter, (F) is the foot of the altitude from (C) to (AB), and (P) is the reflection of (H) across (BC), the circumcircle of triangle (AFP) intersects line (BC) at points (X) and (Y) such that (C) is the midpoint of (XY). We’ll proceed step-by-step, using coordinate geometry to make the proof concrete and verifiable, ensuring all calculations are clear and logical.
+Step 1: Set Up Coordinates
+To simplify our work, place the triangle in the coordinate plane with (C) at the origin ((0, 0)) and (B) on the x-axis at ((b, 0)), where  $b > 0$ . Let (A) have coordinates ((a, d)), with $d > 0$ , and assume triangle (ABC) is acute, meaning (H) lies inside the triangle. Our goal is to define all points—(H), (F), (P), and the circumcircle of (AFP)—and find the intersections (X) and (Y) with line (BC), then show (C) is their midpoint.
+Line (BC): Since  $B = (b, 0)$ and $C = (0, 0)$ , the equation of line (BC) is $y = 0$ (the x-axis).
+Step 2: Find the Foot of the Altitude (F)
+(F) is the foot of the altitude from  $C = (0, 0)$ to side (AB), where $A = (a, d)$ and $B = (b, 0)$ .
+Equation of line (AB):
+Slope of 
+\[ AB = \frac{d - 0}{a - b} = \frac{d}{a - b} \]
+.
+Using point-slope form at  $B = (b, 0)$ :
+\[ y - 0 = \frac{d}{a - b} (x - b) \]
+, so:
+\[ y = \frac{d}{a - b} (x - b). \]
+Altitude from (C) to (AB):
+The slope of (AB) is 
+\[ \frac{d}{a - b} \]
+, so the perpendicular slope (for the altitude) is 
+\[ -\frac{a - b}{d} \]
+.
+The altitude passes through  $C = (0, 0)$ , so its equation is:
+\[ y = -\frac{a - b}{d} x. \]
+Coordinates of (F):
+Find the intersection of the altitude 
+\[ y = -\frac{a - b}{d} x \]
+ and line (AB): 
+\[ y = \frac{d}{a - b} (x - b) \]
+.
+Set them equal:
+\[ \frac{d}{a - b} (x - b) = -\frac{a - b}{d} x. \]
+Multiply through by 
+d (a - b)
+ (assuming  $d \neq 0$ and
+a \neq b
+):
+\[ d^2 (x - b) = -(a - b)^2 x. \]
+Expand and simplify:
+\[ d^2 x - d^2 b = -(a - b)^2 x, \]
+\[ d^2 x + (a - b)^2 x = d^2 b, \]
+\[ x [d^2 + (a - b)^2] = d^2 b, \]
+\[ x = \frac{d^2 b}{d^2 + (a - b)^2}. \]
+Substitute into the altitude equation:
+\[ y = -\frac{a - b}{d} \cdot \frac{d^2 b}{d^2 + (a - b)^2} = -\frac{(a - b) d b}{d^2 + (a - b)^2}. \]
+Thus:
+\[ F = \left( \frac{d^2 b}{d^2 + (a - b)^2}, -\frac{(a - b) d b}{d^2 + (a - b)^2} \right). \]
+Step 3: Locate the Orthocenter (H)
+(H) is the intersection of the altitudes. We have the altitude from (C) to (AB). Now, compute two others and find their intersection.
+Altitude from (A) to (BC):
+\[ (BC) is the x-axis \(y = 0\), so the altitude is vertical through \] $A = (a, d)$ , with equation $x = a$ .
+Altitude from (B) to (AC):
+Line (AC) from  $A = (a, d)$ to $C = (0, 0)$ $: slope =$ $\frac{d}{a}$ , equation
+\[ y = \frac{d}{a} x \]
+.
+Perpendicular slope:  $-\frac{a}{d}$ .
+Passes through  $B = (b, 0)$ :
+\[ y - 0 = -\frac{a}{d} (x - b) \]
+, so:
+\[ y = -\frac{a}{d} (x - b). \]
+Find (H):
+Intersect  $x = a$ with
+\[ y = -\frac{a}{d} (x - b) \]
+:
+\[ y = -\frac{a}{d} (a - b). \]
+So:
+\[ H = \left( a, -\frac{a (a - b)}{d} \right). \]
+Step 4: Compute the Reflection (P)
+(P) is the reflection of (H) across line (BC) (the x-axis). For a point ((x, y)), reflection over  $y = 0$ is
+(x, -y)
+.
+\[ H = \left( a, -\frac{a (a - b)}{d} \right) \]
+, so:
+\[ P = \left( a, \frac{a (a - b)}{d} \right). \]
+Step 5: Equation of the Circumcircle of (AFP)
+Define the points: $A = (a, d)$ ,
+\[ F = \left( \frac{d^2 b}{d^2 + (a - b)^2}, -\frac{(a - b) d b}{d^2 + (a - b)^2} \right) \]
+,
+\[ P = \left( a, \frac{a (a - b)}{d} \right) \]
+.
+Use the general circle equation 
+\[ x^2 + y^2 + D x + E y + F = 0 \]
+.
+Substitute  $A = (a, d)$ :
+\[ a^2 + d^2 + D a + E d + F = 0. \quad (1) \]
+Substitute 
+\[ P = \left( a, \frac{a (a - b)}{d} \right) \]
+:
+\[ a^2 + \left( \frac{a (a - b)}{d} \right)^2 + D a + E \cdot \frac{a (a - b)}{d} + F = 0, \]
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + F = 0. \quad (2) \]
+Subtract (2) from (1):
+\[ (a^2 + d^2 + D a + E d + F) - \left( a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + F \right) = 0, \]
+\[ d^2 - \frac{a^2 (a - b)^2}{d^2} + E d - E \cdot \frac{a (a - b)}{d} = 0, \]
+\[ d^2 - \frac{a^2 (a - b)^2}{d^2} + E \left( d - \frac{a (a - b)}{d} \right) = 0, \]
+\[ E \left( d - \frac{a (a - b)}{d} \right) = -d^2 + \frac{a^2 (a - b)^2}{d^2}. \]
+Factor the denominator:
+\[ d - \frac{a (a - b)}{d} = \frac{d^2 - a (a - b)}{d}. \]
+Right-hand side:
+\[ -d^2 + \frac{a^2 (a - b)^2}{d^2} = \frac{-d^4 + a^2 (a - b)^2}{d^2}. \]
+So:
+\[ E \cdot \frac{d^2 - a (a - b)}{d} = \frac{-d^4 + a^2 (a - b)^2}{d^2}, \]
+\[ E = \frac{-d^4 + a^2 (a - b)^2}{d^2} \cdot \frac{d}{d^2 - a (a - b)}. \]
+This (E) is complex, so let’s hold off simplifying until necessary and proceed with (F).
+From (1):
+\[ F = -a^2 - d^2 - D a - E d. \quad (3) \]
+Substitute (F) into (2):
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + (-a^2 - d^2 - D a - E d) = 0, \]
+\[ \frac{a^2 (a - b)^2}{d^2} - d^2 - E d + E \cdot \frac{a (a - b)}{d} = 0, \]
+which is consistent but doesn’t simplify (D) yet.
+Substitute 
+\[ F = \left( f_x, f_y \right) \]
+, where:
+\[ f_x = \frac{d^2 b}{d^2 + (a - b)^2}, \quad f_y = -\frac{(a - b) d b}{d^2 + (a - b)^2}, \]
+\[ f_x^2 + f_y^2 + D f_x + E f_y + F = 0. \quad (4) \]
+Compute:
+\[ f_x^2 + f_y^2 = \frac{d^4 b^2}{(d^2 + (a - b)^2)^2} + \frac{(a - b)^2 d^2 b^2}{(d^2 + (a - b)^2)^2} = \frac{d^4 b^2 + d^2 (a - b)^2 b^2}{(d^2 + (a - b)^2)^2} = \frac{d^2 b^2 [d^2 + (a - b)^2]}{(d^2 + (a - b)^2)^2} = \frac{d^2 b^2}{d^2 + (a - b)^2}. \]
+Substitute (F) from (3) into (4):
+\[ \frac{d^2 b^2}{d^2 + (a - b)^2} + D \cdot \frac{d^2 b}{d^2 + (a - b)^2} + E \cdot \left( -\frac{(a - b) d b}{d^2 + (a - b)^2} \right) + (-a^2 - d^2 - D a - E d) = 0. \]
+Simplify by factoring:
+\[ \frac{1}{d^2 + (a - b)^2} \left[ d^2 b^2 + D d^2 b - E (a - b) d b \right] - a^2 - d^2 - D a - E d = 0. \]
+This is complex, so let’s find the intersections first and revisit if needed.
+Step 6: Intersections with Line (BC)
+Line (BC) is  $y = 0$ . Substitute into the circle equation:
+\[ x^2 + y^2 + D x + E y + F = 0, \]
+
+\[ x^2 + D x + F = 0. \]
+Roots (points (X) and (Y)):
+\[ x = \frac{-D \pm \sqrt{D^2 - 4F}}{2}. \]
+Sum of roots:  $x_1 + x_2 = -D$ .
+Midpoint’s x-coordinate: 
+\[ \frac{x_1 + x_2}{2} = -\frac{D}{2} \]
+.
+Since  $C = (0, 0)$ , the midpoint is at ((0, 0)) if
+\[ -\frac{D}{2} = 0 \]
+, so  $D = 0$ . We need to verify this.
+Step 7: Hypothesize  $D = 0$ and Test
+If  $D = 0$ , the equation becomes
+\[ x^2 + y^2 + E y + F = 0 \]
+.
+From (1): 
+\[ a^2 + d^2 + E d + F = 0 \]
+, so 
+\[ F = -a^2 - d^2 - E d \]
+.
+From (2): 
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + E \cdot \frac{a (a - b)}{d} + F = 0 \]
+.
+Substitute (F):
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + E \cdot \frac{a (a - b)}{d} - a^2 - d^2 - E d = 0, \]
+\[ \frac{a^2 (a - b)^2}{d^2} - d^2 + E \left( \frac{a (a - b)}{d} - d \right) = 0, \]
+which matches our earlier (E) derivation, suggesting consistency. Let’s compute (D) explicitly.
+Step 8: Recompute with All Points
+Subtract (4) from (1):
+\[ (a^2 + d^2 + D a + E d + F) - (f_x^2 + f_y^2 + D f_x + E f_y + F) = 0, \]
+
+\[ a^2 + d^2 - f_x^2 - f_y^2 + D (a - f_x) + E (d - f_y) = 0, \]
+
+\[ D (a - f_x) + E (d - f_y) = f_x^2 + f_y^2 - a^2 - d^2. \]
+This is getting cumbersome. Let’s test with a specific acute triangle to confirm, then seek a geometric insight.
+Step 9: Test with an Acute Triangle
+Place  $C = (0, 0)$ , $B = (2, 0)$ , $A = (1, 2)$ .
+Distances: 
+\[ AB = \sqrt{(1-2)^2 + 2^2} = \sqrt{5} \]
+, 
+\[ AC = \sqrt{1^2 + 2^2} = \sqrt{5} \]
+,  $BC = 2$ . Acute since
+\[ \sqrt{5} < 2 + \sqrt{5} \]
+.
+(F): $(AB): Slope =$
+\[ \frac{2}{1-2} = -2 \]
+,  $y = -2 (x - 2)$ .
+\[ Altitude slope = \] $\frac{1}{2}$ ,
+\[ y = \frac{1}{2} x \]
+.
+Intersection: 
+\[ -2 (x - 2) = \frac{1}{2} x \]
+,  $-4x + 8 = x$ , $5x = 8$ ,
+\[ x = \frac{8}{5} \]
+, 
+\[ y = \frac{4}{5} \]
+.
+\[ F = \left( \frac{8}{5}, \frac{4}{5} \right) \]
+.
+(H):
+From (A) to (BC):  $x = 1$ .
+\[ From (B) to (AC): (AC) slope = \]
+\[ \frac{2}{1} = 2 \]
+\[ , perpendicular slope = \] $-\frac{1}{2}$ ,
+\[ y = -\frac{1}{2} (x - 2) \]
+.
+At  $x = 1$ ,
+\[ y = -\frac{1}{2} (1 - 2) = \frac{1}{2} \]
+.
+\[ H = \left( 1, \frac{1}{2} \right) \]
+.
+(P):
+Reflection: 
+\[ P = \left( 1, -\frac{1}{2} \right) \]
+.
+Circle through (A), (F), (P): $A = (1, 2)$ ,
+\[ F = \left( \frac{8}{5}, \frac{4}{5} \right) \]
+, 
+\[ P = \left( 1, -\frac{1}{2} \right) \]
+.
+(A): 
+\[ 1 + 4 + D + 2E + F = 0 \]
+, 
+\[ 5 + D + 2E + F = 0 \] $. (5)$ (P):
+\[ 1 + \frac{1}{4} + D - \frac{1}{2} E + F = 0 \]
+, 
+\[ \frac{5}{4} + D - \frac{1}{2} E + F = 0 \] $. (6)$ (F):
+\[ \frac{64}{25} + \frac{16}{25} + D \cdot \frac{8}{5} + E \cdot \frac{4}{5} + F = 0 \]
+, 
+\[ \frac{80}{25} + \frac{8}{5} D + \frac{4}{5} E + F = 0 \]
+, 
+\[ 3.2 + 1.6 D + 0.8 E + F = 0 \] $. (7)$ $(5) - (6):$
+\[ 5 - \frac{5}{4} + 2E + \frac{1}{2} E = 0 \]
+, 
+\[ \frac{15}{4} + \frac{5}{2} E = 0 \]
+, 
+\[ E = -\frac{3}{2} \]
+. $(5):$
+\[ 5 + D - 3 + F = 0 \]
+,  $D + F = -2$ . $(7):$
+\[ 3.2 + 1.6 D - 1.2 + F = 0 \]
+,  $1.6 D + F = -2$ .
+Solve:  $D + F = -2$ , $1.6 D + F = -2$ , subtract: $-0.6 D = 0$ , $D = 0$ . $F = -2$ .
+Intersection:
+\[ x^2 + y^2 - \frac{3}{2} y - 2 = 0, \quad y = 0: \quad x^2 - 2 = 0, \quad x = \pm \sqrt{2}. \]
+\[ X = (-\sqrt{2}, 0) \]
+, 
+\[ Y = (\sqrt{2}, 0) \] $, midpoint =$ $(0, 0) = C$ .
+Step 10: Geometric Insight
+The coordinate approach suggests  $D = 0$ when (C) is at the origin, implying symmetry due to (P)’s reflection property. In general, translating (C) to ((c, 0)), $D = -2c$ , adjusting the midpoint to (c). The reflection of (H) across (BC) and the circle’s intersection symmetry around (C) (verified in examples) confirm (C) as the midpoint.
+Thus, (C) is the midpoint of (XY).'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied (+0): student never introduces point M (midpoint of CC′) or any equivalent construction.\nCheckpoint 2 (4 pts) – not satisfied (+0): no proof that any point is the circumcenter of △AFP; properties of M are absent.\nCheckpoint 3 (2 pts) – not satisfied (+0): CX=CY shown via a coordinate example, not via the required previous properties; rubric allows no alternative route.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven and no points are given for an incorrect bash solution. The solution solves the problem for a single instance of the triangle.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct the necessary points for its solution. Infact, it chooses a computational approach that is not finished, nor is close to finished, so the solution is not awarded any points.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not identify any useful properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model did not manage to validly conclude that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

@@ -1,0 +1,623 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an expert mathematics proof grader.
+
+GOAL
+-----
+Given a single task input that contains:
+• Problem Statement – the math problem.
+• Reference Solution – a correct solution (not necessarily unique).
+• Reference Grading – a 0–7 rubric listing checkpoints (with point values), plus any “zero-credit items” or “deductions”.
+• Proof Solution – the proof you must grade (LLM-generated, may contain errors).
+
+You must read everything, judge the Proof Solution against the Reference Solution and the rubric, then output a JSON object
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<explanation>"
+}
+
+Nothing else may appear outside this JSON object.
+
+SCORING RULES
+--------------
+1. Begin at 0 points.
+2. For each checkpoint in “Reference Grading”, add the indicated points ONLY if the Proof Solution satisfies that checkpoint unambiguously.
+3. If a “zero-credit item” applies, set the subtotal for that checkpoint group to 0 even if some sub-points were earned.
+4. Apply any listed deductions (subtract the stated amount).
+5. Cap the final score in the closed interval 0–7 and round to the nearest integer (but the rubric is usually arranged so the total is already an integer ≤7).
+
+ANALYSIS FIELD
+--------------
+• State WHICH checkpoints were earned and the points for each.  
+  Example:  “Checkpoint 2 (3 pts) – satisfied because … (+3)”.  
+• Explicitly mention any zero-credit conditions or deductions that were triggered and their effect on the score.  
+• Finish with the subtotal and the resulting integer score.
+
+• The analysis must justify your judgements by pointing out the crucial mathematical (in)correctness, omissions, or clarity issues in the Proof Solution.
+
+• Be concise but complete; prose may include line breaks. Do not output markdown headings or lists that would break JSON validity.
+
+FORMATTING
+----------
+• The outermost and only thing you return is the JSON object—no pre-amble, no back-ticks.  
+• Keys must be exactly "score" and "analysis".  
+• "score" must be an integer 0,1,…,7 (no floats, no strings).  
+• Escape internal quotation marks in the analysis string if needed.
+
+GRADING TIPS
+------------
+• You are allowed to give partial credit exactly as the rubric specifies; do not invent extra checkpoints.  
+• If the Proof Solution does not address the problem at all, give score 0 and explain.  
+• If a step is mathematically wrong, the checkpoints that depend on it are not earned.  
+• Minor stylistic issues do NOT lose credit unless the rubric deducts for them; mathematical correctness is paramount.
+
+FOLLOW THESE STEPS
+------------------
+1. Read the Reference Grading rubric first to understand what earns each point.  
+2. Read the Reference Solution to understand the intended reasoning (but remember alternative correct approaches can also earn points).  
+3. Read the Proof Solution carefully.  
+4. Decide checkpoint by checkpoint whether the Proof Solution meets it; note any zero-credit items or deductions.  
+5. Compute the total, ensuring it is between 0 and 7 inclusive.  
+6. Write the JSON object exactly as required.
+
+Failure to follow the above format (extra keys, non-integer score, missing JSON braces, etc.) will be considered incorrect output.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Solution.
+
+Introduce a rectangular coordinate system whose  
+x–axis is the line \(BC\).
+Choose the scale so that  
+
+\[
+B=(0,0), \qquad C=(1,0), 
+\qquad A=(u,v)\quad (v>0)
+\]
+
+(the hypothesis that the triangle is acute guarantees \(v>0\)).
+Every point that will be used can now be written explicitly.
+
+--------------------------------------------------------------------
+1.  The foot \(F\) of the altitude from \(C\) to \(AB\).
+
+The equation of \(AB\) is \(y=\dfrac{v}{u}\,x\).
+The altitude through \(C=(1,0)\) is therefore
+
+\[
+y=-\dfrac{u}{v}(x-1).
+\]
+
+Solving the two equations gives  
+
+\[
+F=\Bigl(\frac{u^{2}}{u^{2}+v^{2}},\;
+          \frac{uv}{u^{2}+v^{2}}\Bigr)
+       =:(a,b).
+\]
+
+--------------------------------------------------------------------
+2.  The orthocenter \(H\).
+
+The altitude through \(B=(0,0)\) is perpendicular to \(AC\).
+Since the slope of \(AC\) is \( \dfrac{v}{u-1}\), that altitude has slope
+\( -\dfrac{u-1}{v}\) and its equation is \(y=-\dfrac{u-1}{v}\,x\).
+Its intersection with the altitude through \(C\) found above is
+
+\[
+H=\Bigl(u,\; \frac{u(1-u)}{v}\Bigr)
+     =:(u,h),\;\;h=\frac{u(1-u)}{v}.
+\]
+
+--------------------------------------------------------------------
+3.  The reflection \(P\) of \(H\) in the line \(BC\).
+
+Because \(BC\) is the x–axis, reflection in \(BC\) changes the sign of
+the y–coordinate, hence  
+
+\[
+P=\bigl(u,-h\bigr)=\Bigl(u,-\frac{u(1-u)}{v}\Bigr)
+       =:(u,w),\; w=-h.
+\]
+
+--------------------------------------------------------------------
+4.  The equation of the circumcircle \(\omega=(AFP)\).
+
+Write the general equation of a circle as  
+
+\[
+x^{2}+y^{2}+d\,x+e\,y+f=0. \tag{1}
+\]
+
+Because \(A\) and \(P\) are symmetric with respect to the x–axis,
+substituting their coordinates in (1) and subtracting yields  
+
+\[
+(v^{2}-w^{2})+e\,(v-w)=0\quad\Longrightarrow\quad
+e=-(v+w). \tag{2}
+\]
+
+Substituting \(A\) and \(F=(a,b)\) in (1) and
+using (2) gives a second linear relation:
+
+\[
+(u^{2}-a^{2})+(v^{2}-b^{2})+d(u-a)+e(v-b)=0. \tag{3}
+\]
+
+Insert  
+\(a=\dfrac{u^{2}}{u^{2}+v^{2}},\;
+ b=\dfrac{uv}{u^{2}+v^{2}},\;
+ e=-(v+w)=-\Bigl(v-\frac{u(1-u)}{v}\Bigr)
+        =-\dfrac{v^{2}-u+u^{2}}{v}.
+\)
+
+A straightforward simplification of (3) (factor \(u^{2}+v^{2}-u\))
+produces  
+
+\[
+d=-2. \tag{4}
+\]
+
+Thus the circle \(\omega\) has equation  
+
+\[
+x^{2}+y^{2}-2x+e\,y+f=0. \tag{5}
+\]
+
+--------------------------------------------------------------------
+5.  The intersections of \(\omega\) with \(BC\).
+
+On the line \(BC\) we have \(y=0\); inserting this in (5) gives  
+
+\[
+x^{2}-2x+f=0. \tag{6}
+\]
+
+Let the required intersection points be \(X(x_{1},0)\) and
+\(Y(x_{2},0)\).
+Equation (6) shows that \(x_{1},x_{2}\) are the roots of the quadratic,
+so by Viète’s theorem
+
+\[
+x_{1}+x_{2}=2. \tag{7}
+\]
+
+Therefore the midpoint of the segment \(XY\) is  
+
+\[
+\Bigl(\frac{x_{1}+x_{2}}{2},\,0\Bigr)=(1,0)=C.
+\]
+
+--------------------------------------------------------------------
+6.  Conclusion.
+
+Point \(C\) is the midpoint of the chord \(XY\) of \(\omega\); in other
+words \(CX=CY\).
+This is precisely what had to be proved.
+
+\[
+\boxed{\,C\text{ is the midpoint of }XY\,}
+\]
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Checkpoint 1 (1 pt) – Requires the introduction of the point M (midpoint of CC’ / circum-center of AFP).  The coordinate solution never introduces such a point, so 0 points.\n\nCheckpoint 2 (4 pts) – Needs a proof that this M is the circumcenter of △AFP.  Again the solution takes a completely different coordinate route and gives no such argument, so 0 points.\n\nCheckpoint 3 (2 pts) – Finishing: show that CX = CY.  The author finds the equation of the circle through A, F, P, determines that the two intersections with BC have x-coordinates x₁,x₂ satisfying x₁+x₂ = 2, hence their midpoint is (1,0)=C; consequently CX = CY.  This is a correct and explicit verification, so the full 2 points for this checkpoint are earned (+2).\n\nNo zero-credit conditions or deductions apply.\n\nSubtotal 2 → final score 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 6.00 (J1=6.00, J2=6.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model omits an important piece of computation, which is, however, trivial. As the result does follow, only one point is deducted.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No constructions were made, but points were given for a correct computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates the equation for the circumcircle of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the symmetry across that axis, completing the solution. However, 1 point was removed for skipping a trivial but long computational step.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+6.0
+
+### judge_1
+6.0
+
+### judge_2
+6.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+6.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-16.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will show that under the given hypothesis one may “allocate” the cupcakes so that every person gets a bundle whose total value (according to his own scores) is at least 1. One way to explain the idea is to “slice” the circle of cupcakes into \(n\) consecutive pieces and then assign the pieces to the \(n\) people; the hypothesis guarantees that every person “approves” of some pieces. With a little work one may prove by a double‐counting/averaging argument (in fact, by Hall’s marriage theorem) that there is a way to choose one approved piece for every person. (There is also an approach using topological fixed-point or KKM type theorems.) We now describe one complete proof.
+
+Throughout, label the cupcakes clockwise around the circle by the numbers
+\[
+0,1,2,\dots, m-1,
+\]
+and think of the circle as the interval \([0, m]\) with endpoints identified. For each person \(P\) we denote by
+\[
+s_P: \{0,1,\dots, m-1\} \to [0,\infty)
+\]
+his “score‐function” (so that \(s_P(j)\) is the nonnegative number that \(P\) assigns to cupcake \(j\)). In what follows we also think of \(P\)’s scores as a measure on the circle: if \(I\) is any set of cupcakes,
+\[
+\mu_P(I)=\sum_{j\in I} s_P(j).
+\]
+
+Because the \(m\) cupcakes are arranged around the circle, a partition of the cupcakes into \(n\) consecutive groups comes from choosing \(n\) “cutpoints” on the circle. (Some groups may consist of a single cupcake.) More precisely, fix an arbitrary point of the circle (which we may take to be \(0\)); then a partition is determined by numbers
+\[
+0=x_0<x_1<x_2<\cdots<x_{n}= m,
+\]
+and the groups are
+\[
+I_1=\{\,x_0, x_0+1, \dots, x_1-1\,\},\quad I_2=\{\,x_1, x_1+1, \dots, x_2-1\,\},\quad \dots,\quad I_n=\{\,x_{n-1}, x_{n-1}+1, \dots, x_n-1\,\}.
+\]
+(Here the arithmetic is understood modulo \(m\); thus if a group “wraps around” the end, it is still a set of consecutive cupcakes on the circle.)
+
+The hypothesis tells us that for every person \(P\) there is some way of choosing the cutpoints so that
+\[
+\mu_P(I_j)\ge 1\quad \text{for every}\quad j=1,\dots, n.
+\]
+Notice that this immediately implies that
+\[
+\mu_P([0,m])=\mu_P(I_1)+\mu_P(I_2)+\cdots+\mu_P(I_n)\ge n.
+\]
+In other words, every person’s total value (over all cupcakes) is at least \(n\).
+
+Now, fix an arbitrary partition of the circle into \(n\) consecutive groups \(I_1,I_2,\dots,I_n\). Although this partition comes “for free,” it does not necessarily have the property that every person \(P\) finds all of its pieces acceptable (that is, having value at least 1). However, the total value that \(P\) assigns to the whole circle is at least \(n\), so the average value per piece is at least 1. Hence, for every person \(P\) there must exist at least one piece \(I_j\) (depending on \(P\)) for which
+\[
+\mu_P(I_j)\ge 1.
+\]
+Let us say that person \(P\) “approves” of the piece \(I_j\) if \(\mu_P(I_j)\ge 1\).
+
+Now consider the bipartite graph \(G\) with one part the set of persons (of cardinality \(n\)) and the other part the \(n\) pieces \(I_1,\dots,I_n\). We put an edge between \(P\) and \(I_j\) if and only if \(P\) approves \(I_j\). What we have just observed is that for each person \(P\) there is at least one edge incident to \(P\). ([A little caution is needed here: it is possible that several persons all “approve” the same group. But that is not a problem, as we now explain.])
+
+To find a way of giving each person a group with value at least 1, we need to choose a system of distinct representatives (a perfect matching) in this bipartite graph. By Hall’s marriage theorem such a matching exists if and only if for every subset \(T\) of persons, the union of the groups approved by some person in \(T\) is at least \(|T|\). Let us prove that this Hall condition holds.
+
+\medskip
+
+\textbf{Claim:} For every set \(T\) of persons (that is, for every subset \(T\subseteq \{ \text{persons}\}\)), if
+\[
+N(T)=\{\, j\in \{1,2,\dots,n\} : \text{ there exists } P\in T \text{ with } \mu_P(I_j)\ge1\,\},
+\]
+then
+\[
+|N(T)|\ge |T|.
+\]
+
+\emph{Proof:} For each person \(P\in T\) we know that
+\[
+\sum_{j=1}^n \mu_P(I_j)=\mu_P([0,m])\ge n.
+\]
+If for every \(j\) the value \(\mu_P(I_j)<1\), then the sum would be less than \(n\). Hence, for each \(P\in T\) there is at least one index \(j\) (which may depend on \(P\)) with \(\mu_P(I_j)\ge 1\); that is, every \(P\in T\) is “associated” with at least one \(I_j\) that belongs to \(N(T)\).
+
+Now, suppose toward a contradiction that \(|N(T)|\le |T|-1\). Then all persons in \(T\) would have to “share” at most \(|T|-1\) pieces that they approve. In other words, there is no way to assign to each person a different approved piece, contradicting the fact that every person “earns” a full unit (on average). More formally, one may estimate
+\[
+\sum_{j\in N(T)}\Bigl(\sum_{P\in T} \min\{\mu_P(I_j),\,1\}\Bigr)
+\]
+in two ways. On one hand, since for each \(P\in T\) there is at least one \(j\) with \(\mu_P(I_j)\ge1\) we have
+\[
+\sum_{j\in N(T)}\Bigl(\sum_{P\in T} \min\{\mu_P(I_j),\,1\}\Bigr)\ge |T|.
+\]
+On the other hand, each approved piece \(I_j\) has for every \(P\) at most a contribution \(1\), so that
+\[
+\sum_{j\in N(T)}\Bigl(\sum_{P\in T} \min\{\mu_P(I_j),\,1\}\Bigr)\le \sum_{j\in N(T)}|\,\{P\in T: \mu_P(I_j)\ge1\}|\le |N(T)|\le |T|-1.
+\]
+This is a contradiction. \(\square\)
+
+\medskip
+
+Since Hall’s condition holds, we conclude that there exists a perfect matching in our bipartite graph \(G\). Thus, there is a one-to-one assignment of the \(n\) pieces \(I_1,\dots,I_n\) to the \(n\) persons so that every person \(P\) is assigned a piece \(I_j\) with
+\[
+\mu_P(I_j)\ge1.
+\]
+Now simply give every person \(P\) the cupcakes in the piece \(I_j\) that is assigned to \(P\). This shows that it is indeed possible to distribute the cupcakes so that every person receives cupcakes whose total score (with respect to his own scores) is at least 1.
+
+\medskip
+
+\textbf{Remark.} One may also demonstrate the existence of a “good” partition (and thus a good distribution) by considering the space of all partitions (parameterized, for example, by the positions of the \(n\) cutpoints) and applying suitable fixed-point or KKM-type theorems. Such approaches have been used in several fair-division problems (for example, in the so-called “splitting necklace theorem”). We have chosen here to give a combinatorial proof using Hall’s marriage theorem.
+
+\medskip
+
+\textbf{Conclusion.} Under the assumption that for each person there is some partition of the circle into \(n\) consecutive groups each of value at least 1 (for that person), we have shown by using an averaging argument and Hall’s marriage theorem that one may partition the cupcakes into \(n\) consecutive groups and assign them to the \(n\) people so that every person receives cupcakes of total score at least 1.
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Checkpoint 1 (1 pt) – The solution introduces a bipartite graph whose left part is the set of n people and whose right part is a fixed partition of the cupcakes into n consecutive blocks; edges join a person to every block he values at least 1. This reformulates the problem as a matching question (+1).\n\nCheckpoint 2 (3 pts) – The author tries to prove Hall’s condition for the defined graph, but the argument is incorrect. In the displayed inequality the upper bound ∑_{j∈N(T)} |{P∈T: μ_P(I_j)≥1}| is replaced by |N(T)|, implicitly assuming each block is approved by at most one person, which need not hold. Therefore Hall’s condition is not established and no valid application of Hall’s theorem is given (0 pts).\n\nCheckpoint 3 (3 pts) – No inductive reduction of the problem after obtaining a partial matching is discussed (0 pts).\n\nNo zero-credit items or deductions apply.\n\nSubtotal: 1 → final score 1."
+}
+
+## Feedback
+Model score 1.00 is close to human average 0.50 (J1=0.00, J2=1.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The solution defines a bipartite graph with arbitrary partitions, which is not helpful', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The solution incorrectly argues that in the case of the Hall condition not holding, each partition is connected to a single person.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': "The model redefines the problem to its graph reformulation and explicitly show intention to use Hall's marriage theorem.", 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': "The model does not identify this step and tries to prove Hall's marriage theorem condition holds directly with inequalities, withour trying to reduce the problem to a smaller $n$ using induction.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.5
+
+### judge_1
+0.0
+
+### judge_2
+1.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.5
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.25
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+[
+\textbf{Problem Statement.}
+]
+Let (ABC) be an acute triangle with orthocenter (H).  Let (F) be the foot of the altitude from (C) onto (AB), and let (P) be the reflection of (H) across line (BC).  Suppose that the circumcircle of triangle (AFP) intersects line (BC) again at two distinct points (X) and (Y).  Prove that (C) is the midpoint of the segment (XY).
+
+[
+\textbf{Solution.}
+]
+
+[
+\textbf{1. Setup and Goal.}
+]
+Since (X) and (Y) are the two intersection points of the circumcircle of (\triangle AFP) with the line (BC), the segment (XY) is a chord of the circle through (A,F,P).  We need to show that (C) is the midpoint of this chord; that is,
+[
+CX ;=; CY.
+]
+Equivalently, one may show that (C) is the midpoint of (XY) by proving that the reflection of (X) about (C) coincides with (Y).
+
+[
+\textbf{2. Define the Reflection Point.}
+]
+Let (X') be the reflection of the point (X) about (C).  Concretely, (C) is the midpoint of the segment (XX').  In other words,
+[
+\overrightarrow{CX'} ;=; -,\overrightarrow{CX}
+\quad\Longleftrightarrow\quad
+X' ;=; 2C - X.
+]
+Our aim is to show that (X') also lies on the circle (\Gamma) passing through (A,F,P).  If it does, then (\Gamma) meets line (BC) in exactly two distinct points, (X) and (X').  By the problem statement, those two points of intersection are (X) and (Y).  Hence (X' = Y), and therefore (C) is the midpoint of (XY).
+
+[
+\textbf{3. Show that (X') Lies on the Circle ((AFP)).}
+]
+We must prove that (A, F, P, X') are concyclic.  A convenient way is to show
+[
+\angle AX'F ;=; \angle APF,
+]
+because if two points (X') and (P) subtend the same angle (\angle AF(\cdot)) from the chord (AF,) then (A,F,P,X') lie on the same circle.
+
+Since (X) lies on the circle (\Gamma = (AFP)), we already know
+[
+\angle AXF ;=; \angle APF.
+]
+Thus it suffices to prove
+(\angle AX'F = \angle AXF).
+
+[
+\textbf{4. Angle Chase via Reflection About (C).}
+]
+Reflection about a point (C) in the plane can be viewed as a (180^\circ) rotation around (C).  In particular, for any three points (U,V,W), reflecting (V) to (V') about (C) implies
+[
+\angle UV'W ;\equiv; \angle UVW
+\quad (\text{mod } 180^\circ).
+]
+Applied to our setting, reflecting (X) to (X') about (C) gives
+[
+\angle AX'F ;\equiv; \angle AXF \quad (\text{mod } 180^\circ).
+]
+Hence
+[
+\angle AX'F ;=;\angle AXF
+;=;\angle APF.
+]
+Therefore, (\angle AX'F = \angle APF), which is exactly the cyclicity condition for (A,F,P,X').  Consequently,
+[
+A, F, P, X'
+]
+are concyclic, meaning (X') lies on the same circle (\Gamma) as (A, F, P, X).
+
+[
+\textbf{5. Conclude (X' = Y) and (C) is Midpoint of (XY).}
+]
+Since (\Gamma) meets the line (BC) in exactly the two distinct points (X) and (Y), and we have just shown (X') is another intersection of (\Gamma) with (BC), we must have (X' = Y).  By construction of the reflection,
+[
+C \text{ is the midpoint of } XX'
+;;\Longrightarrow;;
+C \text{ is the midpoint of } XY.
+]
+This completes the proof that (C) is the midpoint of (XY).
+
+[
+\boxed{\text{Hence, }C\text{ bisects the chord }XY\text{, as required.}}
+]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – requires introducing the special point M; the proof never mentions such a point. (+0)\nCheckpoint 2 (4 pts) – depends on establishing that M is the circumcenter of \\triangle AFP. The submitted argument does not discuss M or any equivalent centre, so nothing here is satisfied. (+0)\nCheckpoint 3 (2 pts) – must correctly deduce CX = CY. The proof’s deduction that X’ (the reflection of X in C) lies on the circle (AFP) is wrong: it asserts that reflecting X about C keeps the angle A X F unchanged, which is false (a 180° rotation preserves an angle only when *all* three points are rotated). Hence the proof does not validly show X’ = Y or CX = CY. (+0)\n\nNo zero-credit conditions or deductions apply beyond the failure to meet checkpoints.\n\nSubtotal 0 → final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not construct any useful points. Instead, it chooses an approach using symmetry, but makes mistakes such as stating a wrong general property of symmetries.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution constructs an additional point $X`$ but it does not show promise of reaching a solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The solution incorrectly creates a reflection transformation but somehow fixes 2 points when the transformation is applied.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

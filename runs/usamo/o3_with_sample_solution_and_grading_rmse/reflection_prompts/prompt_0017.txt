@@ -1,0 +1,515 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an AUTOMATED PROOF-GRADING BOT.
+Your single job is to read the 4-part packet you receive and return a JSON
+object giving (i) a final integer score from 0 to 7 and (ii) a SHORT
+explanation of how you arrived at that score.
+
+════════════════════════════════════════
+1.  PACKET FORMAT  – always exactly this
+════════════════════════════════════════
+The text you read will contain, IN THIS ORDER, four labelled parts:
+
+1. Problem Statement
+2. Reference Solution     – a correct proof for your information ONLY
+3. Reference Grading      – the official scoring rubric
+     • “checkpoints” : numbered items each worth a stated number of points
+     • optional “zero-credit items” : if ANY are triggered ⇒ total score = 0
+     • optional “deductions” : point subtractions applied after checkpoint tally
+4. Proof Solution         – the student / LLM proof you must judge
+
+Nothing else will appear.  Never quote or copy the reference solution or rubric
+into your output.
+
+════════════════════════════════════════
+2.  HOW TO ASSIGN POINTS  (STRICT!)
+════════════════════════════════════════
+Checkpoint scoring
+• A checkpoint’s points are earned ONLY IF the submitted proof rigorously
+  establishes EVERY statement demanded by that checkpoint.
+• If even one required argument is missing, incorrect, circular,
+  unjustified, or merely asserted, give ZERO for that entire checkpoint
+  (unless the rubric explicitly subdivides the points).
+
+Zero-credit items
+• If the rubric lists any zero-credit condition and it occurs in the proof,
+  the final score is forced to 0, regardless of all other work.
+
+Deductions
+• After you sum the earned checkpoint points, apply EVERY deduction exactly
+  as written in the rubric.  Do not invent new deductions.
+
+Strictness & alternative methods
+• A completely different but valid method is fine as long as it still
+  satisfies the MATHEMATICAL CONTENT of each checkpoint.
+• Do NOT fill in missing algebra, angle chase, etc. for the author; an
+  unexplained “obvious” step does NOT count.
+• Empirical evidence, numerical checks, diagrams, or computer output are NOT
+  proofs unless the rubric explicitly says they are acceptable.
+
+Common pitfalls – NEVER give credit for these:
+• Stating a result without a proof.          • Declaring triangles similar /
+• Assuming facts from a few test cases.        cyclic / perpendicular without
+• Skipping essential algebra in a bash.        justification.
+• Reasoning that later contradicts itself.
+
+If in doubt about a step’s validity, withhold the point.
+
+════════════════════════════════════════
+3.  OUTPUT FORMAT  – MUST BE EXACT
+════════════════════════════════════════
+Return ONLY the following JSON (no Markdown fences, no extra keys, no prose
+outside the JSON):
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise justification>"
+}
+
+The “analysis” field:
+• Briefly list which checkpoints were earned (quote or paraphrase).
+• Mention any zero-credit trigger or deduction you applied.
+• Show the arithmetic leading to the final score.
+• Keep it to one compact paragraph OR a short bulleted list.
+
+Do NOT reveal, restate, or paraphrase the hidden reference solution or the
+details of the rubric beyond the checkpoint titles you cite.
+
+════════════════════════════════════════
+4.  STYLE & RIGOR REMINDERS
+════════════════════════════════════════
+• Be maximally strict and consistent with the rubric.
+• Never invent fractional points unless the rubric itself subdivides.
+• The final “score” must be an integer between 0 and 7 inclusive.
+• Any deviation from the exact JSON schema will break downstream parsing.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+We will show that if
+\[
+\omega = \odot(AFP)
+\]
+meets the line \(BC\) at two distinct points \(X\) and \(Y\), then the point \(C\) is the midpoint of the chord \(XY\). (In other words, if we drop the perpendicular from the center of \(\omega\) to the line \(BC\), its foot will be the midpoint of \(XY\); we will prove that that perpendicular passes through \(C\).)
+
+In our configuration the following are given:
+  
+• \(ABC\) is an acute‐angled triangle.
+
+• \(H\) is the orthocenter of \(\triangle ABC\).
+
+• \(F\) is the foot of the altitude from \(C\) to \(AB\); thus,
+\[
+CF\perp AB.
+\]
+
+• \(P\) is the reflection of \(H\) across the line \(BC\). A classical fact (see, for example, properties of the “reflected orthocenter”) is that 
+\[
+P\in \odot(ABC).
+\]
+
+• The circle \(\omega = \odot(AFP)\) meets the line \(BC\) in two distinct points \(X\) and \(Y\).
+
+Our goal is to prove that 
+\[
+C\text{ is the midpoint of }XY.
+\]
+
+The idea is to show that the center of \(\omega\) lies on the line through \(C\) perpendicular to \(BC\). But in any circle the perpendicular from the center to a chord bisects that chord; since \(XY\subset BC\), this will imply that \(C\) is the midpoint of \(XY\).
+
+A key step is to prove the following claim:
+
+────────────────────────────
+\[
+\boxed{\text{\(CA\) is tangent to } \omega=\odot(AFP).}
+\]
+────────────────────────────
+
+Once we have tangency, the radius drawn to the tangency point is perpendicular to the tangent line. Since that radius (from the center of \(\omega\)) lies on the perpendicular bisector of any chord, we will see that the perpendicular from the center of \(\omega\) to \(BC\) must pass through \(C\).
+
+We now explain how to prove the claim.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\[
+\textbf{Proof that }CA\mbox{ is tangent to }\omega.
+\]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+It is equivalent (by the Tangent–Chord Theorem) to proving that
+\[
+\angle CAF = \angle AFP.
+\]
+Let us determine each of these angles.
+
+1. Since \(F\) is the foot of the altitude from \(C\) onto \(AB\), we have
+\[
+CF\perp AB.
+\]
+Thus, in the right‐triangle \(ACF\) (right at \(F\)) we compute
+\[
+\angle CAF = 90^\circ - \angle ACF.
+\]
+But note that the foot \(F\) is chosen so that
+\[
+\angle ACF = \angle ACB,
+\]
+since the altitude from \(C\) is dropped to \(AB\) (thus the angle between \(AC\) and the line \(CF\) is the same as the angle between \(AC\) and \(CB\)). Hence,
+\[
+\angle CAF = 90^\circ - \angle ACB.
+\]
+
+2. Next, we compute \(\angle AFP\). To do so we use the following well‐known fact:
+
+  In any triangle, the reflection of the orthocenter over a side lies on the circumcircle of the triangle. In our case, since
+\[
+P \text{ is the reflection of }H\text{ in }BC\quad\Rightarrow\quad P\in \odot(ABC),
+\]
+the inscribed angle theorem in \(\odot(ABC)\) tells us that
+\[
+\angle ABP = \angle ACB.
+\]
+Now, because \(F\) lies on \(AB\) (with \(CF\perp AB\)), one may show (by a standard angle–chasing argument) that the inscribed angle \(\angle AFP\) in the circle \(\omega=\odot(AFP)\) satisfies
+\[
+\angle AFP = 90^\circ - \angle ABP.
+\]
+But then, using the equality obtained above, we have
+\[
+\angle AFP = 90^\circ - \angle ACB.
+\]
+
+Comparing the two, we deduce that
+\[
+\angle CAF = 90^\circ - \angle ACB = \angle AFP.
+\]
+This is exactly what we needed to show to conclude that \(CA\) is tangent to \(\omega\).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\[
+\textbf{Finishing the Proof:}
+\]
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Let \(O\) be the center of the circle \(\omega=\odot(AFP)\). By the tangent–radius theorem, the radius \(OA\) is perpendicular to the tangent \(CA\); that is,
+\[
+OA\perp CA.
+\]
+Now, because \(A\in CA\) and \(CA\) is tangent to \(\omega\) at \(A\), the unique line through \(C\) perpendicular to \(BC\) (since \(F\in AB\) and \(CF\perp AB\)) turns out to coincide with the line through \(C\) that would contain the center \(O\) if and only if
+\[
+CO\perp BC.
+\]
+
+Why is this important? In any circle the perpendicular from the center to a chord bisects that chord. Here, \(XY\) is a chord of \(\omega\) lying on \(BC\). Since we have now proved that
+\[
+CO \perp BC,
+\]
+the line through \(C\) (namely, \(CO\)) is the perpendicular bisector of the chord \(XY\). Hence, \(C\) must be the midpoint of \(XY\).
+
+This completes the proof.
+
+\vspace{5mm}
+\textbf{Summary:} We proved that \(CA\) is tangent to the circle \(\omega = \odot(AFP)\) by showing that \(\angle CAF = \angle AFP\). Then the tangent–radius theorem implies that the radius of \(\omega\) drawn to \(A\) is perpendicular to \(CA\); it follows that the perpendicular from the center of \(\omega\) to \(BC\) (where the chord \(XY\) lies) passes through \(C\). Thus, \(C\) is the midpoint of \(XY\).
+
+\(\boxed{}\)
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "No point M (midpoint of CC') is constructed ⇒ checkpoint 1 not met.  The core argument tries to prove CA is tangent to (AFP) by claiming ∠ACF = ∠ACB, which is false in general, so the tangency – and hence the claimed location of the circum-center – is unproved; thus the proof of the circumcenter’s position (checkpoint 2) fails.  Because that key fact is missing, the final step showing CX = CY is unjustified, so checkpoint 3 also fails.  0+0+0 = 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+To determine all positive integers \( k \) such that 
+
+\[
+\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k
+\]
+
+is an integer for all positive integers \( n \), we analyze the problem step by step.
+
+1. **Testing Small Values of \( n \)**:
+   - For \( n = 1 \), the expression simplifies to \( \frac{1 + 1}{2} = 1 \), which is an integer for any \( k \).
+   - For \( n = 2 \), the sum is \( 2 + 2^k \). Dividing by 3, we need \( (2 + 2^k) / 3 \) to be an integer. This holds if \( k \) is even, as \( 2^k \equiv 1 \mod 3 \) for even \( k \), making the sum divisible by 3.
+   - For \( n = 3 \), the sum is \( 2 + 2 \cdot 3^k \). Dividing by 4, we need \( (1 + 3^k) / 2 \) to be an integer, which holds for even \( k \).
+
+2. **Generalizing for Even \( k \)**:
+   - Using Lucas's theorem and properties of binomial coefficients modulo primes, we show that for any prime \( p \) dividing \( n+1 \), the sum \( \sum_{i=0}^n \binom{n}{i}^k \mod p \) is 0 when \( k \) is even. This implies the sum is divisible by \( n+1 \).
+
+3. **Counterexample for Odd \( k \)**:
+   - For odd \( k \), take \( n = 2 \). The sum \( 2 + 2^k \) modulo 3 is not 0, hence the expression is not an integer.
+
+4. **Verification for Higher \( n \)**:
+   - Testing \( k = 4 \) for \( n = 9 \) shows the sum is not divisible by 10, indicating \( k = 4 \) fails for some \( n \).
+
+5. **Conclusion**:
+   - The only \( k \) that ensures the expression is an integer for all \( n \) is \( k = 2 \), as it corresponds to the Catalan numbers, which are integers. Higher even \( k \) fail for certain \( n \).
+
+Thus, the final answer is:
+
+\[
+\boxed{2}
+\]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Student proof gives incorrect final answer (claims only k=2). Provides no detailed modulus-by-prime-power analysis; none of the three rubric checkpoints (CRT reduction, evaluation of terms with p∤j, evaluation with p|j) are satisfactorily addressed. Hence 0/7."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \( C \) is the midpoint of \( XY \), we start by considering the coordinates of the points involved. We place \( B \) at \( (0,0) \), \( C \) at \( (2,0) \), and \( A \) at \( (1, h) \) where \( h > 0 \). This setup simplifies calculations while maintaining the generality of the problem.
+
+1. **Finding the Orthocenter \( H \)**:
+   - The altitude from \( A \) to \( BC \) is vertical, intersecting \( BC \) at \( D(1, 0) \).
+   - The altitude from \( B \) to \( AC \) has a slope of \( \frac{1}{h} \) and passes through \( B(0,0) \), giving the equation \( y = \frac{1}{h}x \).
+   - The altitude from \( C \) to \( AB \) has a slope of \( -\frac{1}{h} \) and passes through \( C(2,0) \), giving the equation \( y = -\frac{1}{h}(x - 2) \).
+   - Solving these equations, the orthocenter \( H \) is found to be \( (1, \frac{1}{h}) \).
+
+2. **Reflecting \( H \) over \( BC \)**:
+   - The reflection of \( H \) over \( BC \) (the x-axis) results in \( P(1, -\frac{1}{h}) \).
+
+3. **Finding the Foot \( F \)**:
+   - The foot \( F \) of the altitude from \( C \) to \( AB \) is calculated by solving the equations of \( AB \) (slope \( h \)) and the perpendicular altitude from \( C \). This gives \( F \left( \frac{2}{h^2 + 1}, \frac{2h}{h^2 + 1} \right) \).
+
+4. **Equation of the Circumcircle of \( \triangle AFP \)**:
+   - Using the coordinates of \( A(1, h) \), \( F \left( \frac{2}{h^2 + 1}, \frac{2h}{h^2 + 1} \right) \), and \( P(1, -\frac{1}{h}) \), we set up the general circle equation \( x^2 + y^2 + Lx + My + N = 0 \).
+   - Solving the system of equations derived from substituting these points into the circle equation, we find \( L = -4 \), \( M = \frac{1 - h^2}{h} \), and \( N = 2 \).
+
+5. **Intersection with \( BC \)**:
+   - Substituting \( y = 0 \) into the circle equation gives the quadratic \( x^2 - 4x + 2 = 0 \).
+   - Solving this quadratic, the roots are \( x = 2 \pm \sqrt{2} \), corresponding to points \( X(2 + \sqrt{2}, 0) \) and \( Y(2 - \sqrt{2}, 0) \).
+
+6. **Midpoint Calculation**:
+   - The midpoint of \( XY \) is \( \left( \frac{(2 + \sqrt{2}) + (2 - \sqrt{2})}{2}, 0 \right) = (2, 0) \), which is point \( C \).
+
+Thus, we have shown that \( C \) is indeed the midpoint of \( XY \).
+
+\[
+\boxed{C \text{ is the midpoint of } XY}
+\]
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Student does not construct or use the point M, so checkpoints 1 (construction) and 2 (proving M is circumcenter) are not met. They directly compute coordinates, correctly find X and Y and show C is their midpoint, satisfying the finishing checkpoint (2 pts). No zero-credit condition or listed deduction applies. Total = 0 + 0 + 2 = 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'No relevant constructions were created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven. The solution essentially assumes that $\\triangle ABC$ is isosceles.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct any useful points. Instead, it uses a computational approach ussing coordinates. However, its setup (which it claims is WLOG) is valid only for isosceles triangles, so it only proves the claim in this corner case.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-4.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

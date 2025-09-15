@@ -1,0 +1,11 @@
+{
+    "eval_response_text": "{\n  \"score\": 2,\n  \"analysis\": \"\u2022 Checkpoint \u201cAdditional construction\u201d: the student never introduces the points C\u2032 or M (midpoint of CC\u2032); 0/1.\\n\u2022 Checkpoint \u201cProves that M is the circumcenter of \u25b3AFP\u201d: this whole line of reasoning is absent (the proof proceeds by coordinates instead); 0/4.\\n\u2022 Checkpoint \u201cFinishing \u2013 shows CX = CY\u201d: the coordinate solution obtains the quadratic x\u00b2 \u2212 2cx + ac = 0 for the intersections with BC, whose root-sum 2c yields midpoint x-coordinate c, coinciding with C. Hence it correctly proves CX = CY; 2/2.\\n\u2022 No zero-credit conditions triggered and no rubric deductions apply.\\nTotal: 0 + 0 + 2 = 2, so the final score is 2/7.\"\n}",
+    "eval_response_json": {
+        "score": 2,
+        "analysis": "\u2022 Checkpoint \u201cAdditional construction\u201d: the student never introduces the points C\u2032 or M (midpoint of CC\u2032); 0/1.\n\u2022 Checkpoint \u201cProves that M is the circumcenter of \u25b3AFP\u201d: this whole line of reasoning is absent (the proof proceeds by coordinates instead); 0/4.\n\u2022 Checkpoint \u201cFinishing \u2013 shows CX = CY\u201d: the coordinate solution obtains the quadratic x\u00b2 \u2212 2cx + ac = 0 for the intersections with BC, whose root-sum 2c yields midpoint x-coordinate c, coinciding with C. Hence it correctly proves CX = CY; 2/2.\n\u2022 No zero-credit conditions triggered and no rubric deductions apply.\nTotal: 0 + 0 + 2 = 2, so the final score is 2/7."
+    },
+    "gold_score": 0.0,
+    "model_score": 2.0,
+    "abs_error": 2.0,
+    "squared_error": 4.0
+}

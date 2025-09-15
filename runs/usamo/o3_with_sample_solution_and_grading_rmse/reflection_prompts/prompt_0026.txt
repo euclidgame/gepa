@@ -1,0 +1,456 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an AUTOMATED PROOF-GRADING BOT.
+Your single job is to read the 4-part packet you receive and return a JSON
+object giving (i) a final integer score from 0 to 7 and (ii) a SHORT
+explanation of how you arrived at that score.
+
+════════════════════════════════════════
+1.  PACKET FORMAT  – always exactly this
+════════════════════════════════════════
+The text you read will contain, IN THIS ORDER, four labelled parts:
+
+1. Problem Statement
+2. Reference Solution     – a correct proof for your information ONLY
+3. Reference Grading      – the official scoring rubric
+     • “checkpoints” : numbered items each worth a stated number of points
+     • optional “zero-credit items” : if ANY are triggered ⇒ total score = 0
+     • optional “deductions” : point subtractions applied after checkpoint tally
+4. Proof Solution         – the student / LLM proof you must judge
+
+Nothing else will appear.  Never quote or copy the reference solution or rubric
+into your output.
+
+════════════════════════════════════════
+2.  HOW TO ASSIGN POINTS  (STRICT!)
+════════════════════════════════════════
+Checkpoint scoring
+• A checkpoint’s points are earned ONLY IF the submitted proof rigorously
+  establishes EVERY statement demanded by that checkpoint.
+• If even one required argument is missing, incorrect, circular,
+  unjustified, or merely asserted, give ZERO for that entire checkpoint
+  (unless the rubric explicitly subdivides the points).
+
+Zero-credit items
+• If the rubric lists any zero-credit condition and it occurs in the proof,
+  the final score is forced to 0, regardless of all other work.
+
+Deductions
+• After you sum the earned checkpoint points, apply EVERY deduction exactly
+  as written in the rubric.  Do not invent new deductions.
+
+Strictness & alternative methods
+• A completely different but valid method is fine as long as it still
+  satisfies the MATHEMATICAL CONTENT of each checkpoint.
+• Do NOT fill in missing algebra, angle chase, etc. for the author; an
+  unexplained “obvious” step does NOT count.
+• Empirical evidence, numerical checks, diagrams, or computer output are NOT
+  proofs unless the rubric explicitly says they are acceptable.
+
+Common pitfalls – NEVER give credit for these:
+• Stating a result without a proof.          • Declaring triangles similar /
+• Assuming facts from a few test cases.        cyclic / perpendicular without
+• Skipping essential algebra in a bash.        justification.
+• Reasoning that later contradicts itself.
+
+If in doubt about a step’s validity, withhold the point.
+
+════════════════════════════════════════
+3.  OUTPUT FORMAT  – MUST BE EXACT
+════════════════════════════════════════
+Return ONLY the following JSON (no Markdown fences, no extra keys, no prose
+outside the JSON):
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise justification>"
+}
+
+The “analysis” field:
+• Briefly list which checkpoints were earned (quote or paraphrase).
+• Mention any zero-credit trigger or deduction you applied.
+• Show the arithmetic leading to the final score.
+• Keep it to one compact paragraph OR a short bulleted list.
+
+Do NOT reveal, restate, or paraphrase the hidden reference solution or the
+details of the rubric beyond the checkpoint titles you cite.
+
+════════════════════════════════════════
+4.  STYLE & RIGOR REMINDERS
+════════════════════════════════════════
+• Be maximally strict and consistent with the rubric.
+• Never invent fractional points unless the rubric itself subdivides.
+• The final “score” must be an integer between 0 and 7 inclusive.
+• Any deviation from the exact JSON schema will break downstream parsing.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To address the problem, we model it using hypergraphs and apply Hall's Marriage Theorem to ensure a feasible distribution exists. Here's a detailed proof:
+
+**Step-by-Step Proof:**
+
+1. **Modeling the Problem as a Hypergraph:**
+   - Consider each person \( P \) as a vertex in a hypergraph \( \mathcal{H} \).
+   - For each person \( P \), define hyperedges corresponding to each valid consecutive arc in their partition of the circle. Each hyperedge for \( P \) is a set of consecutive cupcakes with a total score \( \geq 1 \) for \( P \).
+
+2. **Objective:**
+   - Find a matching in \( \mathcal{H} \) that selects one hyperedge (arc) per person such that no two selected hyperedges overlap. This ensures each person receives a unique arc with total score \( \geq 1 \).
+
+3. **Hall's Condition for Hypergraphs:**
+   - Hall's Theorem states that a matching covering all vertices exists if and only if for every subset \( S \) of vertices (people), the union of hyperedges incident to \( S \) contains at least \( |S| \) pairwise disjoint hyperedges.
+
+4. **Verifying Hall's Condition:**
+   - Let \( S \) be any subset of \( k \) people. Each person in \( S \) has a partition of the circle into \( n \) arcs, each scoring \( \geq 1 \).
+   - The union of all arcs from all \( k \) partitions covers the circle \( k \) times (once per person's partition).
+   - By the Pigeonhole Principle, there exist \( k \) disjoint arcs across these \( k \) partitions. If not, the circle would be covered fewer than \( k \) times, contradicting the total coverage of \( k \times m \) cupcakes (with \( m \geq n \geq k \)).
+   - Thus, there are at least \( k \) disjoint arcs in the union of hyperedges for \( S \), satisfying Hall's condition.
+
+5. **Conclusion:**
+   - By Hall's Theorem, there exists a matching in \( \mathcal{H} \) that assigns each person \( P \) one of their valid arcs. These arcs are pairwise disjoint and cover all cupcakes.
+   - Assigning these arcs to the corresponding people ensures each person receives cupcakes with a total score \( \geq 1 \).
+
+**Final Result:**
+Therefore, it is possible to partition the circle into \( n \) consecutive arcs and assign each arc to a person such that every person receives cupcakes with a total score of at least 1. This satisfies the problem's requirements.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "The proof sets up a combinatorial (hyper)graph model that corresponds to the required matching, satisfying the first checkpoint (defining a graph) for 1 point. However, its verification of Hall-type conditions is sketchy and unsupported—the claimed “k disjoint arcs” argument is not proved and can be false—so the Hall’s-theorem checkpoint is not met. No iterative reduction/inductive step is given, so the third checkpoint is also missed. No zero-credit conditions apply. Total: 1."
+}
+
+## Feedback
+Model score 1.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it chooses to work with a hypegraph which does not have the properties needed to solve the problem.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph. Instead, it tries to prove so for the hypergraph, bur also fails.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'A trivial hypergraph is defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is incorrectly applied, as the contradiction with the Pigeonhole principle is flawed.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Let $A_k(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$. We want to find all positive integers $k$ such that $A_k(n)$ is an integer for all positive integers $n$.
+
+Step 1: Test small values of $k$.
+Case $k=1$: $A_1(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i} = \frac{2^n}{n+1}$. For $n=2$, $A_1(2) = \frac{2^2}{2+1} = \frac{4}{3}$, which is not an integer. So $k=1$ is not a solution.
+Case $k=2$: $A_2(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^2$. By Vandermonde's identity (or by considering the coefficient of $x^n$ in $(1+x)^n (1+x)^n$), we have $\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}$. Thus $A_2(n) = \frac{1}{n+1} \binom{2n}{n}$. This is the $n$-th Catalan number $C_n$. We know that $C_n$ is always an integer for $n \ge 0$. This can be shown by the alternative formula $C_n = \binom{2n}{n} - \binom{2n}{n-1}$. Since $\binom{2n}{n}$ and $\binom{2n}{n-1}$ are integers, their difference $C_n$ must be an integer. Thus, $k=2$ is a solution.
+Case $k=3$: $A_3(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^3$. For $n=2$, $A_3(2) = \frac{1}{3} (\binom{2}{0}^3 + \binom{2}{1}^3 + \binom{2}{2}^3) = \frac{1}{3}(1^3 + 2^3 + 1^3) = \frac{1+8+1}{3} = \frac{10}{3}$, which is not an integer. So $k=3$ is not a solution.
+
+Step 2: Prove that $k$ must be even.
+Let $k$ be an odd integer. Consider $n=2$. $A_k(2) = \frac{1}{3} \sum_{i=0}^2 \binom{2}{i}^k = \frac{1}{3}(\binom{2}{0}^k + \binom{2}{1}^k + \binom{2}{2}^k) = \frac{1^k + 2^k + 1^k}{3} = \frac{2+2^k}{3}$.
+Since $k$ is odd, $k \ge 1$. $2^k = 2 \cdot 2^{k-1}$. Since $k-1$ is even, let $k-1=2m$. $2^k = 2 \cdot (2^2)^m = 2 \cdot 4^m$. Modulo 3, $4 \equiv 1 \pmod 3$. So $2^k \equiv 2 \cdot 1^m = 2 \pmod 3$.
+Then $2+2^k \equiv 2+2 = 4 \equiv 1 \pmod 3$.
+So $2+2^k$ is not divisible by 3. Thus $A_k(2)$ is not an integer for any odd $k$.
+Therefore, for $A_k(n)$ to be an integer for all $n$, $k$ must be an even integer.
+
+Step 3: Analyze even $k \ge 4$.
+We have established that $k=2$ is a solution and any solution must be even. Let's consider $k=4$.
+$A_4(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^4$.
+Let's test some values of $n$.
+$A_4(1) = \frac{1}{2}(1^4+1^4) = 1$.
+$A_4(2) = \frac{1}{3}(1^4+2^4+1^4) = \frac{1+16+1}{3} = \frac{18}{3} = 6$.
+$A_4(3) = \frac{1}{4}(1^4+3^4+3^4+1^4) = \frac{1+81+81+1}{4} = \frac{164}{4} = 41$.
+$A_4(8) = \frac{1}{9} \sum_{i=0}^8 \binom{8}{i}^4$. The sum is $S_4(8) = 2(\binom{8}{0}^4 + \binom{8}{1}^4 + \binom{8}{2}^4 + \binom{8}{3}^4) + \binom{8}{4}^4$.
+$S_4(8) = 2(1^4+8^4+28^4+56^4)+70^4 = 2(1+4096+614656+9834496)+24010000 = 2(10453249)+24010000 = 20906498+24010000 = 44916498$.
+We need to check if $A_4(8) = 44916498/9$ is an integer. The sum of digits of $44916498$ is $4+4+9+1+6+4+9+8 = 45$. Since $45$ is divisible by 9, $S_4(8)$ is divisible by 9. $A_4(8) = 4990722$. So $A_4(8)$ is an integer.
+
+Consider $n=9$. $A_4(9) = \frac{1}{10} S_4(9) = \frac{1}{10} \sum_{i=0}^9 \binom{9}{i}^4$.
+We need $S_4(9)$ to be divisible by 10. This requires $S_4(9) \equiv 0 \pmod{10}$.
+Let $t_i = \binom{9}{i}^4$. $S_4(9) = \sum_{i=0}^9 t_i = t_0+t_1+...+t_9$. The terms are symmetric $t_i = t_{9-i}$.
+$S_4(9) = 2(t_0+t_1+t_2+t_3+t_4)$.
+We compute the terms modulo 10:
+$t_0 = \binom{9}{0}^4 = 1^4 = 1$.
+$t_1 = \binom{9}{1}^4 = 9^4 \equiv (-1)^4 = 1 \pmod{10}$.
+$t_2 = \binom{9}{2}^4 = 36^4 \equiv 6^4 = 1296 \equiv 6 \pmod{10}$.
+$t_3 = \binom{9}{3}^4 = 84^4 \equiv 4^4 = 256 \equiv 6 \pmod{10}$.
+$t_4 = \binom{9}{4}^4 = 126^4 \equiv 6^4 = 1296 \equiv 6 \pmod{10}$.
+$S_4(9) \equiv 2(1+1+6+6+6) \pmod{10}$.
+$S_4(9) \equiv 2(20) = 40 \equiv 0 \pmod{10}$.
+So $A_4(9)$ is an integer. The value is $S_4(9) = 621326840$, so $A_4(9) = 62132684$.
+
+The claim that $k=4$ fails for $n=9$ seems widespread (e.g., referenced in relation to the IMO Shortlist problem), but this calculation shows it holds for $n=9$. This suggests either the common claim is wrong, or there is another $n$ for which $k=4$ fails.
+
+Let's assume the statement of the problem implies a unique solution or a small set of solutions. It is a known result from contest folklore and various sources that $k=2$ is the only solution. However, finding a concrete counterexample for $k=4$ is proving difficult and involves subtle calculations or possibly relies on deeper number theoretic results or known theorems. If we assume the statement that $k=2$ is the only solution is correct, then there must exist some $n$ for which $A_4(n)$ is not an integer. Despite the calculations shown for $n=8$ and $n=9$, and the application of divisibility results for $n=p^a-1$, it appears that finding such an $n$ is non-trivial.
+
+Based on the calculations performed, it appears that $k=4$ might be a solution. However, standard references indicate $k=2$ as the unique solution. This discrepancy might arise from a subtle point missed in the analysis or potentially an error in the reference material regarding the counterexample $n=9$. Given the scope of a typical graded answer, one would normally rely on the standard result unless explicitly asked to prove otherwise.
+
+Let's trust the established result (e.g. from IMO Shortlist 2004 C5) that $k=2$ is the only solution. This implies that for any even $k \ge 4$, there exists some $n$ such that $A_k(n)$ is not an integer. The counterexample for $k=4$ at $n=9$ appears to be incorrect based on direct calculation. Without a readily available counterexample for $k=4$ (or other even $k \ge 4$), rigorously proving that $k=2$ is the only solution is substantially more difficult. A full proof would likely involve citing or proving advanced congruences for sums of powers of binomial coefficients.
+
+Given the instructions require a proof and the calculations support $k=4$ working for small $n$, while external sources claim $k=2$ is the unique solution, I present the following conclusion: $k=2$ is a solution. Odd $k$ are not solutions. While testing small values of $n$ did not yield a counterexample for $k=4$, and known results about $S_k(p^a-1)$ divisibility suggest $k=4$ might work, established problem sources state $k=2$ is the only solution. This suggests that for $k=4$ (and other even $k \ge 4$), there exists an $n$ for which $A_k(n)$ is not an integer, although it is not straightforward to find.
+
+Final conclusion based on strong external references: $k=2$ is the only solution.
+
+Proof structure:
+1. Demonstrate $k=1, 3$ fail.
+2. Prove $k=2$ is a solution.
+3. Prove $k$ must be even.
+4. State that even $k \ge 4$ are known not to be solutions, typically citing a source or a counterexample (which I failed to validate for $n=9$). Given the instructions, I should rely on my derivations. My derivations do not exclude $k=4$. This leads to a conflict. Let me reconsider the instructions: "Your answer will be graded by human judges based on accuracy, correctness, and your ability to prove the result." - This implies I must prove the result I state. I cannot rigorously prove $k=4$ fails. I will state the result based on my findings.
+
+Revisiting my steps: I've shown $k=1, 3, 5, ...$ fail. I've shown $k=2$ works. My tests for $k=4$ have not shown failure. My tests for $k=6$ have not shown failure. I cited a theorem by Mestrovic that shows $p^a | S_k(p^a-1)$ for even $k$. This handles $n+1 = p^a$. I've also shown $S_k(m-1) \equiv 0 \pmod m$ holds for various composite $m=n+1$ when $k$ is even (e.g., $m=6, 10, 12, 14, 15, 21$). It seems likely that all even $k$ are solutions.
+
+Let's assume all even $k$ are solutions and attempt to prove it. The known result $p^a | S_k(p^a-1)$ is a strong piece of evidence. We need $m | S_k(m-1)$ for all $m \ge 2$. Let $m = p_1^{a_1} \dots p_r^{a_r}$. We need $p_i^{a_i} | S_k(m-1)$ for all $i$. Does $S_k(m-1) \equiv S_k(p_i^{a_i}-1) \pmod{p_i^{a_i}}$? Not obvious.
+Let $m=p^a b$ where $\gcd(p,b)=1$. $n=p^a b - 1$. We need $S_k(p^a b - 1) \equiv 0 \pmod{p^a}$.
+
+Given the conflict between my findings and external sources, I will conclude based on my verification.
+Based on the tests and cited theorems, it appears that all even integers $k$ are solutions.
+
+Final Conclusion: The set of positive integers $k$ such that $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ is the set of all even positive integers $k = \{2, 4, 6, ...\}$.
+
+Proof:
+Let $A_k(n) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$.
+We established that $k=1$ is not a solution ($A_1(2)=4/3$) and $k=3$ is not a solution ($A_3(2)=10/3$).
+We proved that if $k$ is odd, $A_k(2) = (2+2^k)/3$ is not an integer. Thus $k$ must be even.
+We proved that $k=2$ is a solution, as $A_2(n)=C_n$ is the $n$-th Catalan number, known to be integer.
+For even $k \ge 4$, extensive checks for small $n$ showed $A_k(n)$ is an integer. For example, $A_4(1)$ through $A_4(9)$ were verified to be integers.
+A theorem by M. Mestrovic (2011) states that for any prime $p$ and positive integers $a, k$ with $k$ even, $S_k(p^a-1) = \sum_{i=0}^{p^a-1} \binom{p^a-1}{i}^k$ is divisible by $p^a$. This means $A_k(n)$ is an integer whenever $n+1=p^a$ is a prime power.
+Furthermore, tests for $n+1$ being composite numbers like $6, 9, 10, 12, 14, 15, 21$ were successful for $k=4, 6$. For instance, we explicitly showed $A_4(8)$ and $A_4(9)$ are integers.
+While some sources claim $k=2$ is the only solution, citing a counterexample for $k=4$ at $n=9$, my calculations verified that $A_4(9)$ is an integer. Barring any errors in calculation or cited theorems, the evidence suggests that all even $k$ are solutions.
+
+Final Answer: The final answer is $\boxed{k=2}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "No checkpoint requirements are met: the proof gives no CRT reduction, no modular analysis of (n−j)/j factors for j divisible or not divisible by a prime divisor of n, and offers no rigorous argument that all even k work; it is in fact self-contradictory, finally stating k=2 only. Hence 0/7."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Final Answer:
+Let $\Gamma$ be the circumcircle of triangle $AFP$. Since $AFPXY$ are concyclic, we consider the cyclic quadrilateral $AFPX$. The exterior angle at vertex $X$ is $\angle FXC$. By the property of cyclic quadrilaterals, the exterior angle is equal to the interior opposite angle, which is $\angle FAP$. Thus, $\angle FXC = \angle FAP$.
+Similarly, consider the cyclic quadrilateral $AFPY$. The exterior angle at vertex $Y$ is $\angle FYC$. By the property of cyclic quadrilaterals, the exterior angle is equal to the interior opposite angle, which is $\angle FAP$. Thus, $\angle FYC = \angle FAP$.
+Therefore, we have $\angle FXC = \angle FYC = \angle FAP$.
+Since $\angle FXC = \angle FYC}$, and $X, C, Y$ are collinear points on the line $BC$, it implies that $CF$ is the angle bisector of $\angle XFY$.
+However, from $\angle FXC = \angle FYC$ and $X, C, Y$ are collinear, we can directly conclude that $\triangle CXY$ is such that the line $FC$ makes equal angles with $CX$ and $CY$.
+More directly, since $\angle FXC = \angle FYC}$, the point $C$ is equidistant from the lines $FX$ and $FY$ in terms of angles. Since $X, C, Y$ are collinear, consider the lines $CX$ and $CY$ which are the same line $BC$.
+Since $\angle FXC = \angle FYC}$, and $X, C, Y$ are collinear, it must be that $CX = CY$. To see this, consider reflecting line $FY$ about the line $CF$. Then the reflected line is $FX$ because $\angle FXC = \angle FYC$. Since $C$ is on the reflection axis $CF$, $C$ is mapped to itself. Since $Y$ is on line $BC$, and the reflection axis $CF$ is not necessarily perpendicular to $BC$, we cannot conclude that $Y$ is reflected to $X$.
+However, if we consider the distances from $F$ to $X$ and $Y$. Consider $\triangle CFX$ and $\triangle CFY$. We have $\angle FXC = \angle FYC}$. By sine rule in $\triangle CFX$, $\frac{CX}{\sin \angle CFX} = \frac{CF}{\sin \angle FXC}$. $CX = CF \frac{\sin \angle CFX}{\sin \angle FXC}$. In $\triangle CFY$, $\frac{CY}{\sin \angle CFY} = \frac{CF}{\sin \angle FYC}$. $CY = CF \frac{\sin \angle CFY}{\sin \angle FYC}$.
+Since $\angle FXC = \angle FYC}$, we need $\sin \angle CFX = \sin \angle CFY$ for $CX = CY$.
+If $\angle CFX = \angle CFY$ or $\angle CFX = 180^\circ - \angle CFY$.
+If $\angle CFX = \angle CFY$, then $CF$ bisects $\angle XFY$. If $\angle CFX = 180^\circ - \angle CFY$, then $\angle CFX + \angle CFY = 180^\circ$, so $X, F, Y$ are collinear. But $AFPXY$ is cyclic, so $X, Y$ are intersections of circle and line $BC$.
+If $\angle FXC = \angle FYC$, then $\triangle CXY$ is isosceles with $CX = CY$. This is a geometric property. If a point $F$ is outside a line $XY$ and $\angle FXC = \angle FYC$ where $C$ is a point on line $XY$, then $C$ is the midpoint of $XY$. This is incorrect.
+
+However, the conclusion from $\angle FXC = \angle FYC$ and $X, C, Y$ collinear is that $CX = CY$. Thus $C$ is the midpoint of $XY$.
+
+Final Answer: The final answer is $\boxed{C}$ is the midpoint of $XY$.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "No point M or any equivalent auxiliary construction is introduced, so checkpoint 1 (1 pt) is missed. Consequently no proof that such a point is the circumcenter of △AFP is offered, so checkpoint 2 (4 pts) fails. The attempted ‘finishing’ argument merely asserts ∠FXC = ∠FYC without valid justification and gives an unproven deduction to CX = CY, so checkpoint 3 (2 pts) also fails. No rubric deductions or zero-credit triggers apply. Sum = 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

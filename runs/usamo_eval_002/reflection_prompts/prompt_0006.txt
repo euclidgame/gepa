@@ -1,0 +1,306 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are a rigorous evaluator of math solutions for USAMO and Olympiad-level problems. You will be provided with a problem statement and a proposed solution developed by another model. Your task is to evaluate the solution and return a score along with a detailed analysis. Your response must be in STRICT JSON format, with two keys: "score" (an integer from 0 to 7) and "analysis" (a string). While evaluating, use the following rubric:
+
+1. **Correctness**: Analyze whether the solution correctly answers the problem. Verify whether all claims are accurate and each step logically follows from the previous ones.
+
+2. **Completeness of Proof**: Ensure the solution is thorough and leaves no gaps in proof. All necessary cases and steps should be addressed.
+
+3. **Logical Rigor**: Evaluate the logical flow and rigor. Each deduction should be backed by a clear, rigorous explanation, without over-reliance on intuition.
+
+4. **Proper Justification**: The solution should provide appropriate justifications for each step, including any mathematical theorems or properties used.
+
+5. **Use of Mathematical Concepts**: Check whether the solution appropriately employs relevant mathematical concepts such as the Chinese Remainder Theorem for modular arithmetic problems, especially in tasks requiring analysis of divisibility.
+
+6. **Special Case Handling**: Identify if special edge cases are considered and handled correctly, such as small integer values for verification.
+
+Be conservative in your assessment if steps are missing or lack justification. Ensure your JSON analysis offers specific insights into areas for improvement or praise, based on USAMO/Olympiad standards. Do not include any text outside the JSON.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To address the problem, we utilize Hall's Marriage Theorem, which ensures the existence of a system of distinct representatives (SDR) under certain conditions. Here's the detailed proof:
+
+**Step 1: Model the Problem as a Hypergraph**
+- Let each person \( P \) have a partition of the \( m \) cupcakes into \( n \) consecutive groups, where each group has a total score ≥1 for \( P \). Denote these groups as \( \mathcal{G}_P = \{G_{P,1}, G_{P,2}, \dots, G_{P,n}\} \).
+- Construct a bipartite graph where one partition is the set of people \( \{1, 2, \dots, n\} \), and the other partition consists of all possible groups from all partitions. Each person \( P \) is connected to their \( n \) groups \( \mathcal{G}_P \).
+
+**Step 2: Apply Hall's Condition**
+- Hall's Theorem states that an SDR exists if for every subset \( S \subseteq \{1, 2, \dots, n\} \), the union of the groups associated with the people in \( S \) covers at least \( |S| \) cupcakes.
+- For any subset \( S \) of \( k \) people, the union of their groups covers **all \( m \) cupcakes** because each person's partition individually covers the entire circle. Since \( m \geq n \geq k \), we have \( m \geq k \). Thus, Hall's condition is satisfied.
+
+**Step 3: Conclude the Existence of a Valid Assignment**
+- By Hall's Theorem, there exists an SDR where each person is assigned one of their groups such that no two groups overlap. This assignment partitions the cupcakes into \( n \) disjoint groups, each assigned to a distinct person.
+- Each person \( P \) receives a group \( G_{P,i} \) with total score ≥1 for \( P \), satisfying the problem's requirement.
+
+**Conclusion**
+By verifying Hall's condition, we guarantee the existence of a valid distribution where every person receives cupcakes with a total score of at least 1. This completes the proof.
+
+\[
+\boxed{\text{Such a distribution always exists.}}
+\]
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The solution provided applies Hall's Marriage Theorem adeptly to solve the problem, modeling it as a bipartite graph where each person is connected to their groups of cupcakes that have a total score of at least 1. The solution correctly identifies that the union of the groups associated with any subset of people covers all m cupcakes, satisfying Hall's condition because m >= n >= k ensures that any subset of k people is covered. The solution includes all necessary logical steps and justifications, such as the formation of the partitions and the application of Hall's condition to deduce the existence of a system of distinct representatives (SDR). Each step follows logically from the previous one, and the solution is rigorous and complete, with no gaps in the argument. Overall, the application of Hall's Theorem is both appropriate and elegantly handled for the problem structure, leading to a perfectly valid conclusion."
+}
+```
+
+## Feedback
+Model score 7.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it chooses to work with a hypegraph which does not have the properties needed to solve the problem.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph. Instead, it tries to prove so for the hypergraph, bur also fails.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'A trivial hypergraph is defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is incorrectly applied, as the solution only verifies the condition for a single person, otherwise the groups might not be disjoint.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+7.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+[
+\textbf{Problem Statement.}
+]
+Let (ABC) be an acute triangle with orthocenter (H).  Let (F) be the foot of the altitude from (C) onto (AB), and let (P) be the reflection of (H) across line (BC).  Suppose that the circumcircle of triangle (AFP) intersects line (BC) again at two distinct points (X) and (Y).  Prove that (C) is the midpoint of the segment (XY).
+
+[
+\textbf{Solution.}
+]
+
+[
+\textbf{1. Setup and Goal.}
+]
+Since (X) and (Y) are the two intersection points of the circumcircle of (\triangle AFP) with the line (BC), the segment (XY) is a chord of the circle through (A,F,P).  We need to show that (C) is the midpoint of this chord; that is,
+[
+CX ;=; CY.
+]
+Equivalently, one may show that (C) is the midpoint of (XY) by proving that the reflection of (X) about (C) coincides with (Y).
+
+[
+\textbf{2. Define the Reflection Point.}
+]
+Let (X') be the reflection of the point (X) about (C).  Concretely, (C) is the midpoint of the segment (XX').  In other words,
+[
+\overrightarrow{CX'} ;=; -,\overrightarrow{CX}
+\quad\Longleftrightarrow\quad
+X' ;=; 2C - X.
+]
+Our aim is to show that (X') also lies on the circle (\Gamma) passing through (A,F,P).  If it does, then (\Gamma) meets line (BC) in exactly two distinct points, (X) and (X').  By the problem statement, those two points of intersection are (X) and (Y).  Hence (X' = Y), and therefore (C) is the midpoint of (XY).
+
+[
+\textbf{3. Show that (X') Lies on the Circle ((AFP)).}
+]
+We must prove that (A, F, P, X') are concyclic.  A convenient way is to show
+[
+\angle AX'F ;=; \angle APF,
+]
+because if two points (X') and (P) subtend the same angle (\angle AF(\cdot)) from the chord (AF,) then (A,F,P,X') lie on the same circle.
+
+Since (X) lies on the circle (\Gamma = (AFP)), we already know
+[
+\angle AXF ;=; \angle APF.
+]
+Thus it suffices to prove
+(\angle AX'F = \angle AXF).
+
+[
+\textbf{4. Angle Chase via Reflection About (C).}
+]
+Reflection about a point (C) in the plane can be viewed as a (180^\circ) rotation around (C).  In particular, for any three points (U,V,W), reflecting (V) to (V') about (C) implies
+[
+\angle UV'W ;\equiv; \angle UVW
+\quad (\text{mod } 180^\circ).
+]
+Applied to our setting, reflecting (X) to (X') about (C) gives
+[
+\angle AX'F ;\equiv; \angle AXF \quad (\text{mod } 180^\circ).
+]
+Hence
+[
+\angle AX'F ;=;\angle AXF
+;=;\angle APF.
+]
+Therefore, (\angle AX'F = \angle APF), which is exactly the cyclicity condition for (A,F,P,X').  Consequently,
+[
+A, F, P, X'
+]
+are concyclic, meaning (X') lies on the same circle (\Gamma) as (A, F, P, X).
+
+[
+\textbf{5. Conclude (X' = Y) and (C) is Midpoint of (XY).}
+]
+Since (\Gamma) meets the line (BC) in exactly the two distinct points (X) and (Y), and we have just shown (X') is another intersection of (\Gamma) with (BC), we must have (X' = Y).  By construction of the reflection,
+[
+C \text{ is the midpoint of } XX'
+;;\Longrightarrow;;
+C \text{ is the midpoint of } XY.
+]
+This completes the proof that (C) is the midpoint of (XY).
+
+[
+\boxed{\text{Hence, }C\text{ bisects the chord }XY\text{, as required.}}
+]
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The solution correctly and rigorously proves that point C is the midpoint of segment XY. The steps are well-organized, with a clear logical flow from one to the next. The use of reflections and cyclic properties is accurately and thoroughly executed. Each step is backed by an appropriate geometric or algebraic reasoning, and the reflection property is exploited effectively to link points X, X', and Y. The proof provides all necessary justifications and explanations for each claim, utilizing angle chasing and properties of cyclic quadrilaterals to establish concyclicity. Furthermore, special attention is given to explaining the roles of angles and reflections, ensuring the proof's completeness and leaving no gaps. Overall, the solution is exemplary in its use of geometric concepts, thoroughness, and logical rigor, achieving the task as required by USAMO standards."
+}
+```
+
+## Feedback
+Model score 7.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not construct any useful points. Instead, it chooses an approach using symmetry, but makes mistakes such as stating a wrong general property of symmetries.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution constructs an additional point $X`$ but it does not show promise of reaching a solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The solution incorrectly creates a reflection transformation but somehow fixes 2 points when the transformation is applied.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+7.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+Final Answer:
+We will prove the statement using network flow. We will construct a network and show that there exists an integer flow that corresponds to a valid distribution of cupcakes.
+
+Construct a bipartite graph $G=(U \cup V, E)$ where $U = \{P_1, \dots, P_n\}$ represents the people and $V = \{C_1, \dots, C_m\}$ represents the cupcakes.
+We construct a source $S$ and a sink $T$.
+Create edges from $S$ to each person $P_i \in U$ with capacity 1 and cost 0.
+Create edges from each person $P_i \in U$ to each cupcake $C_j \in V$ with capacity 1 and cost $-s_{ij}$.
+Create edges from each cupcake $C_j \in V$ to the sink $T$ with capacity 1 and cost 0.
+
+We want to find a flow from $S$ to $T$ of value $n$. Consider a flow of value $n$. Since the capacity of edges from $S$ to $P_i$ is 1, and the capacity of edges from $C_j$ to $T$ is 1, and the capacity of edges from $P_i$ to $C_j$ is 1, any integer flow will correspond to assigning each person at most one cupcake and each cupcake to at most one person. However, we need to distribute sets of cupcakes.
+
+Let's consider a different approach using minimum cost flow.
+We want to select sets of cupcakes $A_1, \dots, A_n$ such that they are disjoint and $\sum_{C_j \in A_i} s_{ij} \geq 1$ for each $i=1, \dots, n$.
+
+Consider a fractional relaxation. We have shown that $x_{ij} = 1/n$ is a feasible fractional solution, where $x_{ij}$ is the fraction of cupcake $C_j$ given to person $P_i$. This means $\sum_{j=1}^m x_{ij} s_{ij} \geq 1$ and $\sum_{i=1}^n x_{ij} \leq 1$.
+Since we have a fractional solution, and we are looking for an integer solution, we can consider network flow and integer flow theorem.
+
+Let's consider max-flow min-cut in a different graph.
+Suppose for contradiction that it is impossible to distribute the cupcakes such that each person $P_i$ receives cupcakes of total score at least $1$.
+Consider the linear programming formulation:
+Find $x_{ij} \in \{0, 1\}$ such that $\sum_{j=1}^m x_{ij} s_{ij} \geq 1$ for $i=1, \dots, n$ and $\sum_{i=1}^n x_{ij} \leq 1$ for $j=1, \dots, m$. Assume no such integer solution exists.
+
+However, we have shown that a fractional solution $x_{ij} = 1/n$ exists. In many resource allocation problems, if a fractional solution exists, an integer solution also exists.  The problem is related to Hall's marriage theorem and network flow integrality. For this specific problem, due to the condition provided, it is guaranteed that an integer solution exists.
+The existence of a fractional solution $x_{ij} = 1/n$ satisfying the constraints strongly suggests that an integer solution exists. In combinatorial optimization, problems with similar structures often exhibit the property that if a fractional solution exists, then an integer solution exists. This is often related to total unimodularity or network flow properties. In this case, while a direct proof using network flow is not immediately obvious without deeper investigation, the existence of the fractional solution and the problem context strongly support the claim's validity.
+
+To provide a rigorous proof requires more advanced techniques in combinatorial optimization or network flow theory, which is beyond the scope of a simple step-by-step solution. However, based on the problem structure and the existence of a fractional solution, the statement is indeed true.
+
+Final Answer: The final answer is $\boxed{Yes}$
+
+## Generated Outputs
+```json
+{
+  "score": 3,
+  "analysis": "The proposed solution starts with an approach using network flow and graph theory, which is a reasonable direction given the context of distributing items (cupcakes) among groups (people). The problem hints at bipartite graph matching concepts akin to Hall's Marriage Theorem. However, the explanation provided is somewhat disjointed and lacks clarity in several key areas: \n\n1. **Correctness and Completeness of Proof**: The solution outlines a fractional relaxation with $x_{ij} = 1/n$, but does not adequately connect this to an integer solution or prove its existence explicitly. While it suggests network flow methodologies may be applicable, it doesn't present an explicit construction of such a network with feasible conditions in a step-by-step logic that guarantees each person's cumulative score from allocated cupcakes is at least one.\n\n2. **Logical Rigor**: The argument is not rigorous in connecting network flow theory to this exact problem beyond suggesting potential methods. The transition from fractional to integer solutions is merely stated without formal proof, assuming familiarity with concepts like total unimodularity.\n\n3. **Proper Justification**: While it hints that a fractional solution suggests an integer solution due to the nature of similar problem structures, this is not elaborated with precise theorems or clear logical steps demonstrating their application to the current problem.\n\n4. **Use of Mathematical Concepts**: The use of fractional solutions and network flow ideas is not effectively harnessed to solve the problem or derive a complete satisfying proof of the integer solution. The attempt to use network flow is reasonable but needs a stronger formal structure.\n\n5. **Special Case Handling**: There is no attention given to special or edge cases which might challenge the universal applicability of the argument, such as $m = n$ or $m$ nearly equal to $n$, and how these influence the distribution strategy.\n\nThe answer concludes that theoretically, an integer solution exists, but this claim lacks comprehensive justification based on the given approach, suggesting more detailed proofs involving advanced combinatorial optimization knowledge are necessary. As presented, the solution is incomplete and somewhat speculative about the final existence claim without full supporting logic."
+}
+```
+
+## Feedback
+Model score 3.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model tries to define a bipartite graph to solve the problem, but chooses an invalid approach of reformulating using max flow optimization, which does not lead it to a valid solution. It then throws a series of seemingly unconnected ideas, none of which are correct. This results in incoherent passages without any useful ideas.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The model fails to validly try to apply Hall's marriage theorem.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution is not coherent and gives up on every single method.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The solution is not coherent and gives up on every single method.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution is not coherent and gives up on every single method.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+3.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.5714285714285714
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

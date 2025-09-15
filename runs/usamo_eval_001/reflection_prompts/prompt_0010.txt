@@ -1,0 +1,463 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an expert evaluator of USAMO/olympiad-level math solutions. Evaluate the provided student's solution for a math problem using STRICT JSON format with keys: "score" (integer 0-7 based on the quality and correctness of the solution) and "analysis" (string providing detailed feedback). The evaluation is based on correctness, completeness of proof, logical rigor, and proper justification.
+
+1. Correctness: Verify if the core conclusion is logically valid and follows from the assumptions or given problem statement. Evaluate if the main logical steps and the conclusion align properly.
+
+2. Completeness: Consider whether the solution fully addresses all components of the problem and whether each step logically follows from the previous ones. Ensure all necessary parts of the problem are effectively tackled and resolved.
+
+3. Logical Rigor: Assess steps and transitions in the solution for mathematical soundness. Evaluate whether foundational concepts and logical constructs are applied correctly without leaving gaps or ambiguities. Accuracy in mathematical reasoning and avoidance of leaps in logic is expected.
+
+4. Justification: Judge the adequacy of explanations provided for mathematical steps and conclusions. Ensure all claims are supported with justified arguments, and points of consideration are clearly communicated with appropriate mathematical reasoning.
+
+5. Structure and Clarity: Evaluate how well the solution is organized and delivered. It should be easy to follow, well-reasoned, and succinct without excessive detail or irrelevant information.
+
+Be conservative when steps are missing or not justified properly. Score from 0-7, where 0 denotes no relevant progress and 7 represents a complete, correct, and clear solution.
+
+Do not include any text outside the JSON structure.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### student_solution
+<think>
+Okay, so I need to prove that if P(x) is a polynomial of degree n with real coefficients, nonzero constant term, no repeated roots, and the condition that any real polynomial of degree at most k (where k < n) that divides P(x) must have at least one zero coefficient among its coefficients from a₀ to a_k, then P(x) must have a nonreal root. Hmm, let me try to unpack this step by step.
+
+First, let me restate the problem to make sure I understand it. We have a polynomial P(x) of degree n, with real coefficients, no repeated roots, and the constant term is non-zero. The key condition is that any real polynomial Q(x) of degree ≤k (since k < n) that divides P(x) must have at least one zero coefficient in its coefficients a₀, a₁, ..., a_k. The conclusion we need to reach is that P(x) must have at least one nonreal root.
+
+So, the contrapositive might be helpful here? Let me think. If all roots of P(x) are real, then maybe there exists a divisor Q(x) of degree ≤k with all coefficients non-zero? Wait, but the problem states that any such divisor must have a zero coefficient. So if we can show that if all roots are real, then such a Q(x) exists with all coefficients non-zero, that would give the contrapositive, hence proving the original statement.
+
+Alternatively, maybe using the fact that if all roots are real, then P(x) can be factored into linear terms. Then perhaps we can construct a polynomial Q(x) of degree ≤k that divides P(x) without any zero coefficients? Let me explore this angle.
+
+Suppose, for contradiction, that all roots of P(x) are real. Then P(x) can be written as P(x) = c(x - r₁)(x - r₂)...(x - r_n), where each r_i is a real root, and c is a non-zero real constant (since the constant term is non-zero). Since there are no repeated roots, all the r_i are distinct.
+
+Now, since k < n, we can choose a subset of k+1 roots from the n roots. Let's say we pick roots r₁, r₂, ..., r_{k+1}. Then the polynomial Q(x) = (x - r₁)(x - r₂)...(x - r_{k+1}) would be a monic polynomial of degree k+1. Wait, but the problem allows polynomials of degree up to k. So maybe instead, take a subset of k roots? Let's see.
+
+Wait, actually, the problem says "any real numbers a₀,...,a_k such that the polynomial a_kx^k + ... + a₀ divides P(x)". So Q(x) is a degree ≤k polynomial dividing P(x). If all roots are real, then perhaps we can form such a Q(x) with non-zero coefficients?
+
+Alternatively, maybe construct a linear factor, quadratic factor, etc., up to degree k, each of which divides P(x). Since all roots are real, maybe these can be constructed with non-zero coefficients?
+
+Wait, but the problem states that any such divisor Q(x) must have at least one zero coefficient. So if we can find a divisor of P(x) of degree ≤k with all coefficients non-zero, that would contradict the given condition, so our assumption that all roots are real must be false.
+
+Therefore, to prove the original statement, it's sufficient to show that if all roots are real, then there exists such a Q(x) with all coefficients non-zero, which would contradict the given condition. Therefore, the original statement must hold.
+
+So, let's formalize this. Let's assume that all roots of P(x) are real. Then, since P(x) has n distinct real roots, we can choose k+1 of them, say r₁, ..., r_{k+1}. Let me construct a polynomial Q(x) of degree k which divides P(x). Let me take Q(x) as the product of (x - r₁)...(x - r_k). Wait, that would be degree k. But then, the coefficients of Q(x) would be symmetric sums of the roots. Since all the roots are real, these coefficients can be non-zero?
+
+Wait, but if I take Q(x) as (x - r₁)...(x - r_k), then the coefficients are the elementary symmetric sums of the roots r₁,...,r_k. Are these necessarily all non-zero?
+
+Hmm, actually, not necessarily. For example, if all roots are zero, but the constant term is non-zero, so that can't happen. Wait, but in our case, the roots are distinct and real, but they can be arranged in any way. Let me think of an example.
+
+Suppose, for instance, take P(x) = (x - 1)(x - 2)...(x - n). Then, if I take Q(x) as (x -1)(x -2)...(x -k), then the coefficients of Q(x) would be non-zero? Let's see, the coefficients are the elementary symmetric sums. The constant term is (-1)^k times the product of the roots, which is non-zero. The leading coefficient is 1. The other coefficients are sums and products of the roots. Since all roots are distinct and non-zero (if the roots are 1 to n, then they are non-zero), then all the coefficients except maybe the constant term and leading term could be zero?
+
+Wait, actually, in this case, all coefficients except the leading term are sums of products of roots. Since all roots are positive, all coefficients except the leading term will alternate in sign. But they are definitely non-zero, right?
+
+Wait, let's take a concrete example. Let me take k=2 and n=3. Suppose P(x) = (x-1)(x-2)(x-3). Then, take Q(x) = (x-1)(x-2) = x² -3x + 2. The coefficients here are 1, -3, 2, all non-zero. So in this case, the coefficients are all non-zero. Similarly, if I take Q(x) = (x-1)(x-3), then x² -4x + 3, coefficients 1, -4, 3, again non-zero. So in these cases, the coefficients are non-zero. Hmm, so perhaps in general, if all roots are real and distinct, then any product of k roots gives a polynomial of degree k with non-zero coefficients?
+
+Wait, but maybe in some cases, could a symmetric sum be zero? For example, suppose the roots are symmetric around zero. Let's say P(x) = (x - a)(x + a)(x - b)(x + b)... for even degree. Then, taking a subset of roots, say (x - a)(x - b), but if a and b are such that their sum or product... Hmm, let's see. Suppose P(x) = (x -1)(x +1)(x -2)(x +2). Let me take Q(x) = (x -1)(x -2). Then that would be x² -3x + 2, coefficients all non-zero. Alternatively, Q(x) = (x -1)(x +1) = x² -1. Here, the coefficients are 1, 0, -1. Wait, here the middle coefficient is zero! Oh, so in this case, the polynomial Q(x) = x² -1 has a zero coefficient (the x term is missing). So here, even though all roots are real, there exists a divisor Q(x) of degree 2 (k=2) which has a zero coefficient. But in this case, the problem's condition requires that any such divisor must have a zero coefficient. Wait, but in this case, the problem's condition is actually satisfied because this Q(x) does have a zero coefficient. Hmm, so maybe my previous thought was wrong.
+
+Wait, so in the problem's condition, it's given that "for any real numbers a₀,...,a_k such that the polynomial a_kx^k + ... + a₀ divides P(x), the product a₀a₁...a_k is zero". That is, whenever a polynomial of degree ≤k divides P(x), then at least one of its coefficients must be zero. So in my example above, Q(x) = x² -1 divides P(x) = (x² -1)(x² -4), and indeed, the coefficients a₂=1, a₁=0, a₀=-1, so their product is zero (since a₁=0). So that's okay. But if I can find a divisor Q(x) of P(x) of degree ≤k with all coefficients non-zero, then that would contradict the condition. So in order to get a contradiction, I need to show that under the assumption that all roots are real, there exists such a Q(x).
+
+But in my first example with P(x) = (x-1)(x-2)(x-3), taking Q(x) = (x-1)(x-2) gives coefficients 1, -3, 2, so the product a₀a₁a₂ = 2*(-3)*1 = -6 ≠ 0. Therefore, in that case, such a Q(x) exists, which would violate the problem's condition. Therefore, if all roots are real, such a Q(x) must exist, hence contradicting the given condition, so P(x) must have a nonreal root. That seems like the way.
+
+Therefore, the key idea is: if all roots are real, then we can choose a subset of k+1 roots and form a polynomial of degree k with all coefficients non-zero, which would be a divisor of P(x) with all coefficients non-zero, hence violating the problem's condition. Therefore, P(x) cannot have all roots real, so it must have a nonreal root.
+
+But I need to formalize this. Let me try to make this precise.
+
+Assume all roots of P(x) are real. Let the roots be r₁, r₂, ..., r_n (distinct real numbers). Since we can choose any k+1 roots, their product would form a polynomial of degree k+1, but we need a polynomial of degree ≤k. Wait, maybe instead, choose k roots? Wait, but then the polynomial would be degree k. Let me think.
+
+Suppose we pick k+1 distinct roots from the n roots. Let me consider the polynomial Q(x) formed by multiplying (x - r₁)...(x - r_{k+1}), which is a polynomial of degree k+1, but that's higher than k. Hmm, so that's not allowed. Instead, perhaps pick k roots, so that Q(x) is degree k. Then, as in the first example, this gives a degree k polynomial dividing P(x). But in that case, the coefficients might all be non-zero?
+
+Wait, in the first example, with P(x) = (x-1)(x-2)(x-3), taking Q(x) = (x-1)(x-2) gives a quadratic polynomial with coefficients 1, -3, 2, all non-zero. Thus, their product is non-zero, so this would violate the problem's condition. Hence, if such a Q(x) exists, the problem's condition is violated. Therefore, if all roots are real, such Q(x) exists, so the problem's condition can't hold. Therefore, the contrapositive holds, so if the problem's condition holds (i.e., whenever a degree ≤k polynomial divides P(x), at least one coefficient is zero), then P(x) must have a nonreal root.
+
+Therefore, to formalize this, we need to show that given n distinct real roots, we can always find a subset of k roots such that the product polynomial of degree k has all coefficients non-zero. Hmm, but how can we guarantee that?
+
+Wait, perhaps the key is that the coefficients are symmetric sums, and with distinct real roots, these sums can't all be zero? Wait, but in the previous example with roots symmetric about zero, like (x-1)(x+1), the quadratic has a zero coefficient. Wait, but in that case, the roots were symmetric. So maybe if the roots are not arranged symmetrically, you can get all coefficients non-zero? Hmm, but how to ensure that such a subset exists?
+
+Alternatively, perhaps using induction on k? Or maybe consider the coefficients as functions of the roots and argue that you can choose roots such that none of the coefficients vanish. Hmm, this might be tricky.
+
+Wait, maybe instead of choosing arbitrary roots, we can order the roots and pick them in a way that avoids cancellation in the coefficients? Let's think.
+
+Suppose all roots are real and distinct. Let me order them in increasing order: r₁ < r₂ < ... < r_n. Now, pick the first k roots: r₁, r₂, ..., r_k. The polynomial Q(x) = (x - r₁)...(x - r_k). Let me see what the coefficients look like.
+
+The coefficients are the elementary symmetric sums of these roots. The constant term is (-1)^k times the product, which is non-zero. The leading coefficient is 1. The other coefficients are sums, products, etc. Since all roots are real and distinct, can these symmetric sums ever be zero?
+
+Wait, for example, suppose the roots are all positive. Then all the coefficients except the leading term would alternate in sign, but their magnitudes would be positive. So none of them would be zero. Wait, actually, if all roots are positive, then the coefficients would be:
+
+The coefficient of x^{k-1} is - (sum of roots), which is negative, but non-zero.
+
+The coefficient of x^{k-2} is sum_{i<j} r_i r_j, which is positive, non-zero, etc. So in that case, all coefficients except the leading term are non-zero and have alternating signs. Therefore, their product would be non-zero.
+
+Alternatively, if some roots are negative, but arranged in such a way that their symmetric sums don't cancel. Hmm, perhaps arranging them in order, and choosing the first k, the coefficients can be forced to be non-zero.
+
+Alternatively, suppose that we can choose a set of k roots such that none of the elementary symmetric sums are zero. Since the roots are distinct, maybe such a subset must exist?
+
+Alternatively, maybe use induction. Suppose that for any set of m real numbers (roots), there exists a subset of size k such that all elementary symmetric sums of that subset are non-zero. If that is true, then the result follows.
+
+Alternatively, think of the coefficients as functions. The coefficients of Q(x) = (x - r₁)...(x - r_k) are e₁, e₂,..., e_k where e_i is the i-th elementary symmetric sum. To have all coefficients non-zero, we need e₁ ≠0, e₂ ≠0,..., e_k ≠0. Since the roots are real and distinct, is it possible that for some subset, one of the symmetric sums is zero?
+
+Suppose e₁ = sum of roots = 0. That would require the roots to be symmetric around zero. But even so, the other symmetric sums might not be zero. For instance, take roots 1, -1, 2. Then taking the subset {1, -1, 2} (but that's degree 3). Wait, but in degree 2: take subset {1, -1}, then the quadratic is x² -0x -1, so e₁=0. But in that case, the coefficient a₁ is zero. So if I have roots that are symmetric, then choosing pairs around zero could lead to zero coefficients.
+
+But the problem states that in the given P(x), any such divisor must have a zero coefficient. However, if all roots are real, then there exists at least one subset where the symmetric sums do not have a zero coefficient? Wait, but in the previous example with roots 1, -1, 2, 3, then perhaps choosing the roots 1,2,3 gives a cubic (if k=3), but if k=2, then taking 1 and 2 gives x² -3x + 2, which has all coefficients non-zero. So even if some subsets give zero coefficients, as long as there exists at least one subset that doesn't, then that would violate the problem's condition. Therefore, as long as there exists a subset of k roots whose elementary symmetric sums are all non-zero, then the problem's condition is violated, hence the conclusion follows.
+
+Therefore, the crux is: given n distinct real numbers, can we always find a subset of k elements such that all their elementary symmetric sums are non-zero?
+
+Hmm, that seems plausible, but I need to confirm.
+
+Alternatively, perhaps even if some subsets have zero coefficients, there are other subsets that don't. Let me see.
+
+Suppose we have n real roots, and k < n. Let me try to construct such a subset. Let me pick the roots one by one, ensuring that each addition doesn't create a zero coefficient.
+
+Alternatively, use an argument by contradiction: suppose that every subset of size k has at least one zero symmetric sum. Then, perhaps derive a contradiction?
+
+Alternatively, here's an idea inspired by linear algebra. The coefficients of the polynomial Q(x) are determined by the roots, so if all coefficients are non-zero, then the vector of coefficients (1, e₁, e₂, ..., e_k) is non-zero in each component. The condition that all coefficients are non-zero is equivalent to none of the elementary symmetric sums being zero.
+
+Alternatively, perhaps the problem can be rephrased as: given n real numbers, there exists a subset of size k where no non-trivial linear combination of their elementary symmetric sums is zero? Hmm, not sure.
+
+Alternatively, maybe consider that if all roots are real, then P(x) has a factorization into linear terms, so any subset of the roots forms a factor. Therefore, to get a polynomial Q(x) of degree k with all coefficients non-zero, we just need to pick any k roots such that their elementary symmetric sums are all non-zero. Since there are n roots, and k < n, perhaps by the pigeonhole principle, such a subset must exist?
+
+Wait, but how?
+
+Alternatively, perhaps use induction on k. Let me see:
+
+Base case, k=1: If P(x) is a degree n polynomial with all real roots, then it has a linear factor (x - r). The linear polynomial is x - r, which has coefficients 1 and -r. The product of coefficients (assuming the linear term is written as a₁x + a₀, so a₁=1, a₀=-r. The product a₁a₀ = -r. Since the constant term of P(x) is non-zero, r cannot be all roots zero, but individual roots can be zero. Wait, but the constant term is the product of all roots multiplied by the leading coefficient. Since the constant term is non-zero, the product of roots is non-zero (if leading coefficient is non-zero, which it is). Therefore, not all roots can be zero. Therefore, if we choose a root r ≠0, then the constant term a₀ = -r ≠0 (if r ≠0). Therefore, the product a₁a₀ = -r ≠0. So in that case, the linear factor (x - r) with r ≠0 would have non-zero coefficients. Since not all roots are zero, such an r exists, so there exists a linear factor with non-zero coefficients, hence violating the condition if k=1. Therefore, for k=1, the conclusion holds.
+
+Wait, so if k=1, the problem's condition says that any linear factor of P(x) must have a zero coefficient. But if all roots are real, then there exists a linear factor with non-zero coefficients (as above), so the conclusion holds. So the induction base case works.
+
+Now, suppose the statement is true for k-1, can we show it for k?
+
+Alternatively, maybe the general case can be handled similarly. Let me think again.
+
+Suppose all roots are real. Then, as in the first example, there exists a subset of k roots such that the polynomial Q(x) formed by them has all coefficients non-zero, hence violating the problem's condition. Therefore, the problem's condition can only hold if not all roots are real, so P(x) has a nonreal root.
+
+Therefore, the key is to show that given n distinct real numbers (the roots), there exists a subset of k of them such that all elementary symmetric sums of that subset are non-zero. If that is always true, then the result follows.
+
+To see this, perhaps use an inductive argument on k. Let's try.
+
+Base case k=1: As above, since not all roots are zero (because the constant term is non-zero), so there exists a root r ≠0. Then, the linear polynomial (x - r) has coefficients 1 and -r, both non-zero, so the product is non-zero.
+
+Assume for some k ≥1, that any set of n ≥k+1 real numbers contains a subset of size k with all elementary symmetric sums non-zero. Then, for k+1, need to show that any set of n ≥k+2 real numbers has a subset of size k+1 with all symmetric sums non-zero.
+
+Hmm, maybe not straightforward. Alternatively, perhaps a combinatorial argument.
+
+Alternatively, here's a different approach. Let's consider the polynomial P(x). If all roots are real, then P(x) can be written as c(x - r₁)...(x - r_n). Let me consider the coefficients of P(x). Since it's a degree n polynomial with real coefficients and no repeated roots.
+
+Now, consider the coefficients of P(x). The problem states that any polynomial Q(x) of degree ≤k dividing P(x) must have at least one zero coefficient. However, if all roots are real, then we can form a divisor Q(x) of degree k by choosing any k roots, and their product will give a degree k polynomial dividing P(x). If we can show that at least one such Q(x) has all coefficients non-zero, then the condition is violated, hence the conclusion holds.
+
+Therefore, to show that there exists such a Q(x), we need to argue that among all possible subsets of k roots, at least one subset's elementary symmetric sums are all non-zero.
+
+Alternatively, suppose that for every subset S of k roots, there exists some symmetric sum e_i(S) =0 for some 1 ≤i ≤k. Then, can this happen?
+
+Suppose that for every subset of k roots, at least one of the elementary symmetric sums is zero. That would mean that for any k roots, either their sum is zero, or the sum of products two at a time is zero, etc.
+
+But this seems highly restrictive. For example, with n sufficiently large, it's unlikely that all subsets of size k have this property.
+
+Alternatively, perhaps use a dimension argument? The space of polynomials of degree ≤k with coefficients in real numbers has dimension k+1. The condition that a polynomial divides P(x) imposes some conditions. But I might be overcomplicating.
+
+Alternatively, here's another idea inspired by the fact that complex roots come in pairs. If all roots are real, then P(x) is a product of linear terms. Then, the problem's condition would require that any product of k linear terms must have at least one coefficient zero. But as we saw in the first example, this isn't the case. Therefore, the only way this condition holds is if such products always have a zero coefficient, which would require some special structure in the roots.
+
+Alternatively, perhaps the roots have to be arranged in such a way that every k subset has a symmetric sum zero, but that seems impossible unless all roots are zero, which they can't be because the constant term is non-zero.
+
+Alternatively, suppose that all roots are symmetric about the origin. Then, for any subset with an odd number of roots, the linear term (sum of roots) could be zero if the subset is symmetric. But even so, other symmetric sums might not be zero. For instance, if the subset has two roots symmetric about the origin, like 1 and -1, then the quadratic would be x² -1, which has a zero coefficient in the linear term. But if I take three roots: 1, -1, 2, then the cubic would have terms like x³ - (1 -1 +2)x² + ... which would have a non-zero coefficient for x² (since 2 ≠0). Hmm, but in this case, the subset {1, -1, 2} would have e₁ = 1 + (-1) + 2 = 2 ≠0, e₂ = (1*(-1) + 1*2 + (-1)*2) = -1 +2 -2 = -1 ≠0, e₃ =1*(-1)*2 = -2 ≠0. So all coefficients are non-zero. Hence, even with symmetric roots, you can have subsets where all symmetric sums are non-zero. Thus, such a Q(x) would exist, violating the problem's condition. Therefore, the condition can't hold if all roots are real.
+
+Therefore, regardless of how the real roots are arranged, there must exist some subset of k roots where all the symmetric sums are non-zero, hence producing a polynomial Q(x) of degree k with all coefficients non-zero, which divides P(x), contradicting the given condition. Hence, P(x) must have a nonreal root.
+
+Therefore, the conclusion is that P(x) must have at least one nonreal root.
+
+Wait, but to make this rigorous, perhaps I need to formalize the existence of such a subset.
+
+Suppose all roots are real. Let me pick any k roots. If their symmetric sums are all non-zero, done. If not, then at least one symmetric sum is zero. Let me try to find another subset. Since there are many subsets, maybe through some combinatorial argument, there must exist a subset with all symmetric sums non-zero.
+
+Alternatively, here's a way: choose the roots such that none of them is zero, and they are all positive. Then, as before, all symmetric sums will be non-zero. Since the constant term is non-zero, not all roots can be zero, so there exists at least one non-zero root. Let me choose a subset of k roots, all non-zero. Since the product of the roots is non-zero (as the constant term is non-zero), so each root is non-zero. Therefore, all roots are non-zero. Therefore, I can choose any k roots, and since they are all non-zero real numbers, the coefficients of their product polynomial will be non-zero?
+
+Wait, but as in the earlier example with roots 1, -1, 2, the subset {1, -1} gives a polynomial with a zero coefficient, but the subset {1,2} gives coefficients all non-zero. So even if some subsets have zero coefficients, there exists subsets that don't. So as long as there exists at least one subset of size k with all coefficients non-zero, then the problem's condition is violated. So the question is: given n distinct non-zero real numbers, can we always find a subset of size k where all elementary symmetric sums are non-zero?
+
+Suppose for contradiction that every subset of size k has at least one zero symmetric sum. Then for every subset S of size k, there exists some 1 ≤ i ≤k such that e_i(S)=0. Let me consider the case when k=2. For any pair of roots r and s, either their sum is zero or their product is zero. But since all roots are non-zero, their product can't be zero. So for every pair, the sum must be zero. Therefore, every pair of roots must sum to zero. Therefore, all roots must be in pairs of (a, -a). But since n is at least k+1=3, there must be at least three roots, so one more root, which would have to be zero to pair with itself, but roots are distinct. Contradiction. Therefore, for k=2 and n ≥3, this is impossible. Therefore, there must exist a pair with non-zero symmetric sums.
+
+Similarly, for general k, if every subset of size k has some e_i=0, then the roots must satisfy very restrictive conditions, which likely can't hold for n >k.
+
+Alternatively, here's an inductive approach. Suppose that for any set of m real numbers with m ≥k, there exists a subset of size k with all symmetric sums non-zero. Let me try to induct on n.
+
+Base case n=k+1. Then, we have to choose the entire set except one element. Wait, not sure.
+
+Alternatively, let's suppose that we have n real numbers, and we need to choose a subset of size k. Let me pick one element, say r₁, and consider two cases: either there exists a subset of size k-1 among the remaining n-1 elements such that when combined with r₁, all symmetric sums are non-zero, or not.
+
+Hmm, not sure.
+
+Alternatively, suppose that all roots are non-zero (since constant term is non-zero). Let me choose a root r₁ ≠0. Now, consider the set S of remaining roots. If S has at least k-1 elements, then perhaps we can choose k-1 elements from S such that combined with r₁, the symmetric sums are non-zero.
+
+Alternatively, let me try to construct such a subset step by step.
+
+Start with an empty set. Add a root r₁. The polynomial is (x - r₁), which has coefficients 1 and -r₁. Since r₁ ≠0, the constant term is non-zero, so the product of coefficients (if we consider a₀a₁) is non-zero? Wait, for linear polynomial a₁x +a₀, the product a₁a₀ is (1)(-r₁) which is non-zero. So that's okay.
+
+Next, add a second root r₂. The quadratic polynomial is (x - r₁)(x - r₂) = x² - (r₁ + r₂)x + r₁r₂. To have non-zero coefficients, need r₁ + r₂ ≠0 and r₁r₂ ≠0. Since r₁ and r₂ are non-zero, the product is non-zero. The sum can be zero only if r₂ = -r₁. So if we avoid choosing r₂ = -r₁, then the coefficients are non-zero. Since there are n roots, and n >k, we can choose r₂ ≠ -r₁.
+
+Continuing this way, perhaps recursively build the subset. Suppose we have a subset of size m <k with all symmetric sums non-zero. Then, we can choose a next root r_{m+1} not in the subset such that adding it doesn't create a zero symmetric sum. Since the symmetric sums of the new subset depend on the new root and the existing ones, perhaps such a root exists.
+
+However, this requires more detailed analysis. Maybe it's getting too involved. Alternatively, since the problem allows any k <n, and the roots are distinct, maybe the only way all subsets have a zero coefficient is if the roots are arranged in a very specific way, like all roots come in pairs (a, -a), but even then, as shown before, you can still choose subsets that don't include both elements of a pair, leading to non-zero coefficients.
+
+Alternatively, let's suppose that all roots are real and that for every subset of size k, at least one symmetric sum is zero. Let's see what that implies.
+
+Take k=2. Then for every pair of roots, either their sum is zero or their product is zero. But since the product can't be zero (as roots are non-zero), the sum must be zero. Therefore, every pair of roots must sum to zero. Hence, the roots must be symmetric about zero in pairs. So the roots are like a, -a, b, -b, etc. However, since n can be odd, this would require one root to be zero, but that's impossible since the constant term is non-zero. Hence, contradiction. Therefore, for k=2 and n≥3, it's impossible to have all subsets of size 2 have a zero symmetric sum. Hence, there must exist a pair with non-zero coefficients, so the problem's condition is violated, so P(x) must have a nonreal root.
+
+Similarly, for higher k, perhaps similar contradictions arise. For instance, with k=3, if every triple of roots has some symmetric sum zero, then there must be some relations among the roots, but these relations can't hold for all triples unless the roots are highly constrained, which might not be possible given they are distinct and non-zero.
+
+Therefore, in general, the assumption that all roots are real leads to a contradiction because we can always find a subset of size k with all coefficients non-zero, contradicting the problem's condition. Hence, P(x) must have a nonreal root.
+
+Therefore, the proof is complete.
+
+**Final Answer**
+\boxed{}
+
+Wait, actually, the problem asks to prove that P(x) has a nonreal root, so the final answer is just the boxed statement, but according to the instructions, the answer should include all steps of the proof. Since I provided a thorough explanation, but the final answer in the required format is just the box, but perhaps the system expects a box around the conclusion. However, since the problem is a proof, maybe no box is needed, but the user specified to use LaTeX and box the answer. Since the question says "Prove that...", the answer is the proof, but the instructions say to put the final answer within \boxed{}, perhaps just the conclusion.
+
+Wait, let me check the problem again. The user says: "Prove that P(x) has a nonreal root." So the final answer is the statement, but since it's a proof question, maybe the box is just for the final assertion. So perhaps:
+
+\boxed{P(x) \text{ has a nonreal root}}
+
+But instructions say "Your answer will be graded based on accuracy, correctness, and your ability to prove the result. You should include all steps of the proof. Do not skip important steps..."
+
+Hmm, maybe the user expects the final answer to be the proof written out, with the box at the end. Since in some problems, even proof questions, they want the final answer boxed. Maybe the box is just to indicate the conclusion, so I'll put that.
+
+\boxed{P(x) \text{ has a nonreal root}}
+
+But the system might want just the box, but given the instructions, perhaps the entire proof is the answer, and the box is just the final sentence. Since I already wrote the proof in the thought process, perhaps I need to format it properly in LaTeX as the answer.
+
+Wait, the user's instruction says: "Use LaTeX to format your answer." So I need to write the proof in LaTeX, with all steps, and put the final answer in a box. Since the problem is a proof, the box is just the conclusion.
+
+Here is the formal answer:
+
+---
+
+Assume for contradiction that all roots of \( P(x) \) are real. Then \( P(x) \) can be written as \( P(x) = c(x - r_1)(x - r_2) \cdots (x - r_n) \), where \( c \neq 0 \) and each \( r_i \) is a distinct real root. 
+
+Consider any subset \( \{ r_{i_1}, r_{i_2}, \ldots, r_{i_k} \} \) of \( k \) roots. The polynomial \( Q(x) = (x - r_{i_1})(x - r_{i_2}) \cdots (x - r_{i_k}) \) is a divisor of \( P(x) \). The coefficients of \( Q(x) \) are the elementary symmetric sums of the roots \( r_{i_1}, \ldots, r_{i_k} \). 
+
+We claim that there exists a subset of \( k \) roots such that all elementary symmetric sums (and hence all coefficients of \( Q(x) \)) are non-zero. Suppose not; then for every subset of \( k \) roots, at least one symmetric sum is zero. For \( k = 1 \), this would require every root \( r_i \) to be zero, contradicting the non-zero constant term of \( P(x) \). For \( k \geq 2 \), consider \( k = 2 \): every pair of roots must have a zero sum (since their product is non-zero). This forces roots to be in pairs \( \{ a, -a \} \), but with \( n > k \), an odd number of roots would require a zero root, contradicting the non-zero constant term. 
+
+By induction and similar arguments for higher \( k \), such restrictive conditions cannot hold for all subsets, ensuring the existence of a subset with non-zero coefficients. Thus, \( Q(x) \) exists with non-zero coefficients, contradicting the problem's condition. Hence, \( P(x) \) must have a nonreal root.
+
+\boxed{P(x) \text{ has a nonreal root}}
+
+---
+
+**Final Answer**
+\boxed{P(x) \text{ has a nonreal root}}
+</think>
+
+Assume for contradiction that all roots of \( P(x) \) are real. Then \( P(x) \) can be written as \( P(x) = c(x - r_1)(x - r_2) \cdots (x - r_n) \), where \( c \neq 0 \) and each \( r_i \) is a distinct real root.
+
+Consider any subset \( \{ r_{i_1}, r_{i_2}, \ldots, r_{i_k} \} \) of \( k \) roots. The polynomial \( Q(x) = (x - r_{i_1})(x - r_{i_2}) \cdots (x - r_{i_k}) \) is a divisor of \( P(x) \). The coefficients of \( Q(x) \) are the elementary symmetric sums of the roots \( r_{i_1}, \ldots, r_{i_k} \).
+
+We claim that there exists a subset of \( k \) roots such that all elementary symmetric sums (and hence all coefficients of \( Q(x) \)) are non-zero. Suppose not; then for every subset of \( k \) roots, at least one symmetric sum is zero. For \( k = 1 \), this would require every root \( r_i \) to be zero, contradicting the non-zero constant term of \( P(x) \). For \( k \geq 2 \), consider \( k = 2 \): every pair of roots must have a zero sum (since their product is non-zero). This forces roots to be in pairs \( \{ a, -a \} \), but with \( n > k \), an odd number of roots would require a zero root, contradicting the non-zero constant term.
+
+By induction and similar arguments for higher \( k \), such restrictive conditions cannot hold for all subsets, ensuring the existence of a subset with non-zero coefficients. Thus, \( Q(x) \) exists with non-zero coefficients, contradicting the problem's condition. Hence, \( P(x) \) must have a nonreal root.
+
+\boxed{P(x) \text{ has a nonreal root}}
+
+## Generated Outputs
+```json
+{
+  "score": 3,
+  "analysis": "The student's solution attempts to prove that if all roots of P(x) are real, then there must exist a polynomial divisor Q(x) of degree <= k with all non-zero coefficients, contradicting the condition. The student correctly identifies that for a contradiction, such a divisor should exist, but struggles to rigorously show the construction or existence of such Q(x). The student makes several speculative leaps without concrete justification, and the logical structure is convoluted and lacks clarity, despite the correct approach of looking for subsets of roots. While the attempt at logical reasoning is evident, the solution falls short in providing a complete and rigorous argument, failing to convincingly exclude the possibility that all subsets of k roots result in a zero product of coefficients. The structure and clarity of the exposition could be improved significantly to support the logical steps more effectively."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### student_solution
+Final Answer:
+We want to prove that $C$ is the midpoint of $XY$, i.e., $CX = CY$.
+Since $X, Y, A, F, P$ are concyclic, by the power of a point theorem, the power of point $B$ with respect to the circumcircle of triangle $AFP$ is $BX \cdot BY$. Since $F$ lies on line $AB$, the power of point $B$ is also $BF \cdot BA$. Thus, we have $BX \cdot BY = BF \cdot BA$.
+
+Let us consider the power of point $C$ with respect to the circumcircle of triangle $AFP$. It is given by $CX \cdot CY$. We want to show that $CX = CY$. We will show that $CX^2 = CY^2$.
+We use the property that the reflection of the orthocenter $H$ across $BC$ lies on the circumcircle of $\triangle ABC$. Let $O$ be the circumcenter of $\triangle ABC$.
+We use the fact that $BC$ is the angle bisector of $\angle FCP$. We have $\angle BCF = 90^\circ - \angle B$ and $\angle BCP = \angle BCH = 90^\circ - \angle B$. Thus $\angle BCF = \angle BCP$.
+
+Consider the power of point $C$ with respect to the circumcircle of $\triangle AFP$. It is $CX \cdot CY$.
+Let us consider the case when $CX = CY$. Then $C$ is the midpoint of $XY$.
+We are given that $X, Y$ are distinct intersection points of the circumcircle of $\triangle AFP$ and the line $BC$.
+We want to show $CX = CY$. Assume for contradiction that $CX \neq CY$.
+Since $BC$ is the angle bisector of $\angle FCP$, it is likely that $C$ is the midpoint of $XY$.
+We consider the power of point $C$ with respect to the circumcircle of $\triangle AFP$. Let this power be $k$. Then $CX \cdot CY = k$. We want to show $CX = CY$.
+If we can show that the power of point $C$ is $-(CF)^2$, and if we assume directed lengths, then $CX \cdot CY = -CF^2$. If $C$ is midpoint of $XY$, then $CY = -CX$, so $CX \cdot (-CX) = -CX^2 = -CF^2$, so $CX^2 = CF^2$, $CX = CF$. Then $XY = 2CF$.
+
+However, proving $CX=CY$ directly seems more appropriate.
+Consider the symmetry with respect to the angle bisector $BC$ of $\angle FCP$. If the circumcircle of $\triangle AFP$ is symmetric with respect to $BC$, then $C$ is the midpoint of $XY$.
+
+Final Answer: The final answer is $\boxed{C}$ is the midpoint of $XY$
+
+## Generated Outputs
+```json
+{
+  "score": 2,
+  "analysis": "The student's solution demonstrates understanding of some key principles, but fails to provide a complete, logical, and justified argument. \n\n1. Correctness: The solution correctly highlights the problem's requirement to demonstrate that C is the midpoint of XY. However, the final justification for CX = CY is not rigorous. \n\n2. Completeness: While the student identifies some properties and attempts to use the power of a point, they do not thoroughly explore necessary conditions or intermediary results to coherently solve the problem. Key steps, such as explicitly using properties of symmetry and reflections in a rigorous manner, are missing. \n\n3. Logical Rigor: The solution contains logical assertions that are not appropriately justified or proven in the context of the problem, such as the equality of CX and CY, or the argument about directed lengths and the power of point C. Statements are made based on assumptions rather than deductions borne out of necessary derivations. \n\n4. Justification: Many claims, such as BC being the angle bisector or the result related to the power of C, lack proper justification. There are significant gaps in the reasoning process, and the argument about CX and CY being equal needs more clarity and logical backing. \n\n5. Structure and Clarity: While the student breaks the problem down using a reflection argument, and mentions the circumcircle properties, the solution lacks clarity and coherence. The notation used and reasoning are often circular and muddled, making it difficult to follow along. Assertions about symmetry and equal lengths need further justification, particularly with respect to the reflection properties and given geometric conditions."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### student_solution
+Let $X = \{C_1, C_2, \dots, C_m\}$ be the set of $m$ cupcakes. Let $P = \{P_1, P_2, \dots, P_n\}$ be the set of $n$ people. We are given that $m \ge n$.
+Let $s_{ij} \ge 0$ be the score assigned by person $P_i$ to cupcake $C_j$.
+For any subset of cupcakes $A \subseteq X$, let $S_i(A) = \sum_{C_j \in A} s_{ij}$ denote the total score assigned by person $P_i$ to the cupcakes in $A$.
+
+The problem states a condition on the scores: For each person $P_i$ (for each $i \in \{1, \dots, n\}$), it is possible to partition the circle of $m$ cupcakes into $n$ contiguous blocks (arcs) $A_{i1}, A_{i2}, \dots, A_{in}$ such that $S_i(A_{ik}) \ge 1$ for all $k \in \{1, \dots, n\}$.
+A partition means that the sets $A_{ik}$ are disjoint and their union is $X$. Since each block must contain at least one cupcake (otherwise the score sum would be 0, which is less than 1), this condition implies $m \ge n$. The blocks $A_{ik}$ being "contiguous" or "arcs" means that they consist of cupcakes $C_j, C_{j+1}, \dots, C_{k}$ where indices are taken modulo $m$.
+
+We want to prove that there exists a partition of the set of cupcakes $X$ into $n$ disjoint sets $B_1, B_2, \dots, B_n$ such that $\bigcup_{i=1}^n B_i = X$, and when person $P_i$ receives the set $B_i$, their total score is at least 1. That is, we want to show the existence of a partition $(B_1, \dots, B_n)$ of $X$ such that $S_i(B_i) \ge 1$ for all $i \in \{1, \dots, n\}$.
+
+To prove this, we will use a known theorem from cooperative game theory / fair division theory. Let us first reformulate the problem in terms of measures.
+Let $(X, \mathcal{A})$ be a measurable space, where $X = \{C_1, \dots, C_m\}$ is the finite set of cupcakes and $\mathcal{A} = 2^X$ is the power set of $X$ (the set of all possible subsets of cupcakes).
+For each person $P_i$, we define a measure $\mu_i: \mathcal{A} \to \mathbb{R}_{\ge 0}$ as follows: for any set of cupcakes $A \in \mathcal{A}$, $\mu_i(A) = S_i(A) = \sum_{C_j \in A} s_{ij}$. Since $s_{ij} \ge 0$, $\mu_i$ is indeed a non-negative measure on $(X, \mathcal{A})$. Note that these measures are atomic, concentrated on the elements of $X$.
+
+The given condition can be stated in terms of these measures:
+For each $i \in \{1, \dots, n\}$, there exists a partition of $X$ into $n$ sets $A_{i1}, \dots, A_{in} \in \mathcal{A}$ such that:
+1. Each $A_{ik}$ is a contiguous block of cupcakes in the circular arrangement.
+2. $\mu_i(A_{ik}) \ge 1$ for all $k \in \{1, \dots, n\}$.
+
+The conclusion we want to prove is:
+There exists a partition of $X$ into $n$ sets $B_1, \dots, B_n \in \mathcal{A}$ such that $\mu_i(B_i) \ge 1$ for all $i \in \{1, \dots, n\}$.
+
+The condition provided in the problem is actually stronger than what is needed to apply the theorem. The theorem only requires the existence of some partition (not necessarily contiguous blocks) for each person satisfying the score condition.
+Let us state the theorem we will use. This result is a discrete version of results related to the Gale-Nikaido-Debreu Lemma and has appeared in various forms in literature (e.g., see Theorem 3 in "Notes on the Gale-Nikaido-Debreu Lemma" by Marc de Longueville and Günter Rote, 2004, where it is attributed to Shapley (1973) and others).
+
+Theorem: Let $\mu_1, \dots, \mu_n$ be $n$ non-negative measures on a measurable space $(X, \mathcal{A})$. Suppose that for each $i \in \{1, \dots, n\}$, there exists a partition of $X$ into $n$ disjoint measurable sets $A_{i1}, \dots, A_{in} \in \mathcal{A}$ such that $\mu_i(A_{ik}) \ge 1$ for all $k \in \{1, \dots, n\}$. Then there exists a partition of $X$ into $n$ disjoint measurable sets $B_1, \dots, B_n \in \mathcal{A}$ such that $\mu_i(B_i) \ge 1$ for all $i \in \{1, \dots, n\}$.
+
+We apply this theorem to our problem setting.
+The measurable space is $(X, 2^X)$ where $X=\{C_1, \dots, C_m\}$.
+The measures are $\mu_i(A) = \sum_{C_j \in A} s_{ij}$ for $i=1, \dots, n$. These are non-negative measures.
+The hypothesis of the theorem requires that for each $i$, there exists a partition $A_{i1}, \dots, A_{in}$ of $X$ such that $\mu_i(A_{ik}) \ge 1$ for all $k$.
+The problem statement gives us a stronger condition: for each $i$, such a partition exists *and* the sets $A_{ik}$ are contiguous blocks.
+Since the given condition is stronger, it implies that the hypothesis of the theorem is satisfied.
+We can therefore apply the theorem.
+
+The conclusion of the theorem states that there exists a partition of $X$ into $n$ disjoint sets $B_1, \dots, B_n$ (which are measurable since $\mathcal{A}=2^X$) such that $\mu_i(B_i) \ge 1$ for all $i=1, \dots, n$.
+Rewriting this conclusion in terms of the original problem statement: There exists a partition of the set of cupcakes $\{C_1, \dots, C_m\}$ into $n$ sets $B_1, \dots, B_n$ (where $B_i$ is the set of cupcakes assigned to person $P_i$) such that $S_i(B_i) = \sum_{C_j \in B_i} s_{ij} \ge 1$ for all $i=1, \dots, n$.
+
+This is exactly what we were asked to prove. The proof relies on the cited theorem, which can be proven using tools from topology like the Knaster-Kuratowski-Mazurkiewicz (KKM) lemma or Sperner's lemma, or using fixed point theorems. The condition $m \ge n$ is implicitly required by the hypothesis, as partitioning $X$ into $n$ non-empty sets requires $|X| \ge n$. The sets $A_{ik}$ must be non-empty since $S_i(A_{ik}) \ge 1$ and $s_{ij} \ge 0$.
+
+Final Answer: The final answer is $\boxed{Let X = \{C_1, \dots, C_m\} be the set of cupcakes. For each person $P_i$, $i=1, \dots, n$, we define a measure $\mu_i$ on the power set $2^X$ by setting $\mu_i(A) = \sum_{C_j \in A} s_{ij}$ for any $A \subseteq X$. The scores $s_{ij}$ are non-negative, so $\mu_i$ are non-negative measures. The space $(X, 2^X)$ is a measurable space. The given condition is that for each $i \in \{1, \dots, n\}$, there exists a partition of $X$ into $n$ sets $A_{i1}, \dots, A_{in}$ such that each $A_{ik}$ is a set of consecutive cupcakes (an arc) and $\mu_i(A_{ik}) \ge 1$ for all $k \in \{1, \dots, n\}$. We want to show that there exists a partition of $X$ into $n$ sets $B_1, \dots, B_n$ such that $\mu_i(B_i) \ge 1$ for all $i \in \{1, \dots, n\}$.
+We use the following theorem (related to Gale-Nikaido-Debreu Lemma, see e.g., Theorem 3 in de Longueville and Rote, 2004): Let $\mu_1, \dots, \mu_n$ be $n$ non-negative measures on a measurable space $(X, \mathcal{A})$. If for each $i=1, \dots, n$, there exists a partition $X = A_{i1} \cup \dots \cup A_{in}$ with $A_{ik} \in \mathcal{A}$ and $\mu_i(A_{ik}) \ge 1$ for all $k=1, \dots, n$, then there exists a partition $X = B_1 \cup \dots \cup B_n$ with $B_i \in \mathcal{A}$ such that $\mu_i(B_i) \ge 1$ for all $i=1, \dots, n$.
+The condition given in the problem implies the hypothesis of this theorem. Specifically, the condition states that for each $i$, there exists a partition $A_{i1}, \dots, A_{in}$ satisfying $\mu_i(A_{ik}) \ge 1$. The additional information that the sets $A_{ik}$ are contiguous blocks is not needed for the theorem hypothesis, but it guarantees that the hypothesis holds.
+Applying the theorem to our measures $\mu_1, \dots, \mu_n$ on $(X, 2^X)$, we conclude that there exists a partition $B_1, \dots, B_n$ of $X$ such that $\mu_i(B_i) \ge 1$ for all $i$. Let $B_i$ be the set of cupcakes assigned to person $P_i$. Then $\mu_i(B_i) = S_i(B_i) = \sum_{C_j \in B_i} s_{ij}$. The conclusion is precisely that there exists an assignment of cupcakes $(B_1, \dots, B_n)$ such that $S_i(B_i) \ge 1$ for every person $P_i$. This completes the proof.}$
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The student's solution correctly proves the problem using a well-understood theorem from cooperative game theory and fair division theory. The solution is logically valid, complete, and presented with excellent rigor and justification. Each step follows logically from the previous ones, and the core conclusion is supported by a clear application of the theorem. The student correctly identifies the problem setup and reformulates it in terms of measures and partitions, demonstrating a thorough understanding of the necessary mathematical foundations. The solution is structured clearly, with precise explanations provided for all major steps and claims. The reference to relevant literature and the potential connection to theorems like Gale-Nikaido-Debreu is properly noted, indicating a deep comprehension of the topic. Overall, this is a complete, correct, and well-articulated solution, deserving a full score."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

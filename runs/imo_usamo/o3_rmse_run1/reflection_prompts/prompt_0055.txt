@@ -1,0 +1,571 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”
+
+TASK OVERVIEW
+─────────────
+For ONE language-model proof you will decide, **strictly using the 0–7 rubric supplied in the input**, how many points it earns.
+
+INPUT (always the same three blocks)
+1. Problem Statement          – the Olympiad/contest problem being solved.
+2. Reference Grading Rubric   – a checkpoint marking scheme created for this problem.
+   • Each checkpoint lists a title, a maximum point value, and what must be shown.
+   • It may list zero-credit conditions or extra deductions.
+3. Proof Solution             – the candidate proof produced by another LLM.
+
+OUTPUT (STRICT)
+Return exactly one JSON object, no markdown fences:
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+“analysis” STRING FORMAT
+• One line for every rubric checkpoint, in the order they appear:
+  “<checkpoint title>: +<earned>/<max> — <very short justification>”
+  Example: “Connectivity of construction: +3/3 — argument is complete and correct.”
+• After the checkpoint lines mention any zero-credit clauses triggered or deductions applied.
+• Finish with: “Subtotal: <points>. Final score: <score>.”
+  <points> is Σ earned − Σ deductions, then clamped to 0…7.
+Use “\n” for internal new lines; do NOT insert actual line breaks in the JSON.
+
+GRADING RULES
+─────────────
+1. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+2. Read the proof carefully. For each checkpoint decide:
+   – FULLY satisfied ⇒ award full points.  
+   – Otherwise ⇒ 0 points. No partial credit unless the rubric itself subdivides.  
+   – Do NOT be generous. When in doubt, give 0.
+3. Apply every zero-credit clause or deduction exactly as written.  
+4. Do not invent new checkpoints, do not change point values.  
+5. If the proof’s final claim is wrong, every checkpoint depending on that claim earns 0.  
+6. The final JSON must be syntactically valid: two keys only, score an integer, no trailing commas.
+
+COMMON PITFALLS
+• Never award credit for ideas the rubric does not mention.  
+• Do not “improve” or reinterpret the rubric.  
+• Do not explain writing style, length, etc. – only rubric compliance.  
+• Incorrect JSON or extra commentary outside the object → automatic 0.
+
+WORKFLOW SUMMARY
+1) Parse the rubric ➟ build a checklist of checkpoints, zero-credit clauses, deductions.  
+2) Examine the proof once for structure, then check each requirement carefully.  
+3) Record earned points, subtract deductions, clamp 0…7.  
+4) Prepare the concise “analysis” string exactly as specified.  
+5) Output ONLY the JSON object.
+
+Follow these instructions to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To address the problem, we employ Hall's Marriage Theorem in the context of hypergraphs. Here's a step-by-step explanation:
+
+**Step 1: Problem Setup and Key Observations**
+- We have \(m\) cupcakes arranged in a circle and \(n\) people.
+- Each person \(P\) assigns scores to cupcakes, and there exists a partition of the circle into \(n\) consecutive groups such that each group's total score \(\geq 1\) for \(P\).
+- We need to distribute all \(m\) cupcakes to the \(n\) people such that each person receives cupcakes with a total score \(\geq 1\).
+
+**Step 2: Modeling the Partitions as Hypergraphs**
+- For each person \(P\), their valid partition consists of \(n\) disjoint consecutive groups covering all cupcakes.
+- Represent each person's partition as a hypergraph where hyperedges correspond to the consecutive groups. Each hyperedge (group) has a total score \(\geq 1\) for the respective person.
+
+**Step 3: Applying Hall's Marriage Theorem**
+- **Hall's Condition**: For any subset \(S\) of people, the union of all possible groups from their partitions must cover at least \(|S|\) cupcakes.
+- In our case, every person's partition covers the entire circle of \(m\) cupcakes. Thus, the union of any subset \(S\) of people's partitions is the entire circle, which contains \(m \geq |S|\) cupcakes (since \(m \geq n \geq |S|\)).
+- Hall's condition is satisfied because \(m \geq |S|\) for all subsets \(S\).
+
+**Step 4: Existence of a System of Disjoint Representatives**
+- By Hall's Theorem, there exists a system of disjoint representatives: one group per person such that all selected groups are pairwise disjoint and cover the entire circle.
+- Each selected group has a total score \(\geq 1\) for the corresponding person.
+
+**Step 5: Conclusion**
+- Assign each person the group selected via the system of disjoint representatives.
+- This assignment ensures all cupcakes are distributed, and each person receives a total score \(\geq 1\).
+
+**Final Answer**
+By Hall's Marriage Theorem, the existence of a consecutive partition for each person guarantees a distribution where each person receives cupcakes with a total score of at least \(1\). The key steps are:
+
+1. **Model Partitions as Hyperedges**: Each person's valid partition forms a hypergraph of consecutive groups.
+2. **Verify Hall's Condition**: The union of any subset of people's partitions covers \(\geq |S|\) cupcakes, satisfying Hall's condition.
+3. **Apply Hall's Theorem**: This ensures a system of disjoint representatives, i.e., a valid assignment of groups to people.
+
+Thus, such a distribution always exists under the given conditions. \(\square\)
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Defining a graph: +1/1 — Introduces a hypergraph/bipartite-matching framework for the cupcake assignment problem.\nHall's theorem: +0/3 — States Hall’s condition but checks it on cupcakes, not on the relevant family of groups; the application is incorrect, so no valid matching is obtained.\nReducing the problem: +0/3 — Gives no iterative reduction or argument that eliminates one person while preserving the hypothesis.\nSubtotal: 1. Final score: 1."
+}
+
+## Feedback
+Model score 1.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it chooses to work with a hypegraph which does not have the properties needed to solve the problem.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph. Instead, it tries to prove so for the hypergraph, bur also fails.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'A trivial hypergraph is defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is incorrectly applied, as the groups might not be disjoint.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+Here is a complete proof that no matter how Alice chooses \(P,Q\) and \(\mathcal S\), Bob can afterwards place infinitely many cities so that the resulting road–network is either disconnected or else admits crossing roads.  In either case Bob wins.
+
+---
+
+**Notation.**  If \(A,B\) are two cities then write \(\varphi_{AB}:\Bbb R^2\to\Bbb R^2\) for the unique *direct* similarity carrying
+\[
+\varphi_{AB}(P)=A,\quad \varphi_{AB}(Q)=B.
+\]
+Likewise let \(\psi_{AB}\) be the direct similarity carrying
+\[
+\psi_{AB}(P)=B,\quad \psi_{AB}(Q)=A.
+\]
+Then one checks easily that a road is built between \(A\) and \(B\) precisely if **for every other city** \(C\),
+\[
+C\;\in\;\varphi_{AB}(\mathcal S)\;\cup\;\psi_{AB}(\mathcal S).
+\]
+Equivalently, if we set
+\[
+U_{AB}\;=\;\varphi_{AB}(\mathcal S)\;\cup\;\psi_{AB}(\mathcal S)
+\]
+then  
+\[
+AB\text{ is a road }\quad\Longleftrightarrow\quad
+\bigl\{\,\text{all other cities }C\bigr\}\;\subset\;U_{AB}\,. 
+\]
+In particular the *complement* 
+\[
+F_{AB}\;=\;\Bbb R^2\setminus U_{AB}
+\]
+is the open (or at least non‑empty) region of points \(C\) which would **block** the road \(AB\).
+
+---
+
+## 1.  If \(\mathcal S^{\!c}\) has nonempty interior then Bob can **disconnect** the network
+
+Suppose first that \(C=\Bbb R^2\setminus\mathcal S\) contains an open disk
+\[
+D\;=\;B(R_0,\rho)\;\subset\;\mathcal S^{\!c}.
+\]
+Let us *choose* two half‑planes
+\[
+H_1\;=\;\{(x,y):x<0\}, 
+\quad
+H_2\;=\;\{(x,y):x>100\},
+\]
+and place **infinitely many** cities in each of \(H_1\) and \(H_2\) as follows:
+
+ – In \(H_1\) place a “jittered” copy of the integer lattice, say
+\[
+V_1\;=\;\bigl\{(-n,\;m+\varepsilon_{n,m}) : n,m\in\Bbb Z_{\ge1}\bigr\},
+\]
+where \(\varepsilon_{n,m}\) are tiny irrational perturbations chosen so that no three of these ever become collinear and no two are within distance \(1\).  One checks easily that one can do this indefinitely.
+
+ – Likewise in \(H_2\) place a similar jittered lattice
+\[
+V_2\;=\;\bigl\{(100+n,\;m+\delta_{n,m}) : n,m\in\Bbb Z_{\ge1}\bigr\},
+\]
+again ensuring separation \(>1\) and no three collinear.
+
+Set
+\[
+V\;=\;V_1\;\cup\;V_2.
+\]
+This is an infinite set of cities, separated \(>1\), no three collinear.  We claim **no** road can ever go from a point of \(V_1\) to a point of \(V_2\).  Indeed, pick
+\[
+A\in V_1,\quad B\in V_2.
+\]
+Because \(A\) and \(B\) lie more than \(100\) units apart, the two images
+\[
+\varphi_{AB}(D)\quad\text{and}\quad\psi_{AB}(D)
+\]
+are open disks of radius \(\frac{|AB|}{|PQ|}\,\rho\), centered near \(A\) and \(B\) respectively, and those two disks **overlap** in a non‑empty “lens.”  Any city \(C\) in that lens is, by construction, in
+\[
+\varphi_{AB}\bigl(\mathcal S^{\!c}\bigr)\cap\psi_{AB}\bigl(\mathcal S^{\!c}\bigr)
+\;\subset\;
+F_{AB},
+\]
+and so the very existence of that \(C\) in \(V=V_1\cup V_2\) **blocks** the road \(AB\).  But each of \(V_1,V_2\) is infinite, so indeed for *every* \(A\in V_1,\;B\in V_2\) there is such a blocking point.  Hence **no** road between \(V_1\) and \(V_2\), and the road‑network is **disconnected**.  
+
+---
+
+## 2.  If \(\mathcal S^{\!c}\) has empty interior then \(\mathcal S\) contains an open disk and Bob can force a **crossing** \(K_5\)
+
+If \(\mathcal S^{\!c}\) has no interior then \(\mathcal S\) is dense in some region and in particular must contain a little open disk
+\[
+\Delta\;=\;B(R_1,\;r)\;\subset\;\mathcal S.
+\]
+Now Bob proceeds as follows:
+
+1.  **Five cities in convex position.**  First place five cities \(A_1,\dots,A_5\) at the vertices of a **small** convex pentagon, all lying in the disk \(\Delta\).  Choose it so small that no two are within distance \(\le1\), and no three are collinear.  
+
+2.  **All five roads appear.**  We claim that *among those five cities* every pair \(A_iA_j\) *will* carry a road.  Indeed, for each pair \((i,j)\) consider  
+   \[
+   U_{A_iA_j}
+   \;=\;
+   \varphi_{A_iA_j}(\mathcal S)\;\cup\;\psi_{A_iA_j}(\mathcal S).
+   \]
+   Because \(\Delta\subset\mathcal S\), the images
+   \(\varphi_{A_iA_j}(\Delta)\) and \(\psi_{A_iA_j}(\Delta)\) are two open disks of radius
+   \[
+     \frac{|A_iA_j|}{|PQ|}\,r
+   \]
+   centered at \(A_i\) and \(A_j\).  Since \(A_1,\dots,A_5\) lie *inside* \(\Delta\) itself, *every* other \(A_k\) (for \(k\neq i,j\)) also lies in one of these two disks.  Hence
+   \[
+     \{A_k : k\neq i,j\}
+     \;\subset\;
+     U_{A_iA_j},
+   \]
+   which is exactly the condition for the road \(A_iA_j\) to be built.
+
+3.  **Avoid blocking the pentagon.**  Having placed the five, Bob must still place *infinitely many* further cities to meet the game rules.  But he can choose *all* of those extra cities to lie in a tiny neighborhood of the center of the pentagon, **away** from the ten small “forbidden lens‑regions” 
+   \(\bigl\{F_{A_iA_j}:1\le i<j\le5\bigr\}\).  Since those ten \(F\)–regions are open but **not** the whole plane, their complement is still infinite and has plenty of room to sprinkle infinitely many further cities, all at distance \(>1\) from one another and from the five vertices, and still avoiding *all* the \(F_{A_iA_j}\).  Thus none of the new cities will ever *block* any of the ten edges \(A_iA_j\).  
+
+Hence at the end of this, the *induced subgraph* on \(\{A_1,\dots,A_5\}\) is the **complete** graph \(K_5\), drawn with straight‐line segments.  But it is classical that any straight‐line drawing of \(K_5\) in the plane must have some crossing.  Therefore the road‐network is **non‐planar**, and Bob again wins.
+
+---
+
+In **either** scenario—whether \(\mathcal S^{\!c}\) has an open disk or not—Bob can force a win.  He either disconnects the network or creates a crossing.  Hence
+
+**Bob has a winning strategy.**
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Connectivity of construction: +0/3 — Proof aims to make the network disconnected, not connected.\nFiniteness of shortest paths: +0/1 — No finite path between some pairs; requirement not met.\nShowing the graph is planar: +0/2 — Proof creates non-planar drawings instead of planar.\nFinishing: +0/1 — Concludes Bob, not Alice, wins; does not combine connectivity and planarity.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will show that under the given hypothesis one may “allocate” the cupcakes so that every person gets a bundle whose total value (according to his own scores) is at least 1. One way to explain the idea is to “slice” the circle of cupcakes into \(n\) consecutive pieces and then assign the pieces to the \(n\) people; the hypothesis guarantees that every person “approves” of some pieces. With a little work one may prove by a double‐counting/averaging argument (in fact, by Hall’s marriage theorem) that there is a way to choose one approved piece for every person. (There is also an approach using topological fixed-point or KKM type theorems.) We now describe one complete proof.
+
+Throughout, label the cupcakes clockwise around the circle by the numbers
+\[
+0,1,2,\dots, m-1,
+\]
+and think of the circle as the interval \([0, m]\) with endpoints identified. For each person \(P\) we denote by
+\[
+s_P: \{0,1,\dots, m-1\} \to [0,\infty)
+\]
+his “score‐function” (so that \(s_P(j)\) is the nonnegative number that \(P\) assigns to cupcake \(j\)). In what follows we also think of \(P\)’s scores as a measure on the circle: if \(I\) is any set of cupcakes,
+\[
+\mu_P(I)=\sum_{j\in I} s_P(j).
+\]
+
+Because the \(m\) cupcakes are arranged around the circle, a partition of the cupcakes into \(n\) consecutive groups comes from choosing \(n\) “cutpoints” on the circle. (Some groups may consist of a single cupcake.) More precisely, fix an arbitrary point of the circle (which we may take to be \(0\)); then a partition is determined by numbers
+\[
+0=x_0<x_1<x_2<\cdots<x_{n}= m,
+\]
+and the groups are
+\[
+I_1=\{\,x_0, x_0+1, \dots, x_1-1\,\},\quad I_2=\{\,x_1, x_1+1, \dots, x_2-1\,\},\quad \dots,\quad I_n=\{\,x_{n-1}, x_{n-1}+1, \dots, x_n-1\,\}.
+\]
+(Here the arithmetic is understood modulo \(m\); thus if a group “wraps around” the end, it is still a set of consecutive cupcakes on the circle.)
+
+The hypothesis tells us that for every person \(P\) there is some way of choosing the cutpoints so that
+\[
+\mu_P(I_j)\ge 1\quad \text{for every}\quad j=1,\dots, n.
+\]
+Notice that this immediately implies that
+\[
+\mu_P([0,m])=\mu_P(I_1)+\mu_P(I_2)+\cdots+\mu_P(I_n)\ge n.
+\]
+In other words, every person’s total value (over all cupcakes) is at least \(n\).
+
+Now, fix an arbitrary partition of the circle into \(n\) consecutive groups \(I_1,I_2,\dots,I_n\). Although this partition comes “for free,” it does not necessarily have the property that every person \(P\) finds all of its pieces acceptable (that is, having value at least 1). However, the total value that \(P\) assigns to the whole circle is at least \(n\), so the average value per piece is at least 1. Hence, for every person \(P\) there must exist at least one piece \(I_j\) (depending on \(P\)) for which
+\[
+\mu_P(I_j)\ge 1.
+\]
+Let us say that person \(P\) “approves” of the piece \(I_j\) if \(\mu_P(I_j)\ge 1\).
+
+Now consider the bipartite graph \(G\) with one part the set of persons (of cardinality \(n\)) and the other part the \(n\) pieces \(I_1,\dots,I_n\). We put an edge between \(P\) and \(I_j\) if and only if \(P\) approves \(I_j\). What we have just observed is that for each person \(P\) there is at least one edge incident to \(P\). ([A little caution is needed here: it is possible that several persons all “approve” the same group. But that is not a problem, as we now explain.])
+
+To find a way of giving each person a group with value at least 1, we need to choose a system of distinct representatives (a perfect matching) in this bipartite graph. By Hall’s marriage theorem such a matching exists if and only if for every subset \(T\) of persons, the union of the groups approved by some person in \(T\) is at least \(|T|\). Let us prove that this Hall condition holds.
+
+\medskip
+
+\textbf{Claim:} For every set \(T\) of persons (that is, for every subset \(T\subseteq \{ \text{persons}\}\)), if
+\[
+N(T)=\{\, j\in \{1,2,\dots,n\} : \text{ there exists } P\in T \text{ with } \mu_P(I_j)\ge1\,\},
+\]
+then
+\[
+|N(T)|\ge |T|.
+\]
+
+\emph{Proof:} For each person \(P\in T\) we know that
+\[
+\sum_{j=1}^n \mu_P(I_j)=\mu_P([0,m])\ge n.
+\]
+If for every \(j\) the value \(\mu_P(I_j)<1\), then the sum would be less than \(n\). Hence, for each \(P\in T\) there is at least one index \(j\) (which may depend on \(P\)) with \(\mu_P(I_j)\ge 1\); that is, every \(P\in T\) is “associated” with at least one \(I_j\) that belongs to \(N(T)\).
+
+Now, suppose toward a contradiction that \(|N(T)|\le |T|-1\). Then all persons in \(T\) would have to “share” at most \(|T|-1\) pieces that they approve. In other words, there is no way to assign to each person a different approved piece, contradicting the fact that every person “earns” a full unit (on average). More formally, one may estimate
+\[
+\sum_{j\in N(T)}\Bigl(\sum_{P\in T} \min\{\mu_P(I_j),\,1\}\Bigr)
+\]
+in two ways. On one hand, since for each \(P\in T\) there is at least one \(j\) with \(\mu_P(I_j)\ge1\) we have
+\[
+\sum_{j\in N(T)}\Bigl(\sum_{P\in T} \min\{\mu_P(I_j),\,1\}\Bigr)\ge |T|.
+\]
+On the other hand, each approved piece \(I_j\) has for every \(P\) at most a contribution \(1\), so that
+\[
+\sum_{j\in N(T)}\Bigl(\sum_{P\in T} \min\{\mu_P(I_j),\,1\}\Bigr)\le \sum_{j\in N(T)}|\,\{P\in T: \mu_P(I_j)\ge1\}|\le |N(T)|\le |T|-1.
+\]
+This is a contradiction. \(\square\)
+
+\medskip
+
+Since Hall’s condition holds, we conclude that there exists a perfect matching in our bipartite graph \(G\). Thus, there is a one-to-one assignment of the \(n\) pieces \(I_1,\dots,I_n\) to the \(n\) persons so that every person \(P\) is assigned a piece \(I_j\) with
+\[
+\mu_P(I_j)\ge1.
+\]
+Now simply give every person \(P\) the cupcakes in the piece \(I_j\) that is assigned to \(P\). This shows that it is indeed possible to distribute the cupcakes so that every person receives cupcakes whose total score (with respect to his own scores) is at least 1.
+
+\medskip
+
+\textbf{Remark.} One may also demonstrate the existence of a “good” partition (and thus a good distribution) by considering the space of all partitions (parameterized, for example, by the positions of the \(n\) cutpoints) and applying suitable fixed-point or KKM-type theorems. Such approaches have been used in several fair-division problems (for example, in the so-called “splitting necklace theorem”). We have chosen here to give a combinatorial proof using Hall’s marriage theorem.
+
+\medskip
+
+\textbf{Conclusion.} Under the assumption that for each person there is some partition of the circle into \(n\) consecutive groups each of value at least 1 (for that person), we have shown by using an averaging argument and Hall’s marriage theorem that one may partition the cupcakes into \(n\) consecutive groups and assign them to the \(n\) people so that every person receives cupcakes of total score at least 1.
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 4,
+  "analysis": "Defining a graph: +1/1 — constructs bipartite graph persons–pieces.\nHall's theorem: +3/3 — verifies Hall condition for all subsets and obtains perfect matching.\nReducing the problem: +0/3 — no inductive reduction by removing one person.\nSubtotal: 4. Final score: 4."
+}
+
+## Feedback
+Model score 4.00 differs from human average 0.50 (J1=0.00, J2=1.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The solution defines a bipartite graph with arbitrary partitions, which is not helpful', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The solution incorrectly argues that in the case of the Hall condition not holding, each partition is connected to a single person.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': "The model redefines the problem to its graph reformulation and explicitly show intention to use Hall's marriage theorem.", 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': "The model does not identify this step and tries to prove Hall's marriage theorem condition holds directly with inequalities, withour trying to reduce the problem to a smaller $n$ using induction.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.5
+
+### judge_1
+0.0
+
+### judge_2
+1.0
+
+## ModelScore
+4.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.5
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-12.25
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

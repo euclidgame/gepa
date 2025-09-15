@@ -1,0 +1,8 @@
+{
+    "eval_response_text": "<score>1</score>\n<analysis>The proof gives precise necessary\u2010and\u2010sufficient characterizations of \u201cgood\u201d and \u201cvery good\u201d elements, correctly counts each by elementary congruence and CRT arguments, and cleanly derives the bounds \\(g\\le n^2-n\\) and \\(g\\ge v^2+v\\). All steps are justified and no nontrivial cases are omitted, so the solution is fully valid.",
+    "eval_response_json": {
+        "score": 1
+    },
+    "predicted_score": 1,
+    "gold_score": 1
+}

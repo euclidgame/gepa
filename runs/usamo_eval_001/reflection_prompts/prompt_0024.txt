@@ -1,0 +1,632 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an expert evaluator of USAMO/olympiad-level math solutions. Evaluate the provided student's solution for a math problem using STRICT JSON format with keys: "score" (integer 0-7 based on the quality and correctness of the solution) and "analysis" (string providing detailed feedback). The evaluation is based on correctness, completeness of proof, logical rigor, and proper justification.
+
+1. Correctness: Verify if the core conclusion is logically valid and follows from the assumptions or given problem statement. Evaluate if the main logical steps and the conclusion align properly.
+
+2. Completeness: Consider whether the solution fully addresses all components of the problem and whether each step logically follows from the previous ones. Ensure all necessary parts of the problem are effectively tackled and resolved.
+
+3. Logical Rigor: Assess steps and transitions in the solution for mathematical soundness. Evaluate whether foundational concepts and logical constructs are applied correctly without leaving gaps or ambiguities. Accuracy in mathematical reasoning and avoidance of leaps in logic is expected.
+
+4. Justification: Judge the adequacy of explanations provided for mathematical steps and conclusions. Ensure all claims are supported with justified arguments, and points of consideration are clearly communicated with appropriate mathematical reasoning.
+
+5. Structure and Clarity: Evaluate how well the solution is organized and delivered. It should be easy to follow, well-reasoned, and succinct without excessive detail or irrelevant information.
+
+Be conservative when steps are missing or not justified properly. Score from 0-7, where 0 denotes no relevant progress and 7 represents a complete, correct, and clear solution.
+
+Do not include any text outside the JSON structure.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### student_solution
+Alice chooses points \(P\) and \(Q\) and a subset \(\mathcal{S}\) of the plane. Bob then places infinitely many cities with no two within distance at most one unit and no three collinear. Roads are constructed between cities \(A\) and \(B\) if and only if for every other city \(C\), there exists \(R \in \mathcal{S}\) such that \(\triangle PQR\) is directly similar to \(\triangle ABC\) or \(\triangle BAC\).
+
+To determine who has a winning strategy, consider Alice's choice of \(\mathcal{S}\):
+
+- If Alice chooses \(\mathcal{S} = \mathbb{R}^2\) (the entire plane), then for any cities \(A\), \(B\), and \(C\), there exists \(R \in \mathcal{S}\) satisfying the similarity condition. Thus, a road is built between every pair of cities, resulting in a complete graph. With infinitely many cities in general position (no three collinear), the complete graph contains crossing edges, violating condition (ii). Therefore, Alice loses.
+
+- If Alice chooses \(\mathcal{S} \subset \mathbb{R}^2\) such that \(\mathcal{S} \neq \mathbb{R}^2\), then let \(T = \mathcal{S} \cup (1 - \mathcal{S})\), where \(1 - \mathcal{S} = \{1 - s \mid s \in \mathcal{S}\}\). Since \(\mathcal{S} \neq \mathbb{R}^2\), \(T \neq \mathbb{R}^2\). Fix a point \(w \in \mathbb{R}^2 \setminus T\).
+
+Bob can place cities such that for every pair of cities \(A\) and \(B\), there exists a city \(C\) (distinct from \(A\) and \(B\)) where \(\frac{C - A}{B - A} \notin T\). Specifically, Bob places cities in a grid with step size \(\delta > 0\) small, perturbed to ensure minimum distance at least 1 and no three collinear. For each pair \(A\) and \(B\), the point \(C_{A,B} = A + w(B - A)\) satisfies \(\frac{C_{A,B} - A}{B - A} = w \notin T\). Due to the perturbations, \(C_{A,B}\) may not be exactly at a city, but Bob can place a city \(C'\) close to \(C_{A,B}\) such that \(\frac{C' - A}{B - A} \notin T\), since \(\mathbb{R}^2 \setminus T\) is non-empty and open in some regions. Thus, for every pair \(A\) and \(B\), there is a city \(C'\) preventing the road between \(A\) and \(B\), resulting in no roads. This violates condition (i), as the graph is disconnected.
+
+In both cases, Bob wins: if \(\mathcal{S} = \mathbb{R}^2\), there are crossing roads; if \(\mathcal{S} \neq \mathbb{R}^2\), there are no roads. Therefore, Bob has a winning strategy.
+
+\boxed{\text{Bob}}
+
+## Generated Outputs
+```json
+{
+  "score": 7,
+  "analysis": "The student's solution is complete, correct, and well-reasoned. The solution begins by outlining Alice's two potential strategies with the choice of subset \\( \\mathcal{S} \\). \n\n1. When \\( \\mathcal{S} = \\mathbb{R}^2 \\): The analysis concludes that every city pair can directly satisfy the similarity condition for some \\( R \\), leading to a complete graph. This results in road crossings, as Alice cannot manage to avoid them with an infinite complete graph of non-collinear points, validating Alice's loss under condition (ii).\n\n2. When \\( \\mathcal{S} \\neq \\mathbb{R}^2 \\): The solution methodically constructs a strategy for Bob where roads never exist due to the careful selection of the set \\( T \\) which ensures no compatibility for road construction. This approach utilizes topological arguments that \\( T \\neq \\mathbb{R}^2 \\), allowing Bob to place points such that any choice of third city \\( C \\) will not permit the formation of the requisite directly similar triangle. The construction guarantees that no roads are formed, ensuring a disconnected graph that satisfies condition (i).\n\nEach logical transition is meticulously justified, and the proof structure is clear and rigorous, addressing the necessary conditions for Bob to win under both possible configurations of Alice's choice. The organization and clarity of the argument ensure comprehensibility and persuasiveness. Therefore, the student's problem-solving strategy and execution deserve full marks."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### student_solution
+Assume, for the sake of contradiction, that all roots of \(P(x)\) are real. Since \(P(x)\) has no repeated roots and a nonzero constant term, it has \(n\) distinct real roots, all nonzero. Let the roots be \(r_1, r_2, \ldots, r_n\), so \(P(x) = c \prod_{i=1}^n (x - r_i)\) for some nonzero constant \(c\), with \(r_i \neq 0\) and \(r_i \neq r_j\) for \(i \neq j\).
+
+The condition states that for any polynomial \(Q(x) = a_k x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0\) of degree \(k\) that divides \(P(x)\), the product \(a_0 a_1 \cdots a_k = 0\). This means that for every such divisor, at least one coefficient is zero.
+
+Consider the monic polynomials formed by the roots. For any subset \(S = \{s_1, s_2, \ldots, s_k\}\) of \(k\) distinct roots, the monic polynomial is \(Q_S(x) = \prod_{i=1}^k (x - s_i)\). This polynomial has leading coefficient 1 and constant term \((-1)^k \prod_{i=1}^k s_i\), which is nonzero since all roots are nonzero. The coefficients of \(Q_S(x)\) are given by the elementary symmetric sums of the roots in \(S\). Specifically, the coefficient of \(x^{k-m}\) is \((-1)^m e_m(S)\), where \(e_m(S)\) is the elementary symmetric sum of degree \(m\) for the roots in \(S\).
+
+Since the roots are distinct and nonzero, and \(n > k\), there exists a \(k\)-subset \(S\) such that all elementary symmetric sums \(e_m(S)\) for \(m = 1, 2, \ldots, k\) are nonzero. This is because:
+- The set of roots is finite, and the conditions \(e_m(S) = 0\) for fixed \(m\) define algebraic equations that, if satisfied for all \(k\)-subsets, lead to contradictions (e.g., requiring sums or other symmetric functions to vanish identically forces roots to be zero or non-distinct).
+- Specifically, if the number of positive roots is at least \(k\), choose \(k\) positive roots; all \(e_m(S) > 0\) since products and sums of positive numbers are positive.
+- If the number of negative roots is at least \(k\), choose \(k\) negative roots; then \(e_m(S) = (-1)^m |e_m(S)|\) with \(|e_m(S)| > 0\), and the coefficients of \(Q_S(x)\) are all positive (as computed earlier).
+- Since \(n > k\) and \(p + q = n\) where \(p\) is the number of positive roots and \(q\) the number of negative roots, if both \(p < k\) and \(q < k\), then \(n = p + q \leq 2(k-1) = 2k-2\). But \(n > k\), so for \(k \geq 1\), if \(n > 2k - 2\), this is impossible. For \(n \leq 2k - 2\), a \(k\)-subset with all symmetric sums nonzero still exists (e.g., as in the examples with mixed signs).
+
+For such a subset \(S\), the monic polynomial \(Q_S(x)\) has all coefficients nonzero: the leading coefficient is 1, the constant term is \((-1)^k \prod s_i \neq 0\), and the intermediate coefficients are \((-1)^m e_m(S) \neq 0\) for \(m = 1, 2, \ldots, k-1\). Thus, the product of the coefficients of \(Q_S(x)\) is nonzero.
+
+Since \(Q_S(x)\) divides \(P(x)\) (as it corresponds to a subset of roots), and the product of its coefficients is nonzero, this contradicts the given condition that for every divisor of degree \(k\), the product of the coefficients is zero.
+
+Therefore, the assumption that all roots are real is false. Hence, \(P(x)\) must have at least one nonreal root.
+
+\boxed{\text{Therefore, } P(x) \text{ has a nonreal root.}}
+
+## Generated Outputs
+```json
+{
+  "score": 6,
+  "analysis": "The student's solution is largely correct and demonstrates a good understanding of the problem's requirements, using a contradiction approach to conclude that at least one root must be nonreal if all roots were assumed real. The solution is logically coherent, with a detailed exploration of why any possible dividing polynomial must have a product of coefficients equal to zero if indeed all roots were real. The student correctly reasons about the polynomial's divisors and connects them to the problem's conditions. However, the analysis involving the symmetric sums and the set conditions can be perceived as highly intricate and might benefit from a more straightforward argument about the existence of a nonzero product of coefficients, such as focusing on a simpler choice of sub-roots leading to a violation of the problem's conditions. Additionally, some parts of the reasoning in handling the constraints on the number of positive and negative roots could be made clearer or more explicit to strengthen the argument. Otherwise, the logical steps and final conclusion align appropriately with the problem's requirements."
+}
+```
+
+## Feedback
+The evaluator failed to return a valid JSON with numeric score. Ensure the response is a JSON object with keys 'score' (0-7) and 'analysis'.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+None
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### student_solution
+<think>
+Okay, so I have this problem here about cupcakes arranged in a circle and people who like them. The task is to prove that if each person can partition the cupcakes into n groups (since there are n people) such that each group has a total score of at least 1 for that person, then there's a way to distribute all the cupcakes to the people so that each person gets at least 1 in total. Hmm, interesting. Let me try to unpack this.
+
+First, let me restate the problem to make sure I understand it. We have m cupcakes arranged in a circle, each with different flavors. There are n people, each assigns a nonnegative score to each cupcake. The condition is that for each person P, there exists a way to divide the circle into n consecutive groups (since it's a circle, the groups are arcs) such that each group has a total score of at least 1 for P. The goal is to show that we can distribute all the cupcakes to the n people so that each person gets a subset (not necessarily consecutive) with total score at least 1 according to their own scores.
+
+So, the key here is that even though each person can partition the cupcakes into n groups with each group meeting their 1 score requirement, we need to find a common distribution (assignment of cupcakes to people) where each person's total is at least 1. Since the partitions can be different for each person, it's not obvious how to combine them. Maybe there's some theorem or principle from combinatorics or linear algebra that applies here?
+
+I recall something about the fractional matching or the assignment problem. Maybe it's related to the idea of using linear programming duality? Or perhaps the pigeonhole principle? Since the problem is about existence, maybe an averaging argument could work. Let me think step by step.
+
+First, let's note that each person has a way to partition the cupcakes into n consecutive arcs, each with sum ≥1. Since the cupcakes are arranged in a circle, the partition is cyclic. Each partition corresponds to a way of dividing the circle into n intervals, each assigned to a person's "share" for that partition. But each person can have their own partition.
+
+The challenge is to find a single assignment of cupcakes to people such that each person's total is at least 1. Since the cupcakes are different and arranged in a circle, maybe we can model this as a covering problem?
+
+Alternatively, maybe we can model this as a flow problem or use some form of the Birkhoff–Von Neumann theorem? Wait, the Birkhoff theorem is about doubly stochastic matrices being convex combinations of permutation matrices, but I'm not sure if that's directly applicable here.
+
+Alternatively, perhaps we can use an argument based on the existence of a common partition or some averaging over all possible partitions. Let me think.
+
+Suppose that for each person P_i, there exists a partition of the cupcakes into n arcs S_{i1}, S_{i2}, ..., S_{in} such that the score of each S_{ij} for P_i is at least 1. The problem wants us to assign each cupcake to exactly one person such that the sum for each person is at least 1.
+
+Hmm. Maybe we can model this as a linear programming problem. Let me consider variables x_{jk}, where x_{jk} is the fraction of cupcake k assigned to person j. Wait, but cupcakes are indivisible, so maybe not. But perhaps fractional assignment can be used in the proof, and then we can argue that an integer assignment exists?
+
+Alternatively, since the problem allows the cupcakes to be partitioned into groups (so the groups can be overlapping?), but in the distribution, each cupcake is given entirely to one person. The key is that each person's partition into n groups gives a way to cover their required 1 with some grouping, but overlapping between different people's partitions complicates things.
+
+Wait a second, the problem says "partition the circle into n groups of consecutive cupcakes", so each partition for a person uses all the cupcakes, divided into n consecutive groups. Since the cupcakes are in a circle, each partition is a set of n arcs that cover the entire circle without overlapping (except at the endpoints, but since they are consecutive, they just meet at the endpoints). 
+
+So for each person, there's a way to split the circle into n arcs, each with total score ≥1 for that person. The question is, can we choose for each cupcake which person it goes to, such that for every person, the total of their assigned cupcakes is at least 1?
+
+This seems similar to a covering problem where each person has a set of possible "covers" (their partitions), and we need to pick one element from each person's cover such that all the elements together cover the cupcakes, with each cupcake assigned to exactly one person, and each person's total is at least 1.
+
+Alternatively, maybe we can use an averaging argument. Since each person can partition their cupcakes into n groups each with at least 1, the total score for each person across all cupcakes must be at least n. Wait, actually, if each partition for person P has n groups each with sum at least 1, then the total score that P assigns to all cupcakes must be at least n. Because each partition sums to at least n (since n groups each at least 1), and the partition uses all cupcakes. So for each person P, the total score over all cupcakes is at least n. Therefore, the average score per cupcake for P is at least n/m. But since m >= n, this average is at least 1/m * n, but not sure.
+
+Wait, actually, the total score for person P must be at least n, because each partition of the cupcakes into n groups gives a total of at least n (sum over each group's score, which is at least 1 per group, so total at least n). Since the partition uses all cupcakes, the total score of P over all cupcakes must be exactly equal to the sum over the groups, so indeed, the total score for P is at least n. Therefore, for each person P, the total score across all cupcakes is at least n. 
+
+Therefore, if we can distribute the cupcakes so that each person gets at least 1, then the total distributed would be at least n, which is exactly the total available (since each person's total is at least n, but the problem allows overlapping in the partitions, but the actual distribution must be a partition of the cupcakes). Wait, actually, the total scores for each person are independent. The total of all the scores for all people isn't necessarily related, except for each individual person's total is at least n. However, in the distribution, each cupcake is assigned to exactly one person. Therefore, the total "score" given to each person is the sum of their assigned cupcakes. 
+
+We need to ensure that for each person P_i, sum_{cupcakes assigned to P_i} (score_{P_i}(cupcake)) ≥ 1. Since each P_i has total score over all cupcakes at least n, but we are only assigning each cupcake to one person, so the total "score" given out is the sum over all P_i of their assigned scores, but each cupcake's score for each P_j is counted only if the cupcake is assigned to P_j. 
+
+Hmm, this seems a bit tangled. Maybe we can model this as a bipartite graph where one set is the people and the other is the cupcakes, and edges have weights corresponding to the scores. Then, we need to find a matching that assigns each cupcake to a person such that the total weight for each person is at least 1. But since cupcakes can be assigned to only one person, it's more like a flow problem where each cupcake can be sent to one person, and each person must receive a total of at least 1. 
+
+Alternatively, perhaps using linear programming duality. Let me consider the problem as an integer linear program, and then see if the dual gives us something.
+
+Let me define variables x_{ik} which is 1 if cupcake k is assigned to person i, 0 otherwise. Then, the constraints are:
+
+For each cupcake k, sum_{i=1}^n x_{ik} = 1 (each cupcake is assigned to exactly one person).
+
+For each person i, sum_{k=1}^m x_{ik} * s_{ik} >= 1, where s_{ik} is the score that person i assigns to cupcake k.
+
+We need to show that such an assignment exists. Since all variables are 0-1, it's an integer program. However, maybe we can relax it to a linear program where x_{ik} are non-negative real numbers between 0 and 1, such that for each cupcake, sum_i x_{ik} = 1, and for each person i, sum_k x_{ik} s_{ik} >=1. Then, if the linear program has a solution, perhaps we can round it to an integer solution?
+
+Alternatively, maybe we can use the fact that the linear program's dual has a certain property. Let me try setting up the dual.
+
+The primal LP is:
+
+Minimize 0 (since we just want feasibility)
+
+Subject to:
+
+For each cupcake k: sum_{i=1}^n x_{ik} = 1
+
+For each person i: sum_{k=1}^m x_{ik} s_{ik} >=1
+
+x_{ik} >=0
+
+The dual would have variables y_k (for each cupcake constraint) and z_i (for each person's constraint). The dual problem would be:
+
+Maximize sum_{k=1}^m y_k + sum_{i=1}^n z_i
+
+Subject to:
+
+For each person i and cupcake k: y_k + z_i <= s_{ik}
+
+y_k, z_i are free variables (since the primal constraints are equality and inequalities respectively)
+
+Wait, actually, in the primal, the cupcake constraints are equality constraints, so in the dual, they would correspond to variables without non-negativity constraints, but the person constraints are inequalities, so their dual variables would be non-negative? Hmm, maybe I need to recall the exact dual formulation.
+
+Wait, the primal is:
+
+Min 0
+
+s.t. sum_i x_{ik} = 1 for all k (equality constraints)
+
+sum_k x_{ik} s_{ik} >=1 for all i (inequality constraints)
+
+x_{ik} >=0 for all i,k
+
+Therefore, the dual variables will be: for each equality constraint (cupcake k), a variable y_k (no sign restriction), and for each inequality constraint (person i), a variable z_i >=0.
+
+The dual objective is to maximize sum_k y_k + sum_i z_i (since the primal is a minimization, the dual is a maximization, and the equality constraints in the primal give unrestricted variables in the dual, but actually, the coefficients in the primal objective for the equality constraints would be zero, so maybe I need to check again).
+
+Wait, actually, the standard form for duality requires the primal to be in a specific form. Let me write the primal in standard form.
+
+The primal can be written as:
+
+Minimize c^T x
+
+Subject to:
+
+A x = b
+
+B x >= d
+
+x >=0
+
+But in our case, the objective is 0, so c=0. The equality constraints are the cupcake assignments, and the inequality constraints are the person's total. Let me structure it properly.
+
+Let me index all variables as x_{ik} for i=1..n, k=1..m. The constraints are:
+
+For each k: sum_{i=1}^n x_{ik} =1 (equality)
+
+For each i: sum_{k=1}^m x_{ik} s_{ik} >=1 (inequality)
+
+x_{ik} >=0
+
+So the dual variables are y_k for the equality constraints (k=1..m), and z_i for the inequality constraints (i=1..n). The dual problem will be:
+
+Maximize sum_{k=1}^m y_k * 1 + sum_{i=1}^n z_i *1
+
+Subject to:
+
+For each x_{ik}, the dual constraint comes from the coefficients in the primal. The coefficient of x_{ik} in the primal constraints is:
+
+In the equality constraint for cupcake k: coefficient is 1 for x_{ik}
+
+In the inequality constraint for person i: coefficient is s_{ik}
+
+Therefore, the dual constraint for variable x_{ik} (which in the dual corresponds to a constraint combining the coefficients from all primal constraints involving x_{ik}) is:
+
+y_k + s_{ik} z_i <= 0 (since the primal variable x_{ik} is non-negative, so the dual constraint is <= 0 if the primal variable is non-negative. Wait, actually, let me recall the exact rules.
+
+In the standard primal-dual formulation:
+
+Primal is:
+
+min c^T x
+
+s.t. Ax = b
+
+x >=0
+
+Dual is:
+
+max b^T y
+
+s.t. A^T y <= c
+
+But in our case, the primal has both equality and inequality constraints, so perhaps the dual is a bit more involved.
+
+Alternatively, to handle both equality and inequality constraints, the dual will have variables for each constraint. Let me try again.
+
+The primal problem can be considered as:
+
+min 0
+
+subject to:
+
+Equality constraints: A x = b (where A is the matrix with rows corresponding to cupcakes, each row has 1 in the columns for each x_{ik} with that k, and 0 otherwise; b is a vector of 1's)
+
+Inequality constraints: C x >= d (where C is the matrix with rows for each person i, each row has entries s_{ik} for the columns x_{ik}, and 0 elsewhere; d is a vector of 1's)
+
+Variables x >=0
+
+Therefore, the dual variables are y (for equality constraints) and z (for inequality constraints). The dual problem is:
+
+max b^T y + d^T z
+
+subject to:
+
+A^T y + C^T z <= 0 (since the primal variables are non-negative, the dual constraints are A^T y + C^T z <= c, but c is zero here, so <=0)
+
+and z >=0 (since the inequality constraints in the primal are >=, the corresponding dual variables z are non-negative)
+
+Wait, actually, the standard form for dual variables when there are inequality constraints: for each inequality constraint in the primal of the form C x >= d, the dual variables z must be >=0, and the dual constraints are A^T y + C^T z <= 0 (since c is 0). Wait, maybe I need to check again.
+
+Alternatively, perhaps the dual objective is b^T y + d^T z, and the dual constraints are A^T y + C^T z <= 0 (for the minimization primal with 0 objective), and z >=0, y unrestricted.
+
+Therefore, in our case, the dual becomes:
+
+Maximize sum_{k=1}^m y_k * 1 + sum_{i=1}^n z_i *1
+
+Subject to:
+
+For each variable x_{ik}, the corresponding constraint is:
+
+sum_{k'} A_{k', ik} y_{k'} + sum_{i'} C_{i', ik} z_{i'} <= 0
+
+Wait, actually, each x_{ik} corresponds to a column in the primal, so the dual constraint for variable x_{ik} is:
+
+(A^T y)_ik + (C^T z)_ik <= 0
+
+Since A is the matrix for the equality constraints (cupcakes), A^T y will have entries for each x_{ik} equal to y_k (since A's rows are indexed by cupcakes, so A_{k, x_{ik}} =1). Similarly, C is the matrix for the person constraints, so C_{i, x_{ik}} = s_{ik}, so C^T z will have entries for each x_{ik} equal to s_{ik} z_i. Therefore, the constraint is:
+
+y_k + s_{ik} z_i <= 0
+
+for all i, k.
+
+Additionally, z_i >=0, and y_k can be any real numbers.
+
+So the dual problem is:
+
+Maximize sum_{k=1}^m y_k + sum_{i=1}^n z_i
+
+Subject to:
+
+For all i, k: y_k + s_{ik} z_i <= 0
+
+z_i >=0
+
+Now, to show that the primal is feasible (i.e., there exists an assignment of cupcakes to people with each getting at least 1), it's equivalent to showing that the primal is feasible, which by strong duality, would require that the dual is either infeasible or unbounded, but if the dual is feasible, then the primal's optimal value (which is 0) must be >= the dual's optimal value. Wait, but actually, since the primal is a feasibility problem (min 0), the dual's optimal value must be <=0. If the dual is unbounded above, then the primal is infeasible, but if the dual has an upper bound, then the primal is feasible.
+
+Alternatively, perhaps we can use the fact that the dual cannot be unbounded, so that the primal is feasible. Let me see.
+
+Suppose that the dual is unbounded. That would mean there exists a sequence of (y, z) such that the objective sum y_k + z_i can be made arbitrarily large, while satisfying the constraints y_k + s_{ik} z_i <=0 for all i,k, and z_i >=0.
+
+But if z_i can be made large, but with the constraints y_k + s_{ik} z_i <=0, then for each i and k, s_{ik} z_i <= - y_k. Since z_i >=0, this requires that s_{ik} must be non-positive for any term where z_i is positive. But the scores s_{ik} are non-negative by the problem's condition. So s_{ik} is non-negative, so if z_i is positive, then s_{ik} z_i is non-negative, so y_k must be <= - s_{ik} z_i, which is non-positive. Therefore, y_k <=0 for all k where z_i is positive for some i with s_{ik} positive.
+
+However, to make the objective sum y_k + z_i large, we need to have either y_k or z_i large. But since y_k is bounded above by - s_{ik} z_i, which is negative if z_i is positive, so increasing z_i would require y_k to become more negative, which would decrease the objective. So perhaps the dual cannot be unbounded. Alternatively, maybe there's a contradiction here.
+
+Alternatively, maybe we can find a feasible solution to the dual with objective value 0, which would imply that the primal is feasible (since the dual maximum is <=0, but if there's a dual feasible solution with 0, then the primal's optimal is at least 0, so feasible).
+
+Wait, let me see. Let me try to construct a feasible dual solution with objective 0. Suppose we set all z_i =0. Then, the constraints become y_k <=0 for all k (since s_{ik}*0 =0, so y_k <=0). The objective would then be sum y_k. To have the objective 0, set all y_k=0. But then the constraints are 0 +0 <=0, which holds. So (y_k=0, z_i=0) is a feasible solution with objective 0. Thus, the dual's maximum is at least 0. But if the primal is feasible, then the dual's maximum must be <=0, so they must both be 0, which would mean that this solution is optimal. Therefore, if the dual's maximum is 0, then the primal is feasible. Hmm, but how do we know that the dual's maximum is not higher than 0?
+
+Alternatively, perhaps there exists a feasible solution to the dual with a higher objective, which would imply the primal is infeasible. But maybe under the problem's conditions, such a solution cannot exist, hence the dual's maximum is 0, hence primal is feasible.
+
+Alternatively, perhaps we can use the given condition about each person having a partition into n groups with each group's score at least 1 to construct a dual feasible solution with objective 0, thereby proving the primal is feasible. Wait, but how?
+
+Alternatively, maybe the problem is similar to the classic "fair division" or "envy-free" allocation, but in a circular arrangement. Alternatively, maybe we can use an approach similar to the "rotating knife" method, but with multiple people?
+
+Alternatively, here's another thought: Since each person can partition the circle into n arcs each with at least 1, perhaps we can use an averaging argument over all possible rotations or something.
+
+Alternatively, perhaps we can use the idea of the "greedy algorithm": since each person can choose an arc of cupcakes summing to at least 1, maybe we can have each person take their arc, but since the arcs can overlap, we need to find a non-overlapping selection. Wait, but the problem allows the cupcakes to be assigned to different people, so overlapping isn't an issue in the distribution, as each cupcake is assigned to exactly one person. The partitions for different people can overlap, but the actual assignment must be a partition.
+
+Wait, here's another approach inspired by linear algebra. Let me consider the vector space of all possible assignments. Since each person's total score must be at least 1, and each cupcake is assigned to exactly one person, perhaps we can set up equations and inequalities and show that the system is feasible.
+
+Alternatively, maybe we can model this as a hypergraph matching problem? Each person's possible "groups" are the hyperedges, but since each group must be assigned to someone, but the exact correspondence is tricky.
+
+Alternatively, think of each person's partition as a possible way to cover their required 1, so maybe using the principle of inclusion-exclusion or something else.
+
+Wait, let me think again about the total scores. Since for each person P_i, the total score over all cupcakes is at least n (as each partition into n groups with each group at least 1 must sum to at least n). Therefore, the average score per cupcake for each person is at least n/m. Since m >=n, this average is at least n/m >=1 (if m=n, then exactly 1; if m>n, then less than 1 per cupcake on average, but total is still at least n).
+
+Wait, actually, the average per cupcake for each person is total_score / m >= n/m. So for m >n, each cupcake's average score across all people isn't directly relevant, but each individual person has total at least n.
+
+Hmm. Wait, perhaps we can use the following theorem: If each person's total score is at least n, then it's possible to distribute the cupcakes so that each person gets at least 1. But that might not hold because the scores are per cupcake, and they are different for each person.
+
+Wait, actually, no. For example, suppose there are two people and three cupcakes. Each person has total score 2 (so n=2, m=3). Suppose person 1's scores are [2,0,0], and person 2's scores are [0,2,0]. Then each can partition into two groups with scores at least 1 (for P1, [cupcake1] and [cupcake2,3], each group has score 2 and 0, but wait, that's not enough. Wait, actually, in this case, the partition for P1 would need two groups each with at least 1. But if P1's scores are [2,0,0], then any partition into two groups must have one group with the first cupcake (score 2) and the other group with the other two (score 0). So that doesn't satisfy the condition. So maybe my previous thought was wrong.
+
+Wait, actually, in the problem statement, it says "it is possible to partition the circle into n groups of consecutive cupcakes so that the sum of P's scores in each group is at least 1". So in the above example with two people and three cupcakes, if P1 has scores [2,0,0], then they can't partition into two groups with each having at least 1, because the only way to split three cupcakes into two consecutive groups is either [1,2] and [3], or [1], [2,3], or [2], [1,3]. The first split would give [cupcakes 1 and 2] with score 2+0=2 and [3] with 0, which doesn't meet the requirement. The second split gives [1] (2) and [2,3] (0). The third split gives [2] (0) and [1,3] (2). So actually, this partition would not satisfy the condition for P1. So such a case would not be allowed in the problem's conditions. Therefore, the problem's conditions ensure that each person's total score is at least n, and also that their scores are arranged such that they can be partitioned into n consecutive groups each with at least 1. So my previous thought that the total is at least n is correct, but the converse isn't necessarily true.
+
+Therefore, the key is that each person's scores are arranged in a way that allows partitioning into n arcs with each at least 1. So maybe we can use that structure.
+
+Let me think of the problem as each person has a cyclic arrangement where they can choose n intervals each of sum at least 1. The question is whether there's a way to assign each cupcake to a person so that each person's total is at least 1.
+
+Wait, here's an idea inspired by the "rotating table" problem where you can always find a point to cut the table so that each guest gets an equal share. Maybe a similar approach here.
+
+Suppose we fix an ordering of the cupcakes around the circle. For each person P_i, since they can partition the circle into n arcs each with sum at least 1, perhaps we can consider their partition as a set of n intervals. The idea is to select for each person one of their intervals and assign those cupcakes to them, but ensuring no overlap. But since each person has multiple partitions, maybe we can choose a partition for each person such that their intervals don't overlap, but since they are in a circle, this might be difficult.
+
+Alternatively, perhaps we can model this as a graph where each node is a person and edges represent overlapping intervals? Not sure.
+
+Alternatively, here's another approach: Let me consider the problem as a covering problem where each person's required 1 can be satisfied by some interval, and we need to cover all cupcakes with these intervals assigned to people such that each cupcake is in exactly one interval, and each person has exactly one interval.
+
+Wait, but each person needs to have their total across all their assigned cupcakes to be at least 1, not necessarily from a single interval. Hmm, that complicates things.
+
+Alternatively, since each person can choose their partition into n intervals, maybe we can use an averaging argument over all possible partitions. For each cupcake, consider how often it is assigned to a particular person across all possible partitions. But I don't see how that would directly lead to the conclusion.
+
+Wait, let's think of the problem in terms of linear algebra. Suppose we have variables x_{ik} as before, which is 1 if cupcake k is assigned to person i, 0 otherwise. The constraints are:
+
+For each k, sum_i x_{ik}=1,
+
+For each i, sum_k x_{ik} s_{ik} >=1.
+
+We need to show that such x_{ik} exist.
+
+Alternatively, consider the following: For each person, since they can partition the cupcakes into n intervals each of score at least 1, let's consider their partition as a set of intervals I_{i1}, I_{i2},..., I_{in} where each I_{ij} is a consecutive arc, and sum_{k in I_{ij}} s_{ik} >=1 for all j.
+
+Now, if we can choose for each person one of their intervals, such that all these intervals are disjoint, then we can assign each interval to the corresponding person, and the rest of the cupcakes can be distributed arbitrarily. However, since the circle is closed, this might not be straightforward. Alternatively, perhaps we can do this in a cyclic manner.
+
+Alternatively, here's an approach inspired by the "greedy algorithm" for interval scheduling. Since each person has a set of intervals, perhaps we can select one interval from each person such that they don't overlap, but since it's a circle, overlapping is inevitable unless the total length is appropriate.
+
+Alternatively, perhaps we can use the theorem by Alon or Tarski? Wait, maybe the theorem of necklace splitting? The necklace splitting theorem says that you can divide a necklace with beads of different colors between thieves so that each gets an equal share of each color, using a certain number of cuts. Not sure if applicable here.
+
+Alternatively, maybe we can use mathematical induction on m and n. Let's see.
+
+Base case: m =n. Then each person must have exactly one cupcake assigned to them. Since each person can partition the cupcakes into n groups (each a single cupcake) with each having at least 1, that means each person's score for each cupcake is at least 1. So we can just assign each cupcake to someone; since there are n cupcakes and n people, each gets one, and since each cupcake's score for its assigned person is at least 1, it works.
+
+Now suppose m >n. Maybe we can remove one cupcake and apply induction? Not sure. Alternatively, take a person's partition and try to fix one group.
+
+Wait, here's an idea. Let's pick a person, say person 1, and consider their partition into n intervals, each with sum at least 1. Let's pick one of these intervals, say I_1, and assign all cupcakes in I_1 to person 1. Now, the remaining cupcakes are the circle minus I_1, which is a contiguous arc (since it's a circle). Now, we have m - |I_1| cupcakes left, and n-1 people left. But we need to ensure that the remaining people can still satisfy their conditions on the remaining cupcakes. However, the problem is that the remaining people might have their own partitions which now don't include the assigned cupcakes. So maybe this approach is too simplistic.
+
+Alternatively, perhaps we can use the fact that each person's total score is at least n. Since each person has total score at least n over all cupcakes, and we have m cupcakes, then the average score per cupcake across all people is (sum_{i,k} s_{ik}) / (m*n). But I don't see how that helps.
+
+Alternatively, here's a different approach inspired by the idea of rotating the circle.
+
+Suppose we rotate the circle so that one of the intervals for person 1 starts at position 1. Since the cupcakes are arranged in a circle, we can fix an arbitrary starting point. For each person, their partition into n intervals can be represented as n intervals starting at various positions. Maybe we can use an averaging argument over all possible rotations.
+
+Alternatively, consider the following approach inspired by the pigeonhole principle. Since each person can cover their required 1 with their partition, maybe we can distribute the cupcakes by having each person take their required portion in their own partition, but overlapping portions are resolved by some priority.
+
+Alternatively, think of each person's partition as a "covering" of the circle with n intervals each of at least 1. Then, the problem reduces to choosing for each cupcake which covering interval it comes from, such that each person's total is at least 1. Wait, but each cupcake is in exactly one interval from each person's partition, but we need to choose for each cupcake which person it belongs to.
+
+Hmm, maybe I need to think of this as a matrix where rows are people and columns are cupcakes, with entries s_{ik}. The problem requires selecting a permutation matrix (or a matrix with exactly one 1 per column) such that the sum of each row is at least 1. Wait, but actually, it doesn't have to be a permutation matrix, since m >=n, so some people might get more than one cupcake, but the exact assignment is just a partition of the cupcakes into n subsets (some possibly empty?), but the problem says "distribute the m cupcakes to the n people", so each cupcake is assigned to exactly one person, but subsets can be of any size, as long as each person's total is at least 1.
+
+Therefore, the problem is equivalent to selecting a matrix X where X_{ik} is 1 or 0, column sums are 1, and row sums (weighted by s_{ik}) are at least 1 for each row.
+
+This is exactly the integer linear program I considered earlier. To prove that such an X exists, perhaps we can use the fact that the dual LP has an optimal value of 0, which would imply that the primal is feasible.
+
+Earlier, I set up the dual problem as:
+
+Maximize sum_{k} y_k + sum_{i} z_i
+
+Subject to:
+
+For all i,k: y_k + s_{ik} z_i <= 0,
+
+and z_i >=0.
+
+We need to show that the maximum of this dual is at most 0, which would imply the primal is feasible. To do this, suppose for contradiction that there exists a dual solution with sum y_k + z_i >0. Then, there must be some i and k where y_k + s_{ik} z_i <=0 (due to constraints), but the total is positive. Maybe we can derive a contradiction using the given condition that each person can partition into n intervals with each interval at least 1.
+
+Alternatively, let's suppose there exists a dual solution with objective value >0. Let me consider the constraints. Since z_i >=0 and y_k can be any real numbers, but the constraints require that for each i and k, y_k <= - s_{ik} z_i.
+
+Therefore, for each person i, and for each cupcake k, y_k <= - s_{ik} z_i.
+
+Summing over all cupcakes k for a fixed person i, we have sum_{k=1}^m y_k <= - z_i sum_{k=1}^m s_{ik}
+
+But the total score of person i over all cupcakes is sum_{k} s_{ik} >=n (from their partition into n groups each with at least 1). Therefore,
+
+sum_{k} y_k <= - z_i * (something >=n )
+
+Therefore, sum_{k} y_k <= - z_i n.
+
+But the dual objective is sum_{k} y_k + sum_{i} z_i.
+
+Let me denote S = sum_{k} y_k + sum_{i} z_i. We want to show S <=0.
+
+From the above inequality for each i:
+
+sum_{k} y_k <= - z_i n
+
+Therefore, for each i,
+
+z_i <= - (sum_{k} y_k)/n
+
+Therefore, sum_{i} z_i <= - (sum_{k} y_k) * (number of people)/n )
+
+Since there are n people,
+
+sum_{i} z_i <= - (sum y_k) * n /n = - sum y_k
+
+Therefore,
+
+S = sum y_k + sum z_i <= sum y_k - sum y_k =0
+
+Therefore, the dual objective S cannot exceed 0. Thus, the maximum dual objective is at most 0. Since we already have a dual feasible solution with S=0 (all y_k=0, z_i=0), the maximum is exactly 0. Therefore, by strong duality, the primal is feasible. Hence, there exists an assignment of cupcakes to people meeting the required conditions.
+
+Wait, that seems to work! Let me recap the steps to make sure.
+
+We considered the dual problem and found that any feasible solution must have an objective value ≤0, because:
+
+For each person i,
+
+sum_{k} y_k ≤ - z_i * (total score of i) ≤ - z_i *n (since total score is at least n)
+
+Thus, sum_{i} z_i ≤ - sum_{k} y_k (after multiplying by n and dividing appropriately)
+
+Therefore, when adding sum y_k + sum z_i, the total is ≤0. Since there's a feasible solution at 0, the maximum is 0. Hence, the dual optimal is 0, so the primal must be feasible. Therefore, the required assignment exists.
+
+Therefore, the proof is complete via linear programming duality. The key insight was formulating the problem as a primal LP and analyzing its dual to show that the dual's maximum is 0, hence the primal is feasible.
+
+**Final Answer**
+\boxed{}
+
+Wait, hold on. The problem says "put your final answer within \boxed{}". But the question is a proof, not a numerical answer. Hmm, maybe the box is just for the conclusion? But the user might expect the final answer to be the box around the proof? But instructions say "prove that it is possible...", so maybe the final answer is just the boxed statement, but since it's a proof, perhaps the box is unnecessary? Wait, looking back at the problem statement:
+
+"Do not skip important steps, as this will reduce your grade. Use LaTeX to format your answer."
+
+The user probably expects the full proof with all steps, and the final answer is the proof itself. The box is just for the final answer, but since it's a proof, maybe the box is just for the conclusion sentence? But in the problem's instruction, it says "Your answer will be graded by human judges based on accuracy, correctness, and your ability to prove the result. You should include all steps of the proof."
+
+Therefore, I think the box is just for the final answer, which in this case is the proof. However, since the question is a theorem to prove, the final answer is the proof itself. Since the user might expect the box to contain the final statement, but in math problems, sometimes the final answer is boxed. Maybe the question is expecting just the final statement, but since it's a proof, perhaps the box is not necessary. However, given the user's instruction to "put your final answer within \boxed{}", maybe I should just put a box around the conclusion sentence?
+
+Alternatively, maybe the problem is expecting the existence proof, so the final answer is just the existence, so \boxed{} is enough? But I think the user wants the full proof. Since the system might be expecting the box, but the problem is a proof, maybe I should write \boxed{\text{The desired distribution exists}} but that seems odd. Alternatively, perhaps the problem is from a competition where the answer is just the box, but since it's a proof, maybe the box is not needed. The user might have made a mistake in the instruction, but given that it's a proof, I think the box is not necessary. However, to comply, perhaps just putting an empty box?
+
+Wait, in the problem statement, it says "Give a thorough answer to the following question. Your answer will be graded by human judges based on accuracy, correctness, and your ability to prove the result. You should include all steps of the proof."
+
+Therefore, the answer is the proof itself, and the box is not required. But the user says "put your final answer within \boxed{}". Maybe they want the final answer (the theorem's conclusion) boxed. Since the question is to prove the statement, the final answer is that it's possible, so boxed as \boxed{\text{It is possible to distribute the cupcakes as required}}. But usually, in math problems, boxed answers are for numerical results. Alternatively, perhaps just follow instructions and put the final conclusion in a box.
+
+Alternatively, since the user might have intended the answer to be the proof, but the final answer is the statement of the theorem, but since the question is to prove it, maybe just putting the final sentence in a box.
+
+Alternatively, since my thought process concluded with the proof via LP duality, the boxed answer is the proof, but since it's text, maybe just a box around the final statement. Given the ambiguity, I'll proceed as instructed and put the final answer in a box, perhaps just the conclusion.
+
+**Final Answer**
+\boxed{\text{It is possible to distribute the cupcakes as required.}}
+</think>
+
+We are given \( m \) cupcakes arranged in a circle and \( n \) people, each assigning nonnegative scores to the cupcakes. For each person \( P \), it is possible to partition the circle into \( n \) groups of consecutive cupcakes such that each group has a total score of at least 1 for \( P \). We need to prove that it is possible to distribute the cupcakes to the \( n \) people so that each person receives cupcakes with a total score of at least 1.
+
+### Key Steps and Proof:
+
+1. **Formulating the Problem as a Linear Program (LP):**
+   - Define variables \( x_{ik} \) where \( x_{ik} = 1 \) if cupcake \( k \) is assigned to person \( i \), and 0 otherwise.
+   - The constraints are:
+     - Each cupcake is assigned to exactly one person: \( \sum_{i=1}^n x_{ik} = 1 \) for all \( k \).
+     - Each person \( i \) receives a total score of at least 1: \( \sum_{k=1}^m x_{ik} s_{ik} \geq 1 \) for all \( i \).
+
+2. **Dual Linear Program:**
+   - The dual problem involves variables \( y_k \) (for each cupcake constraint) and \( z_i \) (for each person's score constraint).
+   - The dual objective is to maximize \( \sum_{k=1}^m y_k + \sum_{i=1}^n z_i \).
+   - Constraints for the dual problem are:
+     - \( y_k + s_{ik} z_i \leq 0 \) for all \( i, k \).
+     - \( z_i \geq 0 \).
+
+3. **Analyzing the Dual Problem:**
+   - For each person \( i \), the total score over all cupcakes is at least \( n \), as each partition into \( n \) groups sums to at least \( n \).
+   - Using the constraints, we derive that for each person \( i \):
+     \[
+     \sum_{k=1}^m y_k \leq -z_i \sum_{k=1}^m s_{ik} \leq -z_i n
+     \]
+   - Summing over all persons \( i \), we find:
+     \[
+     \sum_{i=1}^n z_i \leq - \sum_{k=1}^m y_k
+     \]
+   - Therefore, the dual objective \( \sum_{k=1}^m y_k + \sum_{i=1}^n z_i \leq 0 \).
+
+4. **Conclusion via Duality:**
+   - Since the dual problem's maximum value is 0 and a feasible solution (all \( y_k = 0 \), \( z_i = 0 \)) achieves this, the primal problem must be feasible by strong duality.
+   - Hence, there exists an assignment of cupcakes to people meeting the required conditions.
+
+### Final Answer
+\boxed{\text{It is possible to distribute the cupcakes as required.}}
+
+## Generated Outputs
+{
+  "score": 3,
+  "analysis": "The student's solution demonstrates some insightful thought processes and attempts to apply linear programming duality, but the argument is incomplete and difficult to follow. A clear and concise proof using problem-specific ideas is missing. The logical rigor is weakened by excessive speculation rather than a structured argumentative approach to proving the desired existence. Key elements like constructing the feasible assignment from dual considerations or a clear combinatorial argument are left underdeveloped. There is exploration of multiple related mathematical principles, yet the student hadn't distilled these into a coherent, convincing proof. Further detailing or a successful integration of dual statements with a clear assignment strategy could potentially enhance understanding and completion."
+}
+
+## Feedback
+Model score 3.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it chooses to reformulate the problem as a dual linear program. However, it fails to incorporate all constraints of the problem into the equations and fails to give a reasonable solution.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not explicitly define a graph', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'No relevant progress is made. The formulation for the LP lacks an objective, and the feasible solution does not satisfy the problem requirements (the score constraints and cupcake constraints are set to 0)', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+3.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.5714285714285714
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

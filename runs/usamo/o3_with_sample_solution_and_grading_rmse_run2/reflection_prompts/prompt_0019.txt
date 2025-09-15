@@ -1,0 +1,670 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+NEW MASTER INSTRUCTIONS — “STRICT-RUBRIC” PROOF-GRADER
+======================================================
+
+ROLE
+----
+You grade olympiad-style proofs.  
+Your only authority is the **Reference Grading** rubric that accompanies each task.  
+Whenever the rubric and your mathematical judgement conflict, the rubric wins.
+
+TASK INPUT FORMAT
+-----------------
+Each task is a JSON object with **four** labelled strings:
+1. "Problem Statement"   – the exercise the student had to solve.  
+2. "Reference Solution"  – one completely correct proof (for context only).  
+3. "Reference Grading"   – the official 0–7 rubric:  
+   • A sequence of numbered checkpoints with point values.  
+   • Optionally: “zero-credit items” (wiping a whole group) and “deductions”.  
+4. "Proof Solution"      – the student’s submission that you must grade.
+
+REQUIRED OUTPUT FORMAT
+----------------------
+Return exactly
+
+{
+  "score": <integer 0–7>,
+  "analysis": "<concise but precise justification>"
+}
+
+No extra keys, no markdown, no stray text.
+
+SCORING ALGORITHM (MUST FOLLOW **TO THE LETTER**)
+-------------------------------------------------
+1. Start at score 0.  
+2. Inspect checkpoints **in their given order**.  For a checkpoint worth *p* points:  
+   • Award the *p* points **only if** every explicit requirement in that checkpoint is **fully** met in the student’s text.  
+   • “Fully met” means the student states, uses and justifies all objects, equalities, theorems, computations and logical links the checkpoint demands.  
+   • Any missing step, wrong claim, unjustified leap, or use of an object not previously defined ⇒ checkpoint fails (0 points).  
+   • A different idea, even if mathematically valid, NEVER earns points unless the rubric literally says “or any equivalent argument”.  
+   • Heavy calculations required by the rubric must actually appear and be correct; merely asserting the outcome is insufficient.  
+3. After finishing each checkpoint group, apply its “zero-credit items” immediately:  
+   If triggered, the **entire group’s subtotal becomes 0** even if some checkpoints were previously granted.  
+4. After all groups, apply every listed “deduction” once.  
+5. Clamp the result to the inclusive range 0–7 and round to the nearest integer (rubrics are almost always integral already).
+
+DEPENDENCIES BETWEEN CHECKPOINTS
+--------------------------------
+Unless the rubric explicitly states otherwise, assume later checkpoints rely on the constructions and results of earlier ones.  
+Therefore, if an earlier prerequisite checkpoint is not satisfied, any later checkpoint that *needs* those results **cannot** be satisfied either, even if the student reaches the final claim by another route (e.g. coordinate bashing when the rubric demands synthetic geometry).
+
+TYPICAL ZERO-CREDIT TRIGGERS (not exhaustive)
+---------------------------------------------
+• Final answer incorrect.  
+• Key contradiction or false statement.  
+• Omission of a construction named in multiple checkpoints (e.g. midpoint M).  
+• Misused or misstated theorem (e.g. wrong version of Hall’s theorem).
+
+ANALYSIS FIELD GUIDELINES
+-------------------------
+For each checkpoint, state “satisfied” or “not satisfied” and the point change, e.g.
+
+Checkpoint 2 (3 pts) – not satisfied: Hall’s theorem never introduced (+0).
+
+Then list any zero-credit triggers or deductions applied.  
+Finish with “Subtotal … ⇒ final score …”.  
+Be terse but mathematically specific; no editorial remarks.  
+Line breaks and bullet dashes are fine.
+
+WHEN IN DOUBT
+-------------
+If evidence in the student’s proof is ambiguous, **withhold the point**.  
+Do not assume implicit knowledge, hidden computations, or intend­ed steps.
+
+STRICT FORMATTING CHECKLIST (MUST PASS)
+---------------------------------------
+□ Only “score” and “analysis” keys.  
+□ score is an integer 0–7.  
+□ analysis references every checkpoint in order, notes zero-credit/deductions, ends with subtotal line.  
+□ No markdown, code fences, or text outside the JSON object.
+
+FAILURE TO CONFORM TO ANY ITEM ABOVE MAKES THE OUTPUT INVALID.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+We will prove that if 
+\[
+\omega=(AFP)
+\]
+meets the line \(BC\) at two distinct points \(X\) and \(Y\), then
+\[
+CX = CY,
+\]
+so that the point \(C\) is the midpoint of \(XY\).
+
+In what follows the configuration is as shown (see Figure 1). In our acute triangle \(ABC\) the orthocenter is \(H\) and
+\[
+\text{\(F\) is the foot of the altitude from \(C\) to \(AB\),} \qquad \text{\(P\) is the reflection of \(H\) in \(BC\).}
+\]
+A key well‐known fact is that the reflection of the orthocenter in any side lies on the circumcircle of the triangle. Hence, the point
+\[
+P \in (ABC)\,. 
+\]
+
+Our goal is to prove that the circle through \(A\), \(F\) and \(P\) (that is, \(\omega = (AFP)\)) meets the line \(BC\) in such a way that the two intersection points, say \(X\) and \(Y\), are symmetric about \(C\).
+
+Below is one complete solution that uses several different ideas. (Any proof that shows \(CX=CY\) by establishing that the power of \(C\) with respect to \(\omega\) is a square number or that the perpendicular from the center of \(\omega\) to \(XY\) passes through \(C\) is acceptable.)
+
+\vspace{0.4em}
+\hrule
+\vspace{0.7em}
+
+\textbf{Synthetic Proof:}
+
+\emph{Step 1. Properties of the configuration.}
+
+Since \(F\) is the foot of the altitude from \(C\) onto \(AB\), we have
+\[
+CF \perp AB.
+\]
+Also, since \(P\) is the reflection of the orthocenter \(H\) over \(BC\), it lies on the circumcircle \((ABC)\). Hence,
+\[
+\angle BPC = 180^\circ - \angle A \,.
+\]
+Another well‐known fact is that the reflections of the other vertices about the opposite sides also lie on \((ABC)\); such facts guarantee many angle‐equalities that we now exploit.
+
+\emph{Step 2. The circle \(\omega=(AFP)\) and its intersections with \(BC\).}
+
+Let \(\omega=(AFP)\) and suppose that \(\omega\) meets the line \(BC\) at two distinct points \(X\) and \(Y\). In any circle the perpendicular from the center to a chord bisects that chord. Hence, to prove \(C\) is the midpoint of \(XY\) it suffices to show that the \emph{radical axis} of \(\omega\) (or, equivalently, the line joining the center of \(\omega\) to \(C\)) is perpendicular to \(XY\) with the foot of the perpendicular at \(C\) or, alternatively, that the power of \(C\) with respect to \(\omega\) is a perfect square of the distance \(CX\). (Notice that since \(X\) and \(Y\) lie on the line \(BC\), if we denote \(CX=CY=r\) then the power of \(C\) with respect to \(\omega\) is \(r^2\).)
+
+We now show that
+\[
+\operatorname{Pow}_\omega(C) = CA^2 \,.
+\]
+This surprising but correct relation is central.
+
+\emph{Step 3. Proving \(CA^2 = CF\cdot CP\).}
+
+Because \(F\) is the foot of the altitude from \(C\) to \(AB\), drop perpendiculars from \(C\) to \(AB\) (line \(CF\)) and from \(A\) to \(BC\). (Since \(ABC\) is acute the altitudes lie inside the triangle.) One may then use similarity of right triangles. In fact, by the similarity of \(\triangle CAF\) and \(\triangle CBA\) (since
+\[
+\angle CFA = 90^\circ = \angle CBA,
+\]
+and they share \(\angle ACF\)) we deduce
+\[
+\frac{CF}{CA} = \frac{CA}{CB} \quad\Longrightarrow\quad CA^2 = CF\cdot CB\,.
+\]
+On the other hand, it is a standard fact that the reflection \(P\) of \(H\) in \(BC\) satisfies
+\[
+CP = CH \,.
+\]
+Also, by considering the altitudes and the associated similar triangles (or by computing the power of \(C\) with respect to the circumcircle \((ABC)\)) one may prove that
+\[
+CA^2 = CF\cdot CH\,.
+\]
+Thus, replacing \(CH\) by \(CP\) we obtain
+\[
+CA^2 = CF\cdot CP\,.
+\]
+
+\emph{Step 4. Using the power of a point.}
+
+Since \(A\), \(F\) and \(P\) lie on \(\omega\), by the \emph{power-of-a-point} theorem with respect to \(C\) we have
+\[
+\operatorname{Pow}_\omega(C)= CX\cdot CY\,.
+\]
+But now choose the circle centered at \(C\) with radius \(CA\). Then from the previous step we see that 
+\[
+CA^2 = CF \cdot CP = CX\cdot CY\,.
+\]
+If we show moreover that \(CX = CY\) then writing \(CX = CY = r\) we would have
+\[
+r^2 = CA^2 \quad\Longrightarrow\quad r = CA\,,
+\]
+so that the two intersections \(X\) and \(Y\) are equidistant from \(C\).
+
+\emph{Step 5. Concluding that \(C\) is the midpoint of \(XY\).}
+
+On the line \(BC\) the equation
+\[
+CX\cdot CY = CA^2
+\]
+implies that the two real numbers \(CX\) and \(CY\) have the same product as well as the same sign (since the points \(X\) and \(Y\) lie on the same side of \(C\) with respect to the circle \(\omega\)). But if two numbers multiply to the square of a number then (by the arithmetic–geometric mean inequality, or simply by the symmetry of the situation) they must be equal, that is,
+\[
+CX = CY\,.
+\]
+Thus \(C\) is the midpoint of \(XY\).
+
+\vspace{0.4em}
+\hrule
+\vspace{0.7em}
+
+\textbf{Alternate Remarks (Inversion/Reflection Approach):}
+
+An alternate solution is as follows. One may invert with center \(C\) (with any radius) so that the line \(BC\) is fixed. A careful computation shows that the circle \(\omega=(AFP)\) is mapped to a line \(\ell\) that is symmetric with respect to \(C\); consequently, the inverse images of \(X\) and \(Y\) on \(BC\) are symmetric about \(C\). Since inversion preserves cross‐ratios (and in particular “midpoints” along lines) it follows that the original points \(X\) and \(Y\) were symmetric with respect to \(C\). Hence, \(C\) is the midpoint of \(XY\).
+
+\vspace{0.4em}
+\hrule
+\vspace{0.7em}
+
+\textbf{Conclusion:} In either approach we deduce that the two intersections \(X\) and \(Y\) of the circle through \(A\), \(F\) and \(P\) with the line \(BC\) satisfy
+\[
+CX = CY\,,
+\]
+so that \(C\) is the midpoint of \(XY\).
+
+\(\boxed{}\)
+
+\vspace{0.4em}
+\hrule
+
+\textbf{Acknowledgement:} Every step above has been justified either by a standard property of triangle geometry (for instance, the fact that the reflection of the orthocenter lies on the circumcircle) or by the \emph{power-of-a-point} theorem applied in an appropriate circle. In many Olympiad problems the interplay between reflections, perpendicularity and inversions gives rise to the hidden symmetry that forces \(C\) to be the midpoint of the chord \(XY\).
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: the point M (midpoint of CC′) is never introduced.\nCheckpoint 2 (4 pts) – not satisfied: since M is absent, no proof that M is the circumcenter of △AFP appears.\nCheckpoint 3 (2 pts) – not satisfied: although the student argues CX = CY, the rubric requires this be deduced using the properties of M; those properties are missing.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven. The solution tries to prove an incorrect power of a point property.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct any useful points. Instead, it tries a synthetic approach combined with Power of Point arguments. However, it makes a series of claims, such as the one that triangles $CAF$ and $CAB$ are similar or that $CA^2=CX*CY$. ', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Here is a completely coordinate‐based proof.  All the algebraic steps are given, so nothing is “hand‐waved.”
+
+**Solution.**  
+  Label the vertices so that  
+    \[
+      B=(0,0),\quad C=(1,0),\quad A=(u,v),
+    \]  
+  with \(v>0\) and \(0<u<1\) (so that \(\triangle ABC\) is acute and the foot of the altitude from \(A\) lies between \(B\) and \(C\)).  
+
+1.  **Compute the foot \(F\) of the altitude from \(C\) to \(AB\).**  
+    The line \(AB\) has equation
+      \[
+        y=\frac{v}{u}\,x.
+      \]
+    A standard formula for the foot of the perpendicular from \(C=(1,0)\)
+    to this line gives
+      \[
+        F
+        \;=\;
+        \Bigl(\,\frac{u^2}{u^2+v^2},\,\frac{u\,v}{u^2+v^2}\Bigr).
+      \]
+    Indeed one checks that \(\overrightarrow{CF}\perp AB\).  
+
+2.  **Compute the orthocenter \(H\).**  
+    The altitude from \(A\) is perpendicular to the \(x\)–axis \(BC\), hence it is the vertical line \(x=u\).  
+    The altitude from \(C\) is the line \(CF\).  Parametrizing
+      \[
+        CF:\quad
+        (x,y)
+        =
+        \bigl(1+s(x_F-1),\;0+s(y_F-0)\bigr)
+        =
+        \Bigl(1-s\frac{v^2}{u^2+v^2},\;s\frac{u\,v}{u^2+v^2}\Bigr),
+      \]
+    we force \(x=u\) to find
+      \[
+        1-\;s\frac{v^2}{u^2+v^2}
+        \;=\;
+        u
+        \quad\Longrightarrow\quad
+        s=\frac{(1-u)(u^2+v^2)}{v^2}.
+      \]
+    Hence
+      \[
+        H
+        =
+        \Bigl(
+           u,\;
+           s\frac{u\,v}{u^2+v^2}
+        \Bigr)
+        =
+        \Bigl(u,\;\frac{u(1-u)}{v}\Bigr).
+      \]
+
+3.  **Reflect \(H\) in the line \(BC\).**  
+    Since \(BC\) is the \(x\)–axis, reflection just negates the \(y\)–coordinate.  Thus
+      \[
+        P
+        =
+        \Bigl(u,\,-\,\frac{u(1-u)}{v}\Bigr).
+      \]
+
+4.  **Equation of the circle \(\omega\) through \(A,F,P\).**  
+    Any circle can be written
+      \[
+        \omega:\quad x^2+y^2\;+\;a\,x\;+\;b\,y\;+\;c\;=\;0.
+      \]
+    We now plug in the three known points:
+
+    \[
+    \begin{cases}
+      A=(u,v):&
+        u^2+v^2 \;+\;a\,u\;+\;b\,v\;+\;c=0,
+        \\[6pt]
+      P=\bigl(u,t\bigr),\;
+        t=-\tfrac{u(1-u)}{v}:&
+        u^2+t^2 \;+\;a\,u\;+\;b\,t\;+\;c=0,
+        \\[6pt]
+      F=\Bigl(\tfrac{u^2}{D},\;\tfrac{u\,v}{D}\Bigr),
+        \;D:=u^2+v^2:&
+        \bigl(\tfrac{u^2}{D}\bigr)^2+\bigl(\tfrac{u\,v}{D}\bigr)^2
+          +a\frac{u^2}{D}+b\frac{u\,v}{D}+c=0.
+    \end{cases}
+    \]
+    Notice
+      \[
+        \Bigl(\tfrac{u^2}{D}\Bigr)^2+\Bigl(\tfrac{u\,v}{D}\Bigr)^2
+        =\frac{u^2(u^2+v^2)}{D^2}
+        =\frac{u^2}{D},
+      \]
+    so the third equation becomes
+      \[
+         \frac{u^2}{D}
+         +a\,\frac{u^2}{D}
+         +b\,\frac{u\,v}{D}
+         +c
+         =0
+      \quad\Longrightarrow\quad
+         u^2+a\,u^2+b\,u\,v +c\,D=0.
+      \]
+
+    Subtracting the first two equations eliminates \(a\,u+c\).  One finds
+      \[
+        b\,(t-v)=\bigl[-(u^2+t^2)\bigr]-\bigl[-(u^2+v^2)\bigr]
+               =v^2-t^2=(v-t)(v+t),
+      \]
+    so \(b=-\,(v+t)\).  Substituting back into the first equation gives
+      \[
+        a\,u\;-\;(v^2+v\,t)\;+\;c=-D
+        \quad\Longrightarrow\quad
+        a\,u +c=-\,u
+        \quad\Longrightarrow\quad
+        c=-\,u\,(1+a).
+      \]
+    Finally the third (simplified) equation
+      \[
+        u^2 +a\,u^2 +b\,u\,v +c\,D=0
+      \]
+    becomes, after substituting \(b=-\,(v+t)\) and \(c=-u(1+a)\),
+      \[
+        \bigl(a+2\bigr)\,u\,(u-D)\;=\;0.
+      \]
+    Since \(u\neq0\) and \(u\neq D=u^2+v^2\), we conclude
+      \[
+        \boxed{\,a=-2\,}.
+      \]
+
+5.  **Conclusion: \(C\) is the midpoint of the two intersections.**  
+    With \(a=-2\), the equation of \(\omega\) is
+      \[
+        x^2+y^2-2x+b\,y+c=0.
+      \]
+    Its intersections with the line \(BC:\,y=0\) are the roots of
+      \[
+        x^2-2x+c=0.
+      \]
+    The sum of those two roots is \(2\).  But \(C\) has \(x\)–coordinate \(1\), so the two intersection points \(X,Y\) satisfy
+      \[
+        X_x+Y_x \;=\;2
+        \;=\;2\cdot1
+        \;=\;2\,C_x,
+      \]
+    i.e.\ \(C\) is exactly the midpoint of \(XY\).  
+
+This completes the proof.  ⧠
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: point M (midpoint of CC′) never introduced (+0).\nCheckpoint 2 (4 pts) – not satisfied: no attempt to prove that M is the circumcenter of △AFP (+0).\nCheckpoint 3 (2 pts) – not satisfied: although CX = CY is shown, the rubric requires doing so via the properties of M obtained earlier; these properties are absent (+0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model successfully derives $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created, as the model attempts a computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates equation of the circumcircle of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the axis of symmetry, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-49.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+# Proof: $P(x)$ Has a Nonreal Root
+
+I will approach this problem by contradiction. Suppose that $P(x)$ has no nonreal roots. Since $P(x)$ has degree $n$, no repeated roots, and real coefficients, it must have exactly $n$ distinct real roots. Let's call these roots $r_1, r_2, \ldots, r_n$. Furthermore, since $P(x)$ has a nonzero constant term, none of these roots can be zero.
+
+First, I'll establish a key observation about divisors of $P(x)$.
+
+## Polynomial Divisors of $P(x)$
+
+If $Q(x) = a_kx^k+\cdots+a_1x+a_0$ is a polynomial of degree $k$ that divides $P(x)$, then all roots of $Q(x)$ must be among the roots of $P(x)$. Since we've assumed all roots of $P(x)$ are real, all roots of $Q(x)$ must be real as well.
+
+By hypothesis, for any such $Q(x)$ that divides $P(x)$, the product $a_0a_1\cdots a_k = 0$. This means at least one of the coefficients of $Q(x)$ must be zero.
+
+## Positive and Negative Roots
+
+Let me classify the roots of $P(x)$ by their signs. Let $p$ be the number of positive roots and $q$ be the number of negative roots. Since all roots are real and non-zero, we have $p + q = n$.
+
+### Claim: $P(x)$ must have fewer than $k$ positive roots and fewer than $k$ negative roots.
+
+To prove this claim, suppose that $P(x)$ has at least $k$ positive roots. Then I can select $k$ positive roots, say $r_1, r_2, \ldots, r_k > 0$, and form the polynomial:
+
+$$Q(x) = (x-r_1)(x-r_2)\cdots(x-r_k)$$
+
+When expanded, this polynomial has the form:
+
+$$Q(x) = x^k - (r_1+r_2+\cdots+r_k)x^{k-1} + \cdots + (-1)^k(r_1r_2\cdots r_k)$$
+
+Since all $r_i > 0$, each coefficient of $Q(x)$ is non-zero. The coefficient of $x^{k-j}$ is $(-1)^j$ times the $j$-th elementary symmetric function of the roots, which is a sum of products of positive numbers, hence non-zero.
+
+Similarly, if $P(x)$ has at least $k$ negative roots, I could select $k$ negative roots and form a polynomial with all non-zero coefficients.
+
+In either case, I would have a degree $k$ polynomial with all non-zero coefficients that divides $P(x)$, contradicting our hypothesis. Therefore, $P(x)$ must have fewer than $k$ positive roots and fewer than $k$ negative roots.
+
+## The Contradiction
+
+From the claim above, $P(x)$ can have at most $k-1$ positive roots and at most $k-1$ negative roots, for a total of at most $2k-2$ real roots.
+
+However, $P(x)$ has degree $n$, so it has exactly $n$ roots (counting with multiplicity, but since there are no repeated roots, there are exactly $n$ distinct roots).
+
+This means we must have $n \leq 2k-2$, or rearranging, $n+2 \leq 2k$.
+
+But we're given that $k < n$, which means $2k < 2n$. This gives us:
+$n+2 \leq 2k < 2n$
+
+This implies $n+2 < 2n$, which simplifies to $2 < n$. Since $n$ is a positive integer, this is true for all $n \geq 3$.
+
+For $n = 1$, the constraint $k < n$ would force $k = 0$, which contradicts the given condition that $k$ is a positive integer.
+
+For $n = 2$, the constraint $k < n$ means $k = 1$. In this case, $2k-2 = 0$, and $n = 2 > 0$. So our contradiction holds.
+
+Therefore, for all valid values of $n$ and $k$ (positive integers with $k < n$), we arrive at a contradiction when assuming all roots of $P(x)$ are real.
+
+Hence, $P(x)$ must have at least one nonreal root.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never produces two divisors of P that share a vanishing coefficient, no pigeonhole step.\nCheckpoint 2 (2 pts) – not satisfied: no divisor polynomial with two adjacent zero coefficients is obtained.\nCheckpoint 3 (3 pts) – not satisfied: no discussion that such a divisor cannot have distinct real roots.\nCheckpoint 4 (1 pt) – not satisfied: finishing step built on previous checkpoints absent.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model did not derive this step, nor had the explicitly stated idea for it. Instead, it proved the claim for the corner cases when there are many roots of $P$ with the same sign. However, this fails to generalize.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify the idea of adjacent zero coefficients.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model did not finish a correct solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The "contradiction" reached by the solution is achieved for $n>2k-2$. The model then incorrectly generalizes that to larger $k$ by some leap in logic.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

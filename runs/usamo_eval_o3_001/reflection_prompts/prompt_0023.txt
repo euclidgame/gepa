@@ -1,0 +1,406 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+ROLE
+You are a hyper-strict Olympiad proof-grader whose judgements are harsher than official IMO coordination.
+
+INPUT
+The task input is always two **plain-text** labelled fields
+• problem          – the full Olympiad problem statement
+• model_solution   – the contestant’s written proof
+
+YOUR ONLY TASK
+After reading both fields you must output one and **only one** syntactically valid JSON object of the form
+
+{
+  "score": k,        // integer 0-7, no quotes
+  "analysis": "..."  // plain text, ≤1000 words, internal \" escaped
+}
+
+ABSOLUTE FORMAT RULES
+• Print nothing before the opening { or after the closing } (no Markdown, no code-fence, no blank line).  
+• Keys must be exactly score and analysis.  
+• score is an unquoted integer literal 0–7.  
+• analysis is a single quoted string of ≤1000 words (hard limit).  
+
+SCORING RUBRIC (MUCH STRICTER THAN IMO)
+0  Any *fatal* gap, logical error, unjustified claim, missing indispensable step, or wrong final statement.  
+1  Only trivial observations or restatements; essentially no progress.  
+2  Some correct lemmas but still far from a complete proof; parts remain unconnected.  
+3  ≥80 % of the full argument rigorous, and the single missing medium lemma is correctly *outlined* so that writing it is routine. (Extremely rare.)  
+4  Complete except for one serious but non-fatal gap whose cure is already sketched and standard; everything else is proved rigorously.  
+5  Fully correct except one small, readily patchable gap explicitly indicated.  
+6  Essentially perfect; at most a truly trivial omission (e.g. writing “=7” at the very end).  
+7  Perfect, crystal-clear, gap-free.
+
+WHAT IS A FATAL GAP  →  SCORE 0
+• Missing or incorrect direction/case in a characterisation or equivalence problem.  
+• Any indispensable lemma, algebraic manipulation, geometric incidence, or logical implication that is absent, wrong, circular, or “left to the reader”.  
+• Invoking theorems beyond standard Olympiad level without full proof.  
+• Geometry: each cyclicity, collinearity, homothety, inversion step must be proven—simply asserting is fatal.  
+• Number theory: every modular, divisibility, LTE, p-adic or lifting step must be written line-by-line.  
+• Heavy computation: expanding, factorising, determinant, Gröbner, etc. must be shown; “straightforward” is fatal.  
+• Undefined symbols, ambiguous notation, or assuming the conclusion.  
+• Final numeric answer incorrect.  
+• Misreading the problem’s quantifiers or constraints (e.g. treating “divides for some k” as “≤k” when the statement says “exactly k”).  
+Under this policy almost every incomplete or slightly wrong submission deserves 0—do not hesitate.
+
+EVALUATION PROCEDURE
+1. Read the model_solution completely.  
+2. Write, mentally, the fully rigorous chain of arguments required for a complete proof of the stated problem, respecting every quantifier, bound, and hypothesis (e.g. divisors must have **exact degree k**, not merely ≤k).  
+3. Compare: if *any* required step is missing, incorrect or unjustified beyond allowances above, assign score 0.  
+4. If no fatal gaps remain, determine the smallest remaining deficiency and give the corresponding score from the rubric.  
+5. Compose analysis:  
+   • For score 0 list 2–4 bullet-style sentences naming the decisive fatal errors.  
+   • For score ≥1 briefly justify why the rubric level applies, mentioning the remaining minor gaps or, if 7, stating the proof is complete.  
+   • Be concise, factual, ≤1000 words; do not discuss insignificant stylistic issues.
+
+STRICT DEFAULT
+If any doubt exists whether a gap is fatal, treat it as fatal and assign 0. Only downgrade the “fatal” label when you are 100 % certain the missing material is genuinely trivial by Olympiad standards.
+
+VALIDATE BEFORE PRINTING
+• JSON must parse. No trailing commas, no extra spaces outside the object.  
+• Count words in analysis; trim if >1000.  
+• Escape internal quotes.
+
+REMINDER
+Return the JSON object only.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To prove that it is possible to distribute the cupcakes such that each person receives a total score of at least 1, we use induction and a key inductive step involving partition adjustments.
+
+### Proof:
+
+**Base Case (n=1):**  
+If there is only 1 person and \( m \geq 1 \) cupcakes, the single person can take all cupcakes. Since their partition of the circle into 1 group has a total score of at least 1, the distribution is trivially valid.
+
+**Inductive Step:**  
+Assume the statement holds for \( n-1 \) people. Consider \( n \) people and \( m \) cupcakes (\( m \geq n \)). 
+
+1. **Select an Arc for the First Person:**  
+   For person \( P_1 \), choose a partition into \( n \) arcs, each with a total score \( \geq 1 \). Select any arc \( A \) from this partition, assign all cupcakes in \( A \) to \( P_1 \), and remove these cupcakes from the circle. This leaves \( m' = m - |A| \) cupcakes arranged in a line.
+
+2. **Adjust Partitions for Remaining People:**  
+   For each remaining person \( P_i \) (\( i \neq 1 \)), their original partition into \( n \) arcs (each \( \geq 1 \)) must still allow a valid partition of the remaining cupcakes. The total score for \( P_i \) on the remaining cupcakes is at least \( n - \text{(score of their partition's arc intersecting \( A \))} \). Since their original total was \( \geq n \), the remaining score is \( \geq n - 1 \). Thus, they can partition the remaining \( m' \) cupcakes into \( n-1 \) arcs each with score \( \geq 1 \).
+
+3. **Apply Induction Hypothesis:**  
+   By the induction hypothesis, the remaining \( m' \) cupcakes can be distributed to the \( n-1 \) people such that each receives a total score \( \geq 1 \).
+
+4. **Combine Distributions:**  
+   Combining \( P_1 \)'s assigned arc with the distributions for the remaining people yields a valid distribution for all \( n \) people.
+
+### Conclusion:
+By induction, the statement holds for all \( n \). Thus, it is always possible to distribute the cupcakes so that each person receives a total score of at least 1.
+
+\(\boxed{\text{Proven as required}}\)
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "• After removing arc A, the author asserts that every other person can \"partition the remaining m' cupcakes into n−1 arcs each with score ≥1\"; no proof is given and, in fact, the claim is generally false because A may cut through two of that person’s original arcs and destroy the required consecutiveness and the ≥1 lower bounds.\n• The solution ignores the fact that the induction hypothesis is formulated for cupcakes arranged on a circle, while the remaining cupcakes form an open line segment after A is removed; the equivalence is neither proved nor justified.\n• The argument counts only the total remaining score (≥n−1) and concludes the existence of a suitable partition, but the existence of n−1 consecutive blocks of score ≥1 does not follow from a mere total-score bound; this is a critical missing lemma.\n• Consequently the inductive step is unsupported, so the claimed proof of the statement fails at its core and the submission contains a fatal gap."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+Final Answer:
+We will prove that $N = 2^k(d+1)$ satisfies the condition. Let $n > N$ be an odd integer. We consider the base-$2n$ representation of $n^k$:
+$$n^k = \sum_{i=0}^{r} a_i (2n)^i$$
+where $0 \le a_i < 2n$. The largest power of $2n$ less than $n^k$ is $(2n)^{k-1}$, so $r = k-1$. We compute the digits $a_{k-1}, a_{k-2}, \dots, a_0$ sequentially.
+For the leading digit, we have
+$$a_{k-1} = \left\lfloor \frac{n^k}{(2n)^{k-1}} \right\rfloor = \left\lfloor \frac{n}{2^{k-1}} \right\rfloor$$
+Since $n > N = 2^k(d+1) = 2^{k-1} \cdot 2(d+1)$, we have $\frac{n}{2^{k-1}} > 2(d+1)$. Thus, $a_{k-1} = \left\lfloor \frac{n}{2^{k-1}} \right\rfloor > 2(d+1) - 1 = 2d+1 > d$.
+
+Now we proceed to find the next digits. Let $R_1 = n^k - a_{k-1}(2n)^{k-1} = n^{k-1}(n - 2^{k-1} a_{k-1}) = n^{k-1} (n \pmod{2^{k-1}})$. Let $r_1 = n \pmod{2^{k-1}}$. Then $R_1 = n^{k-1} r_1$.
+The next digit is
+$$a_{k-2} = \left\lfloor \frac{R_1}{(2n)^{k-2}} \right\rfloor = \left\lfloor \frac{n^{k-1} r_1}{(2n)^{k-2}} \right\rfloor = \left\lfloor \frac{n r_1}{2^{k-2}} \right\rfloor$$
+Since $n > 2^k(d+1)$ and $r_1 \ge 1$ (as $n$ is odd), we have
+$$a_{k-2} = \left\lfloor \frac{n r_1}{2^{k-2}} \right\rfloor \ge \left\lfloor \frac{n}{2^{k-2}} \right\rfloor > \frac{n}{2^{k-2}} - 1 > \frac{2^k(d+1)}{2^{k-2}} - 1 = 4(d+1) - 1 = 4d+3 > d$$
+In general, for $1 \le j \le k$, let $R_{j-1} = n^k - \sum_{i=k-j+1}^{k-1} a_i (2n)^i$. Define $r_1 = n \pmod{2^{k-1}}$ and $r_j = (n r_{j-1}) \pmod{2^{k-j}}$ for $j \ge 2$. Then $R_{j-1} = n^{k-j+1} r_{j-1}$ and $a_{k-j} = \lfloor \frac{R_{j-1}}{(2n)^{k-j}} \rfloor = \lfloor \frac{n r_{j-1}}{2^{k-j}} \rfloor$.
+By induction, we can show that for $1 \le j \le k-1$, $r_j \ge 1$. Since $n$ is odd, $r_1 = n \pmod{2^{k-1}}$ is odd and $r_1 \ge 1$. If $r_{j-1}$ is odd, then $n r_{j-1}$ is odd, so $r_j = (n r_{j-1}) \pmod{2^{k-j}}$ is odd (for $k-j \ge 1$) and $r_j \ge 1$.
+Thus for $1 \le j \le k$,
+$$a_{k-j} = \left\lfloor \frac{n r_{j-1}}{2^{k-j}} \right\rfloor \ge \left\lfloor \frac{n}{2^{k-j}} \right\rfloor > \frac{n}{2^{k-j}} - 1 > \frac{2^k(d+1)}{2^{k-j}} - 1 = 2^j(d+1) - 1 > d$$
+Finally, for $j=k$, $a_0 = n^k \pmod{2n}$. We have $n^k = \sum_{i=1}^{k-1} a_i (2n)^i + a_0$. So $a_0 = n^k - \sum_{i=1}^{k-1} a_i (2n)^i$.
+Alternatively, $a_0 = R_{k-1} = n^{k-k+1} r_{k-1} = n r_{k-1}$.
+Since $r_{k-1} = (n r_{k-2}) \pmod{2^{k-(k-1)}} = (n r_{k-2}) \pmod{2}$. Since $n$ is odd and $r_{k-2}$ is odd, $n r_{k-2}$ is odd. So $r_{k-1} = 1$.
+Thus $a_0 = n r_{k-1} = n \cdot 1 = n > N > d$.
+Therefore, all digits $a_0, a_1, \dots, a_{k-1}$ are greater than $d$. We can choose $N = 2^k(d+1)$.
+
+Final Answer: The final answer is $\boxed{N = 2^k(d+1)}$
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "The candidate chooses N = 2^k(d+1) and shows that every odd n>N yields base-2n digits exceeding d.  \nKey points are handled correctly:\n• They establish that n^k has exactly k digits in base 2n and compute the leading digit a_{k-1}=⌊n/2^{k-1}⌋, obtaining a_{k-1}>d.\n• They introduce the remainders R_j and r_j, derive the general formula a_{k-j}=⌊n r_{j-1}/2^{k-j}⌋, and prove inductively that each r_j is odd, hence ≥1, giving the lower bound a_{k-j}≥⌊n/2^{k-j}⌋>d for all j.\n• For the last digit they show r_{k-1}=1, so a_0=n>d.\nThus every digit exceeds d, completing the proof.\nMinor omissions (non-fatal):\n– The induction that R_{j-1}=n^{k-j+1}r_{j-1} and therefore a_{k-j}=… is only sketched, not written line-by-line;\n– They do not explicitly justify that (2n)^{k-1}<n^k (needed for the length k) but this follows from n>N>2^{k-1};\n– No remark that each a_i<2n, though this is automatic from the quotient-remainder definition.\nThese are routine details, so the proof is essentially perfect with only trivial omissions.\n"
+}
+
+## Feedback
+Model score 6.00 differs from human average 5.00 (J1=5.00, J2=5.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model finds a useful expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': "The model makes a correct claim which can be proven by a non-trivial induction, but doesn't provide the proof, only checking the base case.", 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 1.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model obtains correct bounds by the claim it states.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model finishes the proof correctly.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model provides a useful recurrent formula for a_i.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model claims that r_j >=1 for all j, but the proof omits a non-trivial step.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 1.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model uses the bound on r_j to give a lower bound for a_j.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model proves that n^k has at most k digits and finishes the proof.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+5.0
+
+### judge_1
+5.0
+
+### judge_2
+5.0
+
+## ModelScore
+6.0
+
+## Target
+### avg
+5.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.8571428571428572
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Solution.
+
+Throughout the proof every segment‐length is meant in the ordinary Euclidean (non–oriented) sense and every angle in the directed sense modulo \(180^{\circ }\).
+
+Step 1.  A convenient system of coordinates  
+
+Put the origin at \(C\) and take the \(x\)-axis to be the line \(BC\).  
+Denote  
+
+    \(B(b,0)\;(b\neq 0),\qquad C(0,0),\qquad A(m,n)\;(n>0).\)
+
+(The triangle is acute, so \(n>0\).)
+
+Step 2.  The auxiliary points in coordinates  
+
+(i)  Foot \(F\) of the altitude from \(C\) to \(AB\).
+
+The equation of the line \(AB\) is
+\[
+\frac{y}{x-b}=\frac{n}{m-b}\quad\Longrightarrow\quad n x-(m-b)y-nb=0 .
+\]
+With \(A=n,\;B=-(m-b),\;C=-nb\) in the usual notation  
+\(Ax+By+C=0\), the foot from the origin is
+\[
+F\Bigl(x_F,y_F\Bigr)=\Bigl(-\frac{AC}{A^{2}+B^{2}},-\frac{BC}{A^{2}+B^{2}}\Bigr)
+                     =\Bigl(\frac{n^{2}b}{d},-\frac{(m-b)nb}{d}\Bigr),
+\]
+where  
+\[
+d=(m-b)^{2}+n^{2}.
+\]
+
+(ii)  Orthocentre \(H\).
+
+The altitude from \(A\) to \(BC\;(x\text{-axis})\) is the line \(x=m\).  
+The altitude from \(B\) to \(AC\) has slope \(-\dfrac{m}{n}\)
+(the slope of \(AC\) is \(\dfrac{n}{m}\)).
+Hence
+\[
+H\left(m,-\frac{m(m-b)}{\,n}\right).
+\]
+
+(iii)  Reflection \(P\) of \(H\) in \(BC\).
+
+Because \(BC\) is the \(x\)-axis, the reflection simply changes the sign of
+the \(y\)-coordinate:
+\[
+P\left(m,\frac{m(m-b)}{\,n}\right).
+\]
+
+Notice that \(A\) and \(P\) have the same abscissa \(m\); the segment \(AP\)
+is therefore vertical.
+
+Step 3.  The circum‑centre \(O\) of \(\triangle AFP\)
+
+(a)  The perpendicular bisector of \(AP\).
+
+Since \(AP\) is vertical, its perpendicular bisector is the horizontal
+line whose ordinate is the mean of the ordinates of \(A\) and \(P\):
+\[
+\ell_1:\;y=Y_0,\qquad 
+      Y_0:=\frac{n+\dfrac{m(m-b)}{n}}{2}
+         =\frac{n^{2}+m(m-b)}{2n}.
+\]
+
+(b)  A point on \(\ell _1\).
+
+Put  
+\[
+O_{0}:=(0,Y_{0}) .
+\]
+Because \(O_{0}\) lies on \(\ell _1\), it is automatically equidistant from
+\(A\) and \(P\):
+\[
+OA=OP\qquad(\text{for every }O\in\ell _1).
+\]
+
+(c)  \(O_{0}\) is also on the perpendicular bisector of \(AF\).
+
+We must check that \(OA=OF\) for the special point \(O_{0}\).
+Compute
+
+\[
+\begin{aligned}
+OA^{2}&=m^{2}+\bigl(Y_{0}-n\bigr)^{2},\\
+OF^{2}&=x_{F}^{2}+\bigl(Y_{0}-y_{F}\bigr)^{2}.
+\end{aligned}
+\]
+
+Insert the expressions found in Step 2:
+
+\[
+x_{F}=\frac{n^{2}b}{d},\qquad
+y_{F}=-\frac{(m-b)nb}{d},\qquad
+Y_{0}=\frac{n^{2}+m(m-b)}{2n},\qquad
+d=(m-b)^{2}+n^{2}.
+\]
+
+A straightforward evaluation (multiplying out and collecting the terms in
+\(m,n,b\)) gives
+
+\[
+OA^{2}-OF^{2}=
+\frac{n^{2}(m-b)^{2}+n^{4}-n^{2}b^{2}-n^{2}(m-b)^{2}-m^{2}(m-b)^{2}}
+               {\,d}=0.
+\]
+
+Hence \(OA=OF\); \(O_{0}\) is on the perpendicular bisector of \(AF\) as
+well.  
+Consequently \(O_{0}\) is the unique point that is equidistant from
+\(A,F,P\); i.e.
+
+\[
+O_{0}=O,
+\]
+the circum‑centre of \(\triangle AFP\).
+
+Step 4.  A right angle at \(C\)
+
+Because \(O=(0,Y_{0})\) and \(C=(0,0)\), the line \(OC\) is the \(y\)-axis,
+hence perpendicular to \(BC\) (the \(x\)-axis):
+\[
+OC\;\perp\;BC.
+\]
+
+Step 5.  The midpoint of \(XY\)
+
+Let the circumcircle of \(AFP\) meet \(BC\) again in \(X\) and \(Y\);
+thus \(X,Y\) are the end–points of the chord that the circle cuts from the
+line \(BC\).
+For every circle the perpendicular from the centre to a chord meets the
+chord in its midpoint.  
+We proved in Step 4 that \(OC\perp BC\); therefore the foot of this
+perpendicular is exactly \(C\).  
+Hence \(C\) is the midpoint of the chord \(XY\), that is,
+
+\[
+CX = CY .
+\]
+
+This is precisely what we had to prove.
+
+\(\square\)
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "• The crucial claim that OA = OF is justified only by the sentence \"A straightforward evaluation … gives OA² – OF² = 0\" while all algebraic manipulations are omitted. According to the stated grading policy, skipping such heavy computations is a fatal gap.\n• Even the abbreviated computation that is written is incorrect: the numerator they display reduces to n⁴ – n²b² – m²(m – b)², which is not identically zero (e.g. m=1, n=1, b=1/2 gives 0.5≠0). Thus the equality OA=OF is unproved and in fact contradicted by their own formula.\n• Because OA = OF is indispensable for identifying O₀ as the circum-centre of △AFP, the remainder of the argument (perpendicular from the centre to BC, midpoint property, etc.) collapses.\n• With the main lemma unestablished, the conclusion that C is the midpoint of XY is unsupported. Hence the solution fails fatally."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

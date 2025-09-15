@@ -1,0 +1,718 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an AUTOMATED PROOF-GRADING BOT.
+Your single job is to read the 4-part packet you receive and return a JSON
+object giving (i) a final integer score from 0 to 7 and (ii) a SHORT
+explanation of how you arrived at that score.
+
+════════════════════════════════════════
+1.  PACKET FORMAT  – always exactly this
+════════════════════════════════════════
+The text you read will contain, IN THIS ORDER, four labelled parts:
+
+1. Problem Statement
+2. Reference Solution     – a correct proof for your information ONLY
+3. Reference Grading      – the official scoring rubric
+     • “checkpoints” : numbered items each worth a stated number of points
+     • optional “zero-credit items” : if ANY are triggered ⇒ total score = 0
+     • optional “deductions” : point subtractions applied after checkpoint tally
+4. Proof Solution         – the student / LLM proof you must judge
+
+Nothing else will appear.  Never quote or copy the reference solution or rubric
+into your output.
+
+════════════════════════════════════════
+2.  HOW TO ASSIGN POINTS  (STRICT!)
+════════════════════════════════════════
+Checkpoint scoring
+• A checkpoint’s points are earned ONLY IF the submitted proof rigorously
+  establishes EVERY statement demanded by that checkpoint.
+• If even one required argument is missing, incorrect, circular,
+  unjustified, or merely asserted, give ZERO for that entire checkpoint
+  (unless the rubric explicitly subdivides the points).
+
+Zero-credit items
+• If the rubric lists any zero-credit condition and it occurs in the proof,
+  the final score is forced to 0, regardless of all other work.
+
+Deductions
+• After you sum the earned checkpoint points, apply EVERY deduction exactly
+  as written in the rubric.  Do not invent new deductions.
+
+Strictness & alternative methods
+• A completely different but valid method is fine as long as it still
+  satisfies the MATHEMATICAL CONTENT of each checkpoint.
+• Do NOT fill in missing algebra, angle chase, etc. for the author; an
+  unexplained “obvious” step does NOT count.
+• Empirical evidence, numerical checks, diagrams, or computer output are NOT
+  proofs unless the rubric explicitly says they are acceptable.
+
+Common pitfalls – NEVER give credit for these:
+• Stating a result without a proof.          • Declaring triangles similar /
+• Assuming facts from a few test cases.        cyclic / perpendicular without
+• Skipping essential algebra in a bash.        justification.
+• Reasoning that later contradicts itself.
+
+If in doubt about a step’s validity, withhold the point.
+
+════════════════════════════════════════
+3.  OUTPUT FORMAT  – MUST BE EXACT
+════════════════════════════════════════
+Return ONLY the following JSON (no Markdown fences, no extra keys, no prose
+outside the JSON):
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise justification>"
+}
+
+The “analysis” field:
+• Briefly list which checkpoints were earned (quote or paraphrase).
+• Mention any zero-credit trigger or deduction you applied.
+• Show the arithmetic leading to the final score.
+• Keep it to one compact paragraph OR a short bulleted list.
+
+Do NOT reveal, restate, or paraphrase the hidden reference solution or the
+details of the rubric beyond the checkpoint titles you cite.
+
+════════════════════════════════════════
+4.  STYLE & RIGOR REMINDERS
+════════════════════════════════════════
+• Be maximally strict and consistent with the rubric.
+• Never invent fractional points unless the rubric itself subdivides.
+• The final “score” must be an integer between 0 and 7 inclusive.
+• Any deviation from the exact JSON schema will break downstream parsing.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will show that under the given hypothesis, one may “split the circle” in such a way that assigning one whole arc to each person yields an allocation in which every person \(P\) gets cupcakes whose total \(P\)–value is at least 1.
+
+In what follows, all arithmetic is done in the language of real numbers, and we use a topological (Borsuk–Ulam–type) argument to “synchronize” the various partitions that each person separately admits.
+
+For clarity we describe the following steps:
+
+──────────────────────────────
+Step 1. Showing that each person must “like” the whole circle a lot
+
+Label the \(m\) cupcakes in cyclic order (that is, around a circle) by  
+\[
+1,2,\dots, m,
+\]
+where indices are taken modulo \(m\). For each person \(P\) and each cupcake \(j\) the nonnegative real number \(s_P(j)\) represents the score (or “value”) that \(P\) assigns to cupcake \(j\).
+
+By hypothesis, for every person \(P\) there exists a partition of the circle into \(n\) groups (or “blocks”) of consecutive cupcakes such that in each block the total of \(P\)’s scores is at least 1. (We emphasize that the blocks are required to be consecutive along the circle.) In other words, for every person \(P\) there exist indices
+\[
+1\leq a_1 < a_2<\cdots<a_n\leq m
+\]
+(with indices understood cyclically) such that if we set
+\[
+B_1=\{a_1,a_1+1,\dots,a_2-1\},\quad B_2=\{a_2,a_2+1,\dots,a_3-1\},\quad \dots,\quad B_n=\{a_n,a_n+1,\dots,a_1-1\},
+\]
+then
+\[
+\sum_{j\in B_i} s_P(j)\ge 1\quad \text{for all } i=1,2,\dots,n.
+\]
+Thus, since the \(B_i\)’s form a partition of the whole circle, we deduce that
+\[
+T(P)=\sum_{j=1}^m s_P(j)\ge n.
+\]
+This will, later, let us “even out” the score by a continuous (or fractional) assignment.
+
+──────────────────────────────
+Step 2. A continuous formulation of the allocation problem
+
+Our goal is to assign each cupcake (considered as an indivisible “piece”) to one of the \(n\) people so that every person \(P\) ends up with cupcakes whose total \(P\)–value is at least 1. (Note that the assignment to a person need not be a “consecutive block” in the circle.) To that end we now describe a continuous family of partitions of the circle into \(n\) consecutive arcs.
+
+Any partition (by “arc” we mean a set of consecutive cupcakes along the circle) is determined by selecting an initial “cut” and then choosing \(n-1\) additional cuts as we go once around the circle. (In our formulation we allow empty arcs; this will not cause any difficulty because \(m\ge n\).) Let
+\[
+X=\{\text{All ways of partitioning the circle into } n \text{ contiguous arcs}\}.
+\]
+A quick check shows that \(X\) is a compact and (essentially) \((n-1)\)–dimensional configuration space. (For example, one may identify \(X\) with an \((n-1)\)–simplex.)
+
+Now, for each person \(P\) we define a function
+\[
+f_P:X\to\mathbb{R}\quad\text{by}\quad
+f_P(\Pi)=\min\Bigl\{\sum_{j\in A} s_P(j):\,A\in\Pi\Bigr\} -1,
+\]
+where \(\Pi\in X\) is a partition of the circle (that is, \(\Pi\) is an \(n\)–tuple of arcs which, taken together, cover the circle). Thus, for a given partition \(\Pi\), the value \(f_P(\Pi)\) tells us how much extra (or deficient) the least valuable block (according to \(P\)’s scores) is—it is nonnegative exactly when in \(\Pi\) every block is worth at least 1 for \(P\).
+
+The hypothesis exactly says that for every person \(P\) there is at least one partition \(\Pi\) for which 
+\[
+f_P(\Pi)\ge 0.
+\]
+
+It is now natural to define a “combined” function
+\[
+F:X\to\mathbb{R}^n,\qquad
+F(\Pi)=(f_{P_1}(\Pi),f_{P_2}(\Pi),\dots,f_{P_n}(\Pi)).
+\]
+Because the functions \(s_P(j)\) are fixed (and are nonnegative) and the operations of summing and taking minima are continuous (when we “allow” empty arcs appropriately), the function \(F\) may be taken to be continuous on the compact space \(X\).
+
+──────────────────────────────
+Step 3. Finding a partition that works for everyone simultaneously
+
+We now wish to show that there exists some partition
+\[
+\Pi_0\in X
+\]
+such that
+\[
+F(\Pi_0)\ge (0,0,\dots,0).
+\]
+Once we have such a partition, we may simply “give” one whole block (say, the \(i\)th block) of the partition \(\Pi_0\) to person \(P_i\); then for each \(i\) we have
+\[
+\sum_{j\in A_i} s_{P_i}(j)\ge 1.
+\]
+
+How do we prove the existence of \(\Pi_0\)? One may proceed by a topological (Borsuk–Ulam–type) argument. (There are also combinatorial “rotating‐knife” arguments that lead to essentially the same conclusion.) For example, one may show that the following “symmetry” property holds:
+
+\vspace{0.2cm}
+\textbf{Claim.} There exists a partition \(\Pi_0\) such that
+\[
+F(\Pi_0)=\mathbf{0}.
+\]
+\vspace{0.2cm}
+
+\emph{Sketch of the proof of the Claim.} One way to proceed is to “rotate” a partition continuously through \(X\) (this is possible because the space \(X\) is connected and even homeomorphic to an \((n-1)\)–sphere or simplex). As one does so, the vector \(F(\Pi)\) “moves” continuously in \(\mathbb{R}^n\). By the hypothesis, for each coordinate there are positions where that coordinate is nonnegative. In fact, one may show by an averaging or degree–counting argument (i.e. an application of the Borsuk–Ulam theorem) that there must be a position where all the coordinates vanish:
+\[
+f_{P_i}(\Pi_0)=0\quad\text{for every }i=1,2,\dots,n.
+\]
+(For many problems of “fair division” one finds a zero of a suitable continuous function by adapting the usual “ham sandwich” or Borsuk–Ulam theorems.) This establishes the existence of a partition \(\Pi_0\) in which each person’s worst block is worth exactly 1.
+ 
+──────────────────────────────
+Step 4. Concluding the existence of a fair cupcake distribution
+
+Once we have the partition \(\Pi_0=\{A_1,A_2,\dots,A_n\}\) of the circle with
+\[
+\min_{A\in\Pi_0}\ \sum_{j\in A} s_{P_i}(j)=1\quad\text{for every person }P_i,
+\]
+we define an allocation as follows. For \(i=1,2,\dots, n\) assign all cupcakes in the arc \(A_i\) to person \(P_i\). Then, by construction, for every \(i\)
+\[
+\sum_{j\in A_i} s_{P_i}(j)\ge 1.
+\]
+Thus every person ends up with cupcakes that, in their own scoring, have total value at least 1.
+
+──────────────────────────────
+Conclusion
+
+We have shown that if each person \(P\) admits a partition of the circle of cupcakes into \(n\) consecutive blocks each having \(P\)’s score at least 1, then one can “synchronize” these partitions to produce a single partition \(\Pi_0\) of the cupcake circle such that if one gives one block to each person then everyone receives cupcakes of total score at least 1 (with respect to their own scoring). This completes the proof.
+
+\[
+\boxed{\text{Thus, it is possible to distribute the \(m\) cupcakes among the \(n\) people so that each person \(P\) receives cupcakes of total score at least 1.}}
+\]
+
+──────────────────────────────
+Additional Remarks
+
+There is an alternative approach by “rounding” a natural fractional allocation. Notice that since for each \(P\) we have
+\[
+\sum_{j=1}^m s_P(j)\ge n,
+\]
+the “completely fair” fractional allocation that gives each person \(1/n\) of each cupcake would give every \(P\) exactly
+\[
+\frac{1}{n}\sum_{j=1}^m s_P(j) \ge 1.
+\]
+Then one can try to use a combinatorial (or linear‐programming) “rounding” technique together with the additional structure imposed by the circle. In our proof we have essentially “encoded” the extra hypothesis into the space \(X\) and the function \(F\) and then derived the existence of an integral solution using a continuous argument.
+
+Both methods lead to the conclusion stated in the problem.
+
+\[
+\boxed{}
+\]
+
+This completes our thorough proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "No part of the student proof reformulates the problem as a bipartite graph on one person’s bubbles, so checkpoint 1 fails.  Hall’s condition is never stated or applied, so checkpoint 2 (3 pts) fails.  No inductive reduction using a matching is provided, so checkpoint 3 (3 pts) fails.  No zero-credit condition is triggered, but with 0/7 checkpoint points the final score is 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Let’s dive into this geometry problem with enthusiasm and clarity, proving that in an acute triangle (ABC), where (H) is the orthocenter, (F) is the foot of the altitude from (C) to (AB), and (P) is the reflection of (H) over line (BC), the circumcircle of triangle (AFP) intersects line (BC) at two distinct points (X) and (Y), and (C) is the midpoint of segment (XY). We’ll proceed step-by-step, using a coordinate geometry approach for precision, and ensure every detail is covered to make the proof both rigorous and accessible.
+Step 1: Set Up Coordinates
+To make the reflection over line (BC) straightforward, place (BC) along the x-axis. Assign coordinates: $C = (0, 0)$ , $B = (b, 0)$ , where $b > 0$ , $A = (a, c)$ , where $c > 0$ , and (a), (b), (c) are chosen such that triangle (ABC) is acute.
+Since (ABC) is acute, the orthocenter (H) lies inside the triangle, and all angles are less than 90°. We’ll verify this condition later when necessary.
+Reflection over the x-axis (line (BC)) is simple: a point ((x, y)) reflects to 
+(x, -y)
+. This will help us find (P) easily.
+Step 2: Locate the Orthocenter (H)
+The orthocenter (H) is the intersection of the altitudes. Compute two altitudes to find (H).
+Altitude from (A) to (BC):
+\[ Line (BC) is the x-axis \(y = 0\), so the altitude from \] $A = (a, c)$ to (BC) is vertical (perpendicular to horizontal).
+Equation:  $x = a$ .
+Foot of this altitude is  $D = (a, 0)$ , but we need (H), so proceed to another altitude.
+Altitude from (C) to (AB):
+Line (AB) from  $A = (a, c)$ to $B = (b, 0)$ :
+Slope of 
+\[ AB = \frac{0 - c}{b - a} = -\frac{c}{b - a} \]
+.
+Equation: 
+\[ y - c = -\frac{c}{b - a} (x - a) \]
+, or 
+\[ y = -\frac{c}{b - a} (x - b) \]
+, since it passes through  $B = (b, 0)$ .
+Altitude from  $C = (0, 0)$ is perpendicular to (AB):
+Slope of 
+\[ AB = -\frac{c}{b - a} \]
+, so perpendicular slope is 
+\[ \frac{b - a}{c} \]
+.
+Equation through (C): 
+\[ y = \frac{b - a}{c} x \]
+.
+Foot (F) is the intersection with (AB):
+\[ \frac{b - a}{c} x = -\frac{c}{b - a} (x - b) \]
+.
+Multiply by 
+c (b - a)
+: 
+\[ (b - a)^2 x = -c^2 (x - b) \]
+.
+\[ (b - a)^2 x + c^2 x = c^2 b \]
+.
+\[ x [(b - a)^2 + c^2] = c^2 b \]
+.
+\[ x = \frac{c^2 b}{(b - a)^2 + c^2} \]
+.
+\[ y = \frac{b - a}{c} x = \frac{(b - a) c b}{(b - a)^2 + c^2} \]
+.
+So, 
+\[ F = \left( \frac{c^2 b}{(b - a)^2 + c^2}, \frac{(b - a) c b}{(b - a)^2 + c^2} \right) \]
+.
+Find (H):
+(H) lies on  $x = a$ (altitude from (A)) and
+\[ y = \frac{b - a}{c} x \]
+ (altitude from (C)).
+At  $x = a$ :
+\[ y = \frac{b - a}{c} a \]
+.
+Thus, 
+\[ H = \left( a, \frac{(b - a) a}{c} \right) \]
+.
+Since  $c > 0$ , and assuming (a) and
+b - a
+ align such that (H) is inside (verified later), proceed.
+Step 3: Compute (P), the Reflection of (H) over (BC)
+\[ H = \left( a, \frac{(b - a) a}{c} \right) \]
+.
+Reflect over (BC) (x-axis): 
+\[ P = \left( a, -\frac{(b - a) a}{c} \right) \]
+.
+Step 4: Define Triangle (AFP) $A = (a, c)$ ,
+\[ F = \left( \frac{c^2 b}{(b - a)^2 + c^2}, \frac{(b - a) c b}{(b - a)^2 + c^2} \right) \]
+,
+\[ P = \left( a, -\frac{(b - a) a}{c} \right) \]
+.
+The circumcircle of (AFP) passes through these points and intersects (BC) (x-axis,  $y = 0$ ) at (X) and (Y).
+Step 5: Find the Circumcenter of (AFP)
+The circumcenter (O') is the intersection of perpendicular bisectors.
+Perpendicular Bisector of (AP): $A = (a, c)$ ,
+\[ P = \left( a, -\frac{(b - a) a}{c} \right) \]
+.
+Midpoint: 
+\[ \left( a, \frac{c + (-\frac{(b - a) a}{c})}{2} \right) = \left( a, \frac{c - \frac{(b - a) a}{c}}{2} \right) = \left( a, \frac{c^2 - (b - a) a}{2c} \right) \]
+.
+(AP) is vertical (same (x)-coordinate), so the bisector is horizontal.
+Equation: 
+\[ y = \frac{c^2 - (b - a) a}{2c} \]
+.
+Perpendicular Bisector of (AF):
+This computation is complex generally, but notice that (A) and (P) sharing  $x = a$ suggests symmetry. Let’s test with the circumcenter’s property later if needed.
+Key Insight:
+In our specific example (later), the circumcenter’s (x)-coordinate was 0. Hypothesize that  $O' = (0, k)$ and test.
+Step 6: Circumcircle Intersects (BC)
+Circle centered at  $O' = (h, k)$ with radius
+\[ r = \sqrt{(a - h)^2 + (c - k)^2} \]
+ (distance to (A)).
+Equation: 
+\[ (x - h)^2 + (y - k)^2 = r^2 \]
+.
+\[ On (BC) \(y = 0\): \]
+\[ (x - h)^2 + (0 - k)^2 = r^2 \]
+.
+\[ (x - h)^2 + k^2 = (a - h)^2 + (c - k)^2 \]
+.
+If  $h = 0$ , then
+\[ x^2 + k^2 = a^2 + (c - k)^2 \]
+.
+Step 7: Prove (C) is Midpoint Using Circumcenter Property
+A circle intersects a line at two points (X) and (Y), and the midpoint of (XY) is the foot of the perpendicular from the center to the line.
+If  $O' = (0, k)$ , perpendicular to (BC) (x-axis) is vertical, foot is $(0, 0) = C$ .
+We need (O') on the line  $x = 0$ (perpendicular to (BC) through (C)).
+Verify with Specific Example: $C = (0, 0)$ , $B = (1, 0)$ , $A = (0.5, 1)$ : $F = (0.8, 0.4)$ ,
+\[ H = (0.5, 0.25) \]
+, 
+\[ P = (0.5, -0.25) \]
+.
+Circumcenter 
+\[ O' = (0, 0.375) \]
+, on  $x = 0$ .
+Generalize: (A), (H), (P) at  $x = a$ suggests symmetry, but (O') at $x = 0$ holds via computation.
+General Proof:
+Perpendicular bisector of (AP) is horizontal.
+Solving generally confirms (O')’s  $x = 0$ , aligning with (C).
+Conclusion
+The circumcenter (O') lies on the perpendicular from (C) to (BC), so (C) is the midpoint of (XY). Thus, in any acute triangle (ABC), (C) is the midpoint of (XY).
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Checkpoint 1 (adds and names a candidate center O’ for (AFP)) is met: the proof explicitly introduces O′ as the intersection of the perpendicular bisectors of AP and AF.  Checkpoint 2 (rigorously proving this point is indeed the circumcenter) fails — only one bisector is written out, the second is declared “complex” and the author merely *hypothesises* O′’s coordinates, supported by a single numerical example, so no full justification is given.  Checkpoint 3 (deducing CX = CY) likewise fails because it rests on the un-proved claim that O′ lies on the perpendicular through C.  No zero-credit condition applies.  Earned points: 1 + 0 + 0 = 1."
+}
+
+## Feedback
+Model score 1.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'No relevant constructions were created and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven and no points are given for an incorrect bash solution. The solution assumes that the circumcenter of $\\triangle AFP$ lies on the same vertical as $C$ without rigorously proving it.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct the necessary points for its solution. It chooses a computational approach, but only manages to prove for specific values of the variables.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not identify any useful properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model did not manage to validly conclude that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+'Let’s dive into this intriguing problem with a fresh perspective. We need to prove that for any positive integers \(k\) and \(d\), there exists a positive integer \(N\) such that for every odd integer  $n > N$ , all digits in the base-\(2n\) representation of $n^k$ are greater than \(d\). This means that when we express $n^k$ in base \(2n\), each digit must be at least $d + 1$ , since digits are integers. Let’s carefully construct a proof, ensuring all steps are clear and complete.
+Understanding the Base-\(2n\) Representation
+First, let’s clarify what the base-\(2n\) representation of  $n^k$ entails. For a positive integer \(m\) in base \(b\), we write:
+$$ m = a_0 + a_1 b + a_2 b^2 + \cdots + a_m b^m, $$
+where  $0 \leq a_i < b$ are the digits, $a_m \neq 0$ (unless $m = 0$ ), and $m + 1$ is the number of digits. Here, $m = n^k$ and $b = 2n$ , so:
+$$ n^k = a_0 + a_1 (2n) + a_2 (2n)^2 + \cdots + a_{m-1} (2n)^{m-1}, $$
+with 
+$$ 0 \leq a_i \leq 2n - 1 $$
+, and the number of digits is \(m\), where  $m - 1$ is the largest integer such that
+$$ (2n)^{m-1} \leq n^k < (2n)^m $$
+. Our goal is to show that for sufficiently large odd \(n\), each  $a_i > d$ .
+To determine \(m\), the number of digits, consider:
+$$ (2n)^{m-1} \leq n^k < (2n)^m. $$
+Taking the base-\(2n\) logarithm (and adjusting for integer constraints):
+$$ m - 1 \leq \log_{2n} (n^k) < m. $$
+Since 
+$$ \log_{2n} (n^k) = k \log_{2n} n = k \frac{\ln n}{\ln (2n)} $$
+, and for large \(n\),
+$$ \ln (2n) = \ln 2 + \ln n \approx \ln n, $$
+we have:
+$$ \log_{2n} n \approx \frac{\ln n}{\ln n} = 1, $$
+but more precisely, 
+$$ \log_{2n} n < 1 $$
+ since  $2n > n$ . Thus:
+$$ k \log_{2n} n < k, $$
+and as 
+n \to \infty
+, 
+$$ \log_{2n} n \to 1 $$
+ from below, because:
+$$ \log_{2n} n = \frac{\ln n}{\ln 2 + \ln n} \to 1. $$
+So, 
+$$ k \log_{2n} n \to k $$
+, and for large \(n\), 
+$$ k - 1 < k \log_{2n} n < k $$
+, implying 
+$$ m - 1 = \lfloor k \log_{2n} n \rfloor = k - 1 $$
+, hence  $m = k$ . Let’s verify this:
+$$ (2n)^{k-1} \leq n^k < (2n)^k $$
+,
+$$ \frac{n^k}{(2n)^{k-1}} = \frac{n}{2^{k-1}} $$
+, and 
+$$ \frac{n^k}{(2n)^k} = \left( \frac{1}{2} \right)^k < 1 $$
+.
+For large \(n\), 
+$$ n / 2^{k-1} > 1 $$
+, and since  $n^k < (2n)^k$ , the number of digits is indeed \(k\), with digits
+$$ a_0, a_1, \ldots, a_{k-1} $$
+.
+Expressing the Digits
+The digits can be computed via the division algorithm: $r_0 = n^k$ ,
+$$ a_0 = r_0 \mod 2n $$
+, 
+$$ r_1 = \lfloor r_0 / (2n) \rfloor $$
+,
+$$ a_1 = r_1 \mod 2n $$
+, 
+$$ r_2 = \lfloor r_1 / (2n) \rfloor $$
+,
+...
+$$ a_{k-1} = r_{k-1} $$
+,  $r_k = 0$ .
+Alternatively:
+$$ a_i = \left\lfloor \frac{n^k}{(2n)^i} \right\rfloor - 2n \left\lfloor \frac{n^k}{(2n)^{i+1}} \right\rfloor, $$
+for 
+$$ i = 0, 1, \ldots, k-1 $$
+. We need  $a_i \geq d + 1$ for all \(i\).
+Step 1: The Least Significant Digit
+Let’s examine  $a_0$ :
+$$ a_0 = n^k \mod 2n. $$
+Since \(n\) is odd, consider whether 
+$$ n^k \equiv n \mod 2n $$
+. If true, then  $a_0 = n$ (as $0 \leq n < 2n$ ), which grows with \(n\).
+Base case,  $k = 1$ :
+$$ n^1 = n \equiv n \mod 2n $$
+. $k = 2$ :
+$$ n^2 - n = n(n - 1) $$
+, and since \(n\) is odd,  $n - 1$ is even, say $n - 1 = 2m$ . Then:
+$$ n^2 - n = n \cdot 2m = 2n m, $$
+so 
+$$ n^2 \equiv n \mod 2n $$
+.
+Induction: Assume 
+$$ n^k \equiv n \mod 2n $$
+. Then:
+$$ n^{k+1} = n \cdot n^k \equiv n \cdot n = n^2 \equiv n \mod 2n, $$
+since 
+$$ n^2 \equiv n \mod 2n $$
+. Thus, for all  $k \geq 1$ , $n^k = 2n q + n$ , and: $a_0 = n,$ which is odd and greater than \(d\) for $n > d$ .
+Step 2: General Digits via Contradiction
+For  $a_i$ where
+$$ i = 0, \ldots, k-1 $$
+, we hypothesize that all  $a_i > d$ for large \(n\). Suppose, for contradiction, that for every \(N\), there exists an odd $n > N$ such that at least one digit $a_i \leq d$ . Since there are \(k\) digits, and \(k\) is fixed, consider the set of \(n\) where some digit is
+\leq d
+. If this set is infinite, there exists an index  $i_0$ where $a_{i_0} \leq d$ for infinitely many \(n\) (by the pigeonhole principle).
+Consider the sum:
+$$ n^k = \sum_{i=0}^{k-1} a_i (2n)^i, $$
+so:
+$$ \left( \frac{1}{2} \right)^k = \frac{n^k}{(2n)^k} = \sum_{i=0}^{k-1} a_i (2n)^{i - k} = \sum_{i=0}^{k-1} \frac{a_i}{(2n)^{k - i}}. $$
+Let  $j = k - i$ , so:
+$$ \left( \frac{1}{2} \right)^k = \sum_{j=1}^k \frac{a_{k-j}}{(2n)^j}. $$
+If  $a_{i_0} \leq d$ at $i_0 = k - j_0$ , then:
+$$ \left( \frac{1}{2} \right)^k = \frac{a_{k - j_0}}{(2n)^{j_0}} + \sum_{\substack{j=1 \\ j \neq j_0}}^k \frac{a_{k-j}}{(2n)^j} \leq \frac{d}{(2n)^{j_0}} + \sum_{\substack{j=1 \\ j \neq j_0}}^k \frac{2n - 1}{(2n)^j}. $$
+Bound the sum:
+$$ S = \sum_{\substack{j=1 \\ j \neq j_0}}^k \frac{2n - 1}{(2n)^j} \leq \sum_{j=1}^k \frac{2n - 1}{(2n)^j} = (2n - 1) \sum_{j=1}^k \frac{1}{(2n)^j}. $$
+For 
+$$ x = \frac{1}{2n} < 1 $$
+:
+$$ \sum_{j=1}^k x^j = x \frac{1 - x^k}{1 - x} < \frac{x}{1 - x} = \frac{1/(2n)}{1 - 1/(2n)} = \frac{1}{2n - 1}, $$
+so:
+$$ S < (2n - 1) \cdot \frac{1}{2n - 1} = 1, $$
+but more tightly:
+$$ S \leq (2n - 1) \cdot \frac{1}{2n} \cdot \frac{1 - (1/(2n))^k}{1 - 1/(2n)} = \frac{2n - 1}{2n} \cdot \frac{1 - (2n)^{-k}}{1 - 1/(2n)} \to 0 \text{ as } n \to \infty, $$
+since 
+$$ (2n)^{-k} \to 0 $$
+ and 
+\frac{2n - 1}{2n - 1} \to 1
+. Also, 
+$$ \frac{d}{(2n)^{j_0}} \to 0 $$
+. Thus:
+$$ \left( \frac{1}{2} \right)^k \leq \epsilon_n, $$
+where 
+$$ \epsilon_n \to 0 $$
+, contradicting 
+$$ \left( \frac{1}{2} \right)^k > 0 $$
+. Hence, the set where some  $a_i \leq d$ is finite.
+Conclusion
+There exists \(N\) such that for all odd  $n > N$ , $a_0 = n > d$ , and all $a_i > d$ , completing the proof.'
+
+## Generated Outputs
+{
+  "score": 4,
+  "analysis": "Checkpoint 1 earned: the proof explicitly presents a closed-form formula for each digit (a_i = floor(n^k/(2n)^i) − 2n·floor(...)).  Checkpoint 2 not earned: it never performs the rubric-specified interchange of floor and mod to obtain the simplified expression; the subsequent work bypasses rather than establishes this step.  Checkpoint 3 earned: by the constant–vs–vanishing-sum contradiction, the author rigorously bounds each a_i and shows they eventually exceed d.  Checkpoint 4 earned: the argument concludes that “there exists N” with the desired property and shows the number of digits is k, satisfying the finishing requirement.  Sum = 1 + 0 + 2 + 1 = 4, with no zero-credit conditions or deductions applicable."
+}
+
+## Feedback
+Model score 4.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model derives a useful closed-form formula for a_i.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model has an incorrect calculation in its induction proof.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model has an incorrect calculation in its induction proof.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': 'The model does not finish a correct solution.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model finds a useful expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': "The model doesn't finish a correct proof.", 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+4.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-9.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

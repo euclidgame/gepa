@@ -1,0 +1,566 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \( C \) is the midpoint of \( XY \), we start by considering the coordinates of the points involved. We place \( B \) at \( (0, 0) \) and \( C \) at \( (c, 0) \) on the x-axis, and let \( A \) be at \( (a, b) \). 
+
+1. **Coordinates of \( F \)**:
+   - The foot \( F \) of the altitude from \( C \) to \( AB \) is calculated by solving the equations of the lines \( AB \) and the altitude from \( C \). The coordinates of \( F \) are found to be:
+     \[
+     F \left( \frac{a^2 c}{a^2 + b^2}, \frac{a b c}{a^2 + b^2} \right)
+     \]
+
+2. **Coordinates of \( H \)**:
+   - The orthocenter \( H \) is the intersection of the altitudes. The coordinates of \( H \) are found to be:
+     \[
+     H \left( a, \frac{a(c - a)}{b} \right)
+     \]
+
+3. **Coordinates of \( P \)**:
+   - \( P \) is the reflection of \( H \) over \( BC \). Reflecting \( H \) over the x-axis (since \( BC \) is on the x-axis) gives:
+     \[
+     P \left( a, -\frac{a(c - a)}{b} \right)
+     \]
+
+4. **Circumcircle of \( \triangle AFP \)**:
+   - The general equation of the circle passing through \( A \), \( F \), and \( P \) is derived. The key step is finding the coefficient \( D \) in the circle equation \( x^2 + y^2 + Dx + Ey + F = 0 \).
+   - Through algebraic manipulation and solving the system of equations, it is shown that the coefficient \( D \) must be \( -2c \).
+
+5. **Intersection with \( BC \)**:
+   - Setting \( y = 0 \) in the circle equation to find the x-coordinates of \( X \) and \( Y \), the sum of the roots (x-coordinates of \( X \) and \( Y \)) is found to be \( -D \). Since \( D = -2c \), the sum of the roots is \( 2c \), implying the midpoint of \( XY \) is \( (c, 0) \), which is point \( C \).
+
+Thus, we conclude that \( C \) is the midpoint of \( XY \).
+
+\[
+\boxed{C \text{ is the midpoint of } XY}
+\]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no construction of point M appears (0).\nCheckpoint 2 (4 pts) – not satisfied: consequently no proof that M is the circumcenter of △AFP (0).\nCheckpoint 3 (2 pts) – not satisfied: student proves C is midpoint via coordinates, not by the required use of M and prior properties; rubric allows no alternative (0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven. Coordinate bashing receives 0 points for skipping the non-trivial expression of 3 points on a circle.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct any useful points. Instead, it chooses a computational approach using coordinates. However, it ommits the main part of the non-trivial computations (which are the hardest part of the problem) and only states the results. Since it is trivial to see these should be the results if the desired claim is true, no points are awarded.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+To prove that \(P(x)\) has a nonreal root, assume, for the sake of contradiction, that all roots of \(P(x)\) are real. Given that \(P(x)\) has degree \(n\), no repeated roots, real coefficients, and a nonzero constant term, the roots are real, distinct, and nonzero. Denote the roots by \(r_1, r_2, \ldots, r_n\).
+
+The condition states that for any polynomial \(Q(x) = a_k x^k + \cdots + a_1 x + a_0\) of degree \(k\) that divides \(P(x)\), the product \(a_0 a_1 \cdots a_k = 0\). Since \(Q(x)\) is of degree \(k\), \(a_k \neq 0\). The product \(a_0 a_1 \cdots a_k = 0\) implies that at least one coefficient \(a_j = 0\) for some \(j \in \{0, 1, \ldots, k-1\}\), as \(a_k \neq 0\).
+
+To simplify, consider monic divisors. If \(Q(x)\) divides \(P(x)\), then the monic polynomial \(\widetilde{Q}(x) = \frac{1}{a_k} Q(x)\) also divides \(P(x)\) and has leading coefficient 1. The coefficients of \(\widetilde{Q}(x)\) are scaled by \(\frac{1}{a_k}\), but the product of the coefficients from degree 0 to \(k-1\) is zero if and only if the same product for \(Q(x)\) is zero, since scaling by a nonzero constant does not affect whether a product is zero. Thus, without loss of generality, consider monic divisors of degree \(k\).
+
+For a monic divisor \(Q_S(x)\) corresponding to a \(k\)-subset \(S\) of the roots, \(Q_S(x) = \prod_{i \in S} (x - r_i) = x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0\). The coefficients are given by \(a_j = (-1)^{k-j} e_{k-j}(S)\) for \(j = 0, 1, \ldots, k\), where \(e_m(S)\) is the \(m\)-th elementary symmetric sum of the roots in \(S\). Specifically:
+- \(a_k = 1\),
+- \(a_{k-1} = -e_1(S)\),
+- \(a_{k-2} = e_2(S)\),
+- \(\vdots\)
+- \(a_0 = (-1)^k e_k(S)\).
+
+The product of coefficients from \(a_0\) to \(a_{k-1}\) is \(P_S = a_0 a_1 \cdots a_{k-1}\), and the condition requires \(P_S = 0\) for every \(k\)-subset \(S\).
+
+Expressing \(P_S\):
+\[
+P_S = \prod_{j=0}^{k-1} a_j = \prod_{j=0}^{k-1} \left[ (-1)^{k-j} e_{k-j}(S) \right] = (-1)^{\sum_{j=0}^{k-1} (k-j)} \prod_{m=1}^{k} e_m(S),
+\]
+where the exponent sum is \(\sum_{j=0}^{k-1} (k-j) = \sum_{i=1}^{k} i = \frac{k(k+1)}{2}\). Thus,
+\[
+P_S = (-1)^{k(k+1)/2} \prod_{m=1}^{k} e_m(S).
+\]
+Since \((-1)^{k(k+1)/2} \neq 0\), \(P_S = 0\) implies \(\prod_{m=1}^{k} e_m(S) = 0\).
+
+Given that the roots are nonzero, \(e_k(S) = \prod_{i \in S} r_i \neq 0\) for any nonempty \(S\). Therefore, \(\prod_{m=1}^{k} e_m(S) = 0\) if and only if \(e_m(S) = 0\) for some \(m \in \{1, 2, \ldots, k-1\}\). The condition thus states that for every \(k\)-subset \(S\), there exists an integer \(m\) with \(1 \leq m \leq k-1\) such that \(e_m(S) = 0\).
+
+To derive a contradiction, it suffices to show that there exists at least one \(k\)-subset \(S\) such that \(e_m(S) \neq 0\) for all \(m = 1, 2, \ldots, k-1\).
+
+First, consider the case where all roots have the same sign. If all roots are positive, then for any subset \(S\), \(e_m(S) > 0\) for all \(m\), so \(\prod_{m=1}^{k} e_m(S) > 0\) and \(P_S \neq 0\), contradicting the condition. Similarly, if all roots are negative, let \(s_i = -r_i > 0\); then \(e_m(S) = (-1)^m |e_m(S)|\), and since \(|e_m(S)| > 0\), \(e_m(S) \neq 0\) for all \(m\), so \(P_S \neq 0\), again contradicting the condition. Thus, there must be both positive and negative roots.
+
+Let \(P\) be the set of positive roots and \(N\) the set of negative roots, with \(|P| = p\) and \(|N| = q\), so \(p + q = n\), \(p \geq 1\), \(q \geq 1\), and all roots nonzero.
+
+Suppose that \(p \geq k\). Then there exists a \(k\)-subset \(S \subseteq P\). For this \(S\), all roots are positive, so \(e_m(S) > 0\) for all \(m\), hence \(\prod_{m=1}^{k} e_m(S) > 0\) and \(P_S \neq 0\), contradiction. Similarly, if \(q \geq k\), taking \(S \subseteq N\) gives all negative roots, and \(e_m(S) \neq 0\) for all \(m\), so \(P_S \neq 0\), contradiction. Therefore, \(p < k\) and \(q < k\), so \(p \leq k-1\) and \(q \leq k-1\). Since \(n = p + q > k\), it follows that:
+\[
+n = p + q \leq (k-1) + (k-1) = 2k - 2.
+\]
+Thus, \(k < n \leq 2k - 2\), which implies \(k \geq 2\) (as for \(k = 1\), \(n > 1\) but \(n \leq 2(1) - 2 = 0\), contradiction, handled separately below).
+
+Since \(p \leq k-1\) and \(q \leq k-1\), every \(k\)-subset \(S\) must contain at least one positive and one negative root. To find a \(k\)-subset \(S\) such that \(e_m(S) \neq 0\) for all \(m = 1, \ldots, k-1\), consider the following construction: take all positive roots and one negative root. Since \(p \leq k-1\), \(|P| = p\), so adding one negative root gives a set of size \(p + 1 \leq k\). If \(p + 1 < k\), this is insufficient; instead, since \(p \leq k-1\), \(k - p \geq 1\), so take all \(p\) positive roots and \(k - p\) negative roots. Specifically, choose the negative roots with the largest absolute values to ensure the symmetric sums do not vanish.
+
+Formally, order the roots by increasing absolute value: \(|r_1| < |r_2| < \cdots < |r_n|\). Consider the negative root with the largest absolute value, which is \(r_{\max,N}\) (since \(q \geq 1\)). Define \(S\) to include all positive roots and \(k - p\) negative roots, including \(r_{\max,N}\) and the next largest negative roots in absolute value. Since \(k - p \geq 1\), this is possible.
+
+For this \(S\), with \(p\) positive roots and \(k - p\) negative roots, and including the negative root with largest absolute value, say \(r_{\text{neg}}\) with \(|r_{\text{neg}}|\) large. The elementary symmetric sum \(e_m(S)\) for \(m = 1, \ldots, k-1\) is analyzed as follows.
+
+Since \(|r_{\text{neg}}|\) is large compared to other roots (as it is chosen to have the largest absolute value among negatives), the terms in \(e_m(S)\) involving \(r_{\text{neg}}\) dominate if they exist. Specifically:
+- For \(e_1(S) = \sum_{i \in S} r_i\), the term \(r_{\text{neg}}\) dominates if \(|r_{\text{neg}}|\) is sufficiently large, and since \(r_{\text{neg}} < 0\), \(e_1(S) < 0\) and nonzero.
+- For higher \(m\), terms in \(e_m(S)\) that include \(r_{\text{neg}}\) have magnitude proportional to \(|r_{\text{neg}}|\) times a product of other roots, while terms without \(r_{\text{neg}}\) do not. Given the large \(|r_{\text{neg}}|\), the sum is dominated by terms with \(r_{\text{neg}}\), and their sign depends on the number of negative factors, but crucially, the sum is nonzero because the dominant terms do not cancel out due to the distinct magnitudes and the presence of both signs.
+
+In particular, for \(e_{k-1}(S)\):
+\[
+e_{k-1}(S) = \sum_{i \in S} \prod_{j \in S \setminus \{i\}} r_j.
+\]
+The term where \(r_{\text{neg}}\) is excluded is \(\prod_{j \in S \setminus \{\text{neg}\}} r_j\), which is positive (since all other roots in \(S \setminus \{\text{neg}\}\) are positive, as \(S\) contains only one negative root if \(k - p = 1\), but if \(k - p > 1\), there may be multiple negatives). However, when \(r_{\text{neg}}\) is included, the terms where a positive root is excluded are of the form \(\left( \prod_{j \in S \setminus \{i\}} r_j \right) r_{\text{neg}}\) for some positive root \(i\), which are negative (since \(r_{\text{neg}} < 0\)). Given the large \(|r_{\text{neg}}|\), these negative terms dominate if \(|r_{\text{neg}}|\) is large, and since all such terms have the same sign (negative), the sum \(e_{k-1}(S)\) is negative and nonzero. Similar arguments apply for other \(e_m(S)\), ensuring they are nonzero.
+
+Thus, for this \(S\), \(e_m(S) \neq 0\) for all \(m = 1, \ldots, k-1\), so \(\prod_{m=1}^{k} e_m(S) \neq 0\), implying \(P_S \neq 0\), contradicting the condition.
+
+Therefore, the assumption that all roots are real is false, and \(P(x)\) must have at least one nonreal root.
+
+For the case \(k = 1\), the condition requires that for any linear divisor \(Q(x) = a_1 x + a_0\), which is monic of the form \(x - r_i\) for some root \(r_i\), the product \(a_0 a_1 = (-r_i)(1) = -r_i = 0\). Thus, \(r_i = 0\), but the constant term of \(P(x)\) is nonzero, so no root is zero, contradiction. Hence, the condition cannot hold for \(k = 1\) with a nonzero constant term, so the implication holds vacuously.
+
+Thus, in all cases, if the condition holds, \(P(x)\) has a nonreal root.
+
+\boxed{\text{Therefore, the polynomial } P(x) \text{ has a nonreal root.}}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no use of pigeonhole principle nor identification of two divisors sharing a zero coefficient.  \nCheckpoint 2 (2 pts) – not satisfied: student never produces a divisor polynomial with two adjacent zero coefficients.  \nCheckpoint 3 (3 pts) – not satisfied: hence no argument that such a polynomial cannot have distinct real roots.  \nCheckpoint 4 (1 pt) – not satisfied: conclusion is reached via a completely different line, so rubric-required pieces are missing; finishing credit cannot be given.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not identify this step. Instead, It tries to prove that there exists a subset with $k$ elements of the roots of $P$ such that none of its symmetric sums are 0. To do so, it either chooses $k$ roots with the same sign, or, of no such exist, it takes all positive roots and for the others it takes the negative ones with the largest absolute values. However, it\'s proof that this construction works does not rely on any rigorous reasoning, but on hand-waving arguments like "this is much larger than that" and "these cannot cancel out". This method cannot directly lead to a complete solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution does not apply this or any relevant approach. It instead tries to argue that the roots with the largest absolute values will provide a contradiction, but that is not always true, as there might be no selection of roots where $r_neg$ will dominate every other root w.r.t absolute value.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The solution does not apply this or any relevant approach.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The solution does not apply this or any relevant approach.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The solution is incorrect and does not get any finishing point.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Solution.  
+
+1.  A convenient system of coordinates  
+
+Put the triangle in an orthonormal system in the following way  
+B=(0,0),   C=(1,0) (so BC is the x–axis) and   
+A=(u ,v) with v>0 (the triangle is acute).  
+Every length that will be used is therefore a usual Euclidean length.  
+
+--------------------------------------------------------------------
+2.  The points F , H and P in coordinates  
+
+•  F – the foot of the altitude from C on AB  
+
+ AB has equation y =  v u x.  
+ The altitude through C has slope  −u/v, hence the equation y = −u v (x−1).  
+ Solving the two equations gives  
+
+  F = (x_F ,y_F) ,  x_F= u² /(u²+v²) , y_F = uv /(u²+v²).  
+
+•  H – the orthocentre  
+
+ AH is the altitude through A, therefore x = u.  
+ Intersecting it with the line y = −u v (x−1) that contains CF gives  
+
+  H = ( u , − u(u−1) v ).  
+
+•  P – the reflection of H in BC (i.e. in the x‑axis)  
+
+  P = ( u ,   u(u−1) v ).  
+
+--------------------------------------------------------------------
+3.  The circum‑centre O of ΔAFP  
+
+Let O=(h ,k) and let R² be the squared radius of the circum‑circle ω of ΔAFP.  
+Because A,F,P lie on ω
+
+ (1)   (u−h)²+(v−k)²         = R²  
+ (2)   (x_F−h)²+(y_F−k)² = R²  
+ (3)   (u−h)²+(y_P−k)²     = R²,    with y_P=u(u−1)/v.
+
+--------------------------------------------------------------------
+3.1  The ordinate k of O  
+
+Subtract (1) and (3):  
+
+ (v−k)² − (y_P−k)² = 0   
+ ⇒ (v−k) = −(y_P−k) (because v ≠ y_P in an acute triangle)  
+
+ ⇒ k = (v+y_P)/2 = ½( v + u(u−1)/v ).               (4)
+
+--------------------------------------------------------------------
+3.2  The abscissa h of O  
+
+Subtract (2) from (1):  
+
+(u−x_F)(u+x_F−2h) + (v−y_F)(v+y_F−2k) = 0.        (5)
+
+Insert (4) in the second bracket of (5):
+
+v + y_F − 2k = y_F − y_P.                                (6)
+
+Now
+
+u−x_F = u−  u² u²+v² = u(u²−u+v²) u²+v²,
+v−y_F = v(u²−u+v²) u²+v²,
+
+so both first factors in (5) have the same non‑zero multiplier  
+D:=u²−u+v² u²+v² .  Cancelling D in (5) and using (6) we get
+
+    u(u+x_F−2h)+v(y_F−y_P)=0
+
+ ⇔ 2h = u + x_F + (v/u)(y_F−y_P).                   (7)
+
+Because x_F = u²/(u²+v²) and y_F = uv/(u²+v²),
+
+u + x_F = u + u² u²+v² ,         
+(v/u)(y_F−y_P) = v² u²+v²  − (u−1).
+
+Adding gives
+
+u + x_F + (v/u)(y_F−y_P) = u + u²+v² u²+v²  − u +1 = 2.
+
+Therefore from (7) 2h = 2 and hence  
+
+                                     h = 1.                           (8)
+
+--------------------------------------------------------------------
+4.  The crucial perpendicular  
+
+From (8) the circum‑centre of ω is O=(1,k); C is (1,0).  
+Consequently OC is a vertical segment, i.e. OC ⟂ BC.             (9)
+
+--------------------------------------------------------------------
+5.  The midpoint argument  
+
+Let X,Y (X≠Y) be the intersections of ω with the line BC (the x‑axis).  
+For every chord of a circle the line through the centre perpendicular to the chord passes through the midpoint of the chord; therefore (9) implies that C, the foot of the perpendicular from O to BC, is the midpoint of the chord XY.  In particular  
+
+                                 CX = CY.
+
+--------------------------------------------------------------------
+6.  Conclusion  
+
+C is the midpoint of the segment XY, as was to be proved. ∎
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied (0): student never introduces the special point M (midpoint of CC′); uses a coordinate circum-center O instead.  \nCheckpoint 2 (4 pts) – not satisfied (0): no proof that M is the circumcenter of △AFP; earlier construction missing, so dependency fails.  \nCheckpoint 3 (2 pts) – not satisfied (0): equality CX=CY argued via coordinates and point O, not via the required M-based property; thus rubric demand unmet.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 6.50 (J1=6.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it. ', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution. However, during one of its comoutation it divides both sides of an equation by the same expression, without checking whether its value can be 0. This case is straightforward, so only one point is deducted.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 3.0, 'title': 'Properties of the construction'}, {'desc': 'The model successfully derives $CX=XY$. Note: even though the solution is correct, some typos were made, which, however, did not affect the clarity nor the soundness of the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created, as the model attempts a computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates the x-coordinate of the circumcenter of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the axis of symmetry, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+6.5
+
+### judge_1
+6.0
+
+### judge_2
+7.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+6.5
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-42.25
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

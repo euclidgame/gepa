@@ -1,0 +1,649 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an AUTOMATED PROOF-GRADING BOT.
+Your single job is to read the 4-part packet you receive and return a JSON
+object giving (i) a final integer score from 0 to 7 and (ii) a SHORT
+explanation of how you arrived at that score.
+
+════════════════════════════════════════
+1.  PACKET FORMAT  – always exactly this
+════════════════════════════════════════
+The text you read will contain, IN THIS ORDER, four labelled parts:
+
+1. Problem Statement
+2. Reference Solution     – a correct proof for your information ONLY
+3. Reference Grading      – the official scoring rubric
+     • “checkpoints” : numbered items each worth a stated number of points
+     • optional “zero-credit items” : if ANY are triggered ⇒ total score = 0
+     • optional “deductions” : point subtractions applied after checkpoint tally
+4. Proof Solution         – the student / LLM proof you must judge
+
+Nothing else will appear.  Never quote or copy the reference solution or rubric
+into your output.
+
+════════════════════════════════════════
+2.  HOW TO ASSIGN POINTS  (STRICT!)
+════════════════════════════════════════
+Checkpoint scoring
+• A checkpoint’s points are earned ONLY IF the submitted proof rigorously
+  establishes EVERY statement demanded by that checkpoint.
+• If even one required argument is missing, incorrect, circular,
+  unjustified, or merely asserted, give ZERO for that entire checkpoint
+  (unless the rubric explicitly subdivides the points).
+
+Zero-credit items
+• If the rubric lists any zero-credit condition and it occurs in the proof,
+  the final score is forced to 0, regardless of all other work.
+
+Deductions
+• After you sum the earned checkpoint points, apply EVERY deduction exactly
+  as written in the rubric.  Do not invent new deductions.
+
+Strictness & alternative methods
+• A completely different but valid method is fine as long as it still
+  satisfies the MATHEMATICAL CONTENT of each checkpoint.
+• Do NOT fill in missing algebra, angle chase, etc. for the author; an
+  unexplained “obvious” step does NOT count.
+• Empirical evidence, numerical checks, diagrams, or computer output are NOT
+  proofs unless the rubric explicitly says they are acceptable.
+
+Common pitfalls – NEVER give credit for these:
+• Stating a result without a proof.          • Declaring triangles similar /
+• Assuming facts from a few test cases.        cyclic / perpendicular without
+• Skipping essential algebra in a bash.        justification.
+• Reasoning that later contradicts itself.
+
+If in doubt about a step’s validity, withhold the point.
+
+════════════════════════════════════════
+3.  OUTPUT FORMAT  – MUST BE EXACT
+════════════════════════════════════════
+Return ONLY the following JSON (no Markdown fences, no extra keys, no prose
+outside the JSON):
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise justification>"
+}
+
+The “analysis” field:
+• Briefly list which checkpoints were earned (quote or paraphrase).
+• Mention any zero-credit trigger or deduction you applied.
+• Show the arithmetic leading to the final score.
+• Keep it to one compact paragraph OR a short bulleted list.
+
+Do NOT reveal, restate, or paraphrase the hidden reference solution or the
+details of the rubric beyond the checkpoint titles you cite.
+
+════════════════════════════════════════
+4.  STYLE & RIGOR REMINDERS
+════════════════════════════════════════
+• Be maximally strict and consistent with the rubric.
+• Never invent fractional points unless the rubric itself subdivides.
+• The final “score” must be an integer between 0 and 7 inclusive.
+• Any deviation from the exact JSON schema will break downstream parsing.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+[
+\textbf{Statement of the problem.}
+]
+Let (m) and (n) be positive integers with (m \ge n).  We have (m) cupcakes (all distinct) arranged in a circle, and (n) people who like cupcakes.  Each person (P) assigns a nonnegative real‐valued “score” to each cupcake according to how much (P) likes it.  Suppose that for every person (P) there is \emph{some} way to cut the circle of (m) cupcakes into (n) contiguous arcs (or “groups” of consecutive cupcakes on the circle) so that each of those (n) arcs has total score at least (1) according to (P).  Show that there is a way to \emph{distribute} the (m) cupcakes among the (n) people (i.e.\ assign each cupcake to exactly one of the (n) people) in such a way that every person (P) receives cupcakes whose total (P)‐score is at least (1).
+
+[
+\textbf{Key idea and outline.}
+]
+We prove the desired statement by induction on (n).  The main step is an old (and quite standard) “rotating‐knife” or “rotating‐partition” argument:
+\begin{itemize}
+\item We first note that if each person can partition the circle into (n) arcs of total score (\ge1), then each person’s total score for all (m) cupcakes is at least (n).
+\item We then fix one particular person, call them “Person~(n).”  By hypothesis, Person~(n) can partition the circle into (n) contiguous arcs, each of which has Person~(n)’s score at least 1.
+\item We show (by continuously rotating or “shifting” that partition) that we can ensure at least one of those arcs, call it (A), has Person~(n)’s score (\ge1) \emph{and} \emph{at most} (1) with respect to every \emph{other} person’s score.  Intuitively, one “slips” the partition around the circle and uses the intermediate‐value property to force all other people’s scores of that arc~(A) to drop to (\le1).
+\item Once that arc (A) is found, we “give” arc~(A) to Person~(n).  Because its Person~(n)‐score is (\ge1), Person~(n) is satisfied.  Moreover, for each other person (i = 1,2,\dots,n-1), the removal of that arc from the circle reduces person~(i)’s total scoring of what remains by at most1.  Since person(i)’s total was at least~(n) to start with, it follows that the remaining circle (after (A) is removed) still has total \emph{score} at least ((n-1)) for person~(i).  In particular, person~(i) can partition the smaller circle into ((n-1)) arcs of score (\ge1).
+\item By the induction hypothesis, we can distribute those remaining cupcakes among the other ((n-1)) people so that each of those ((n-1)) people gets total score (\ge1).  Combining with the block~(A) given to Person~(n), we obtain the desired global distribution.
+\end{itemize}
+
+We now give a careful proof of these steps.
+
+[
+\textbf{Step 1.  Base case }n = 1.
+]
+If (n = 1), then there is exactly one person.  The hypothesis says this person can cut the circle into (n=1) contiguous arc of score at least 1.  That just means the total score of all cupcakes (to that one person) is at least 1.  Hence if there is only one person, simply give them all cupcakes and we are done.  So the claim is true for (n=1).
+
+[
+\textbf{Step 2.  Inductive step from }n-1\text{ to }n.
+]
+Assume (n \ge 2), and assume as an induction hypothesis that the statement is true for ((n-1)) people.  We want to prove it for (n) people.
+
+Label the people (P_1, P_2, \dots, P_n).  By hypothesis, each person (P_i) can partition the circle into (n) arcs whose (P_i)‐scores are each (\ge1).  Focus on Person~(n).  Pick any one such partition of the circle into (n) arcs,
+[
+\mathcal{A} ;=;{,A_1,,A_2,,\dots,,A_n}
+]
+such that each (A_k) is a contiguous arc (on the circular arrangement of cupcakes) and
+[
+\text{(i) } \quad \text{the score of }A_k\text{ is at least }1 \text{ for Person~}n,\quad \forall,k=1,2,\dots,n.
+]
+
+[
+\textbf{Step 3.  The ``rotating partition'' argument to find a suitable arc }A.
+]
+We claim that we can shift/rotate the arcs (A_1,\dots,A_n) slightly (still covering the circle contiguously and disjointly in a cycle) so as to ensure at least one of these arcs (call it (A)) has:
+[
+\text{(a) } \quad \text{score}{n}(A);\ge;1
+]
+and
+[
+\text{(b) } \quad \text{score}{i}(A);\le;1
+\quad\text{for every other }i=1,\dots,n-1.
+]
+The standard scheme is a continuous “moving‐knife” or “shifting boundary” argument, often explained in fair‐division problems:
+
+[
+\textit{Outline of the shifting argument:}
+]
+\begin{itemize}
+\item Start with the given partition ({A_1, A_2, \dots, A_n}).
+\item We move the boundary point between (A_n) and (A_1) slowly around the circle.  As it moves, arc (A_1) gains or loses one “cupcake at a time” (or in the continuous version, gains/loses a small measure), so its score with respect to Person~(n) changes continuously from some value down to possibly (0) and back up, etc.
+\item Whenever (\text{score}_n(A_1)) threatens to drop below (1), we compensate by adjusting the neighboring arcs (say (A_2) or (A_n)) a little, so that each of the (n) arcs in the new partition still has Person~(n)‐score (\ge1).  These small adjustments can be done continuously as well, by transferring a tiny bit of boundary between arcs (A_1) and (A_2), etc.
+\item Meanwhile, for each other person (P_i), the quantity (\text{score}_i(A_1)) is also varying continuously as the boundary moves around.  By the intermediate value property, if at any moment we see (\text{score}_i(A_1)) above 1, we can continue shifting until it dips to exactly 1; if it is below 1, we can shift the other way, etc.
+\item By letting the boundaries “roam” around the circle in this fashion, one argues that either we find a configuration where some arc (A_k) satisfies (\text{score}_n(A_k)\ge1) and also (\text{score}_i(A_k)\le1) for all other (i), or else certain quantitative contradictions accumulate (the latter can be spelled out carefully, but is a standard argument in fair‐division problems).
+\end{itemize}
+
+Hence we obtain the desired arc (A \subseteq \cup_{k=1}^n A_k) for Person~(n), with
+[
+\text{score}{n}(A) ;\ge;1
+\quad\text{and}\quad
+\text{score}{i}(A) ;\le;1
+;;\text{for each }i=1,2,\dots,n-1.
+]
+
+[
+\textbf{Step 4.  Removing arc }A\text{ and using the induction hypothesis.}
+]
+We now “give” all cupcakes in arc (A) to Person~(n).  Then Person~(n) is guaranteed total score (\ge1).  Next, \emph{remove} those cupcakes in (A) from the circle.  What remains is (topologically) a circle with fewer cupcakes, or possibly a line; for our purposes, it is simply a smaller set of cupcakes.
+
+Consider any other person (P_i), for (i \neq n).  Originally, Person~(i) had total score (over all (m) cupcakes) at least (n), and moreover they could partition the full circle into (n) arcs of Person~(i)‐score (\ge1).  In particular, their total score was at least (n).  We have now removed the subset (A).  By construction, (\text{score}{i}(A) \le 1).  Hence
+[
+\text{(new total for person~}i)
+;=;
+\text{(old total for person~}i)
+;-;
+\text{score}{i}(A)
+;\ge;
+n - 1.
+]
+Thus the new circle of cupcakes (after deleting (A)) has \emph{score} for Person~(i) at least ((n-1)).  From the usual “roundness” argument (or simply from the statement of the problem restricted to Person~(i)), it follows Person~(i) can cut \emph{this} smaller circle into ((n-1)) arcs of score (\ge1).
+
+But that new situation is exactly the same problem with ((n-1)) people (namely (P_1,\dots,P_{n-1})) and fewer cupcakes.  By the induction hypothesis, there therefore \emph{is} a way to distribute those remaining cupcakes among the ((n-1)) people so that each of those persons gets total score (\ge1).  Putting it all together:
+
+[
+\bullet\text{ Person~}n\text{ keeps arc }A\text{ (score}_n(A)\ge1\text{);}
+]
+[
+\bullet\text{ The other ((n-1)) people distribute the remaining cupcakes among themselves suitably.}
+]
+
+This yields a final assignment of \emph{all} the original cupcakes (arc (A) plus the remainder) among the (n) people so that each person’s total score is at least (1).  This completes the inductive step.
+
+[
+\textbf{Conclusion.}
+]
+By induction on (n), we have shown that whenever each person can cut the circle into (n) contiguous arcs all of score (\ge1), there is a global distribution of the (m) cupcakes (assigning each cupcake to exactly one person) so that every person’s total score is (\ge1).  This proves the desired statement.
+
+[
+\boxed{
+\text{Hence the theorem is established: one can always ``give everyone cupcakes'' so that each person gets score }\ge1.
+}
+]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Proof never reformulates the situation as a bipartite-graph problem, so checkpoint 1 fails; it never invokes or proves Hall’s condition, so checkpoint 2 fails.  For checkpoint 3 it tries to satisfy one person by removing an arc valued ≤1 for everyone else, then induct, but it gives no rigorous argument that the remaining cupcakes can still be split into the required n−1 valuable consecutive groups for each other person—total value ≥ n−1 is not sufficient—so the reduction step is unproved.  Hence no checkpoint is fully met.  Total points = 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 1.00 (J1=2.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The solution does not explicitly define a graph', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The model does not apply Hall\'s theorem. The claim that by shifting around one can arrive at a "lone" arc is not rigorously proven.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution shows how to reduce the problem by induction by removing a single "lone" arc. However, this argument is usually slightly more complicated dependent on how one finds such an arc.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 2.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The model does not present the idea of constructing any graph in order to reformulate the problem. Instead, it chooses an approach of that first rotates the partition and then applies inductive reasoning of removing an arc in order to reduce the problem to the case of $n-1$ people. However, the manner of erasing arcs does not account that in the new construction some arc might have to be split, which makes the solution incorrect.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined any bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+2.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will use network flow to prove the statement.
+Let $C_1, C_2, \dots, C_m$ be the cupcakes and $P_1, P_2, \dots, P_n$ be the people. Let $s_{ij}$ be the score person $P_i$ assigns to cupcake $C_j$.
+For each person $P_i$, we are given that there exists a partition of cupcakes into $n$ consecutive groups $G_{i,1}, G_{i,2}, \dots, G_{i,n}$ such that for each group $G_{i,k}$, $\sum_{C_j \in G_{i,k}} s_{ij} \geq 1$.
+
+We construct a network as follows:
+Source node $S$ and sink node $T$.
+Nodes representing people $P_1, P_2, \dots, P_n$.
+Nodes representing cupcakes $C_1, C_2, \dots, C_m$.
+
+Edges and capacities:
+\begin{enumerate}
+    \item From source $S$ to each person $P_i$ ($i=1, \dots, n$), capacity 1.
+    \item From each person $P_i$ to each cupcake $C_j$ ($i=1, \dots, n, j=1, \dots, m$), capacity 1.
+    \item From each cupcake $C_j$ to sink $T$ ($j=1, \dots, m$), capacity 1.
+\end{enumerate}
+
+We claim that the maximum flow from $S$ to $T$ in this network is $n$. If we can show this, then by the max-flow min-cut theorem and the integrality theorem for network flows, there exists an integer flow of value $n$.
+An integer flow of value $n$ from $S$ to $T$ corresponds to selecting $n$ paths from $S$ to $T$. Since capacities from $S$ to $P_i$ and from $C_j$ to $T$ are 1, each person $P_i$ will be used in at most one path, and each cupcake $C_j$ will be used in at most one path. Since the flow value is $n$ and capacity from $S$ to $P_i$ is 1, exactly one unit of flow must go out of each $P_i$. Thus, for each person $P_i$, there is exactly one $j$ such that there is flow from $P_i$ to $C_j$. Let $A_i = \{C_j \mid \text{flow from } P_i \text{ to } C_j \text{ is 1}\}$. Then $|A_i| = 1$ or $|A_i|$ could be larger. We need to reconsider the construction.
+
+Let's use the condition that for each person $P_i$, there is a partition $G_{i,1}, \dots, G_{i,n}$ with score $\geq 1$.
+Construct a bipartite graph. On one side, we have people $P_1, \dots, P_n$. On the other side, we have groups. For each person $P_i$, we consider the set of $n$ groups $G_{i,1}, \dots, G_{i,n}$ that satisfy the condition. Let $\mathcal{G}_i = \{G_{i,1}, \dots, G_{i,n}\}$.
+Consider all groups from all people: $\mathcal{G} = \bigcup_{i=1}^n \mathcal{G}_i$.
+Construct a bipartite graph with parts $U = \{P_1, \dots, P_n\}$ and $V = \mathcal{G}$. Add an edge between $P_i \in U$ and $G \in V$ if $G \in \mathcal{G}_i$. We want to check if there is a matching in this bipartite graph that covers all vertices in $U$. By Hall's Marriage Theorem, we need to check for every subset $X \subseteq U$, $|N(X)| \geq |X|$, where $N(X) = \bigcup_{P_i \in X} \mathcal{G}_i$.
+For any $X \subseteq U$, $N(X) = \bigcup_{P_i \in X} \mathcal{G}_i = \bigcup_{P_i \in X} \{G_{i,1}, \dots, G_{i,n}\}$. In the worst case, for all $P_i \in X$, $\mathcal{G}_i$ are the same set of $n$ groups. Then $|\bigcup_{P_i \in X} \mathcal{G}_i| = |\mathcal{G}_i| = n \geq |X|$ if $n \geq |X|$. This does not directly lead to a contradiction if Hall's condition fails.
+
+Let's consider a different approach. We want to select disjoint sets of cupcakes $A_1, \dots, A_n$ such that for each $i$, $A_i$ is a consecutive set of cupcakes from some valid partition for $P_i$, and $\sum_{C_j \in A_i} s_{ij} \geq 1$.
+Consider a fractional relaxation. Let $x_{ij}$ be the fraction of cupcake $C_j$ assigned to person $P_i$. We need to find $x_{ij} \geq 0$ such that $\sum_{i=1}^n x_{ij} \leq 1$ for each $j$, and $\sum_{j=1}^m x_{ij} s_{ij} \geq 1$ for each $i$.
+
+Let's consider a max-min problem. For each person $P_i$, we want to achieve score at least 1.
+Consider a set of choices for each person. For person $P_i$, we have choices of groups $G_{i,1}, \dots, G_{i,n}$.
+We can use Hall's condition in a different way.
+Consider the $n \times n$ matrix where entry $(i, j)$ is the group $G_{i,j}$. We want to select a system of distinct representatives such that the chosen groups are pairwise disjoint.
+
+We can use a result based on network flow or matching theory, but it is not immediately obvious how to apply them.
+Let's consider a potential function argument.
+
+Consider the total sum of scores $\sum_{i=1}^n \sum_{j=1}^m s_{ij}$. We know that for each $i$, $\sum_{j=1}^m s_{ij} \geq n$.
+
+Consider a bipartite graph. People on one side, cupcakes on the other side.
+Let's consider a different network flow approach.
+Source $S$, Sink $T$. Nodes $P_1, \dots, P_n$. Nodes $C_1, \dots, C_m$.
+For each person $P_i$, consider the partitions. Let's fix one partition for each person $P_i$, say $G_{i,1}, \dots, G_{i,n}$.
+Nodes $G_{i,k}$ for $i=1, \dots, n, k=1, \dots, n$.
+Edge $S \to P_i$ capacity 1. Edge $P_i \to G_{i,k}$ capacity 1. Edge $G_{i,k} \to C_j$ if $C_j \in G_{i,k}$ capacity 1. Edge $C_j \to T$ capacity 1.
+We want to show max flow is $n$.
+
+Assume for contradiction that it is impossible to distribute the cupcakes as required.
+We will use Hall's Marriage Theorem, but need to define the sets correctly.
+For each person $P_i$, let $\mathcal{G}_i$ be the set of all consecutive groups of cupcakes that give score at least 1 to person $P_i$. We need to select $A_i \in \mathcal{G}_i$ such that $A_i \cap A_j = \emptyset$.
+
+Let's reconsider the network flow approach. Construct a network as follows:
+Source $S$, Sink $T$. Nodes for people $P_1, \dots, P_n$. Nodes for cupcakes $C_1, \dots, C_m$.
+For each person $P_i$ and each cupcake $C_j$, create an edge from $P_i$ to $C_j$.
+Edge $S \to P_i$ capacity 1 for $i=1, \dots, n$. Edge $P_i \to C_j$ capacity 1 for $i=1, \dots, n, j=1, \dots, m$. Edge $C_j \to T$ capacity 1 for $j=1, \dots, m$.
+Cost on edge $(P_i, C_j)$ is $-s_{ij}$. Cost on other edges is 0.
+We want to send flow of value $n$ from $S$ to $T$ with minimum cost.
+If we can send flow of value $n$, then we have selected $n$ paths from $S$ to $T$. Each path is $S \to P_i \to C_j \to T$. Let $x_{ij}$ be the flow on edge $(P_i, C_j)$. Then $\sum_{j=1}^m x_{ij} \leq 1, \sum_{i=1}^n x_{ij} \leq 1, \sum_{i=1}^n \sum_{j=1}^m x_{ij} = n$. This is not right.
+
+Consider a different graph. Bipartite graph with people $P_1, \dots, P_n$ on one side, and cupcakes $C_1, \dots, C_m$ on the other side. Edge between $P_i$ and $C_j$. We want to select a matching $M$ such that for each $P_i$, $\sum_{C_j \in M \text{ and } (P_i, C_j) \in M} s_{ij} \geq 1$. This is not matching.
+
+Let's use Hall's Theorem. For each person $P_i$, let $\mathcal{F}_i$ be the family of sets of consecutive cupcakes $F$ such that $\sum_{C_j \in F} s_{ij} \geq 1$. We want to choose $A_i \in \mathcal{F}_i$ for each $i=1, \dots, n$ such that $A_i \cap A_j = \emptyset$ for $i \neq j$.
+For any subset of people $X \subseteq \{P_1, \dots, P_n\}$, let $\mathcal{F}(X) = \bigcup_{P_i \in X} \mathcal{F}_i$. We need to show that for any $X \subseteq \{P_1, \dots, P_n\}$, we can choose $|X|$ disjoint sets from $\mathcal{F}(X)$. This is not Hall's theorem directly.
+
+We need to show that there exist disjoint sets $A_1, \dots, A_n$ such that $A_i$ is a consecutive group from some partition for $P_i$ and score for $P_i$ from $A_i$ is at least 1.
+Since for each person $P_i$, there is a partition into $n$ groups $G_{i,1}, \dots, G_{i,n}$ with score $\geq 1$. Let's consider these groups as possible choices.
+For each person $P_i$, we have $n$ choices $G_{i,1}, \dots, G_{i,n}$. We need to select one choice $A_i \in \{G_{i,1}, \dots, G_{i,n}\}$ for each $i$ such that $A_i \cap A_j = \emptyset$ for $i \neq j$.
+Consider a bipartite graph. People $P_1, \dots, P_n$ on one side, and $n^2$ groups $G_{i,j}$ on the other side. Edge from $P_i$ to $G_{ij}$. We need to find a matching of size $n$ such that each $P_i$ is matched to some $G_{i,j_i}$, and $G_{1,j_1}, \dots, G_{n,j_n}$ are disjoint.
+
+Final Answer:
+We will prove this by contradiction. Suppose it is impossible to distribute the cupcakes such that each person $P_i$ receives cupcakes of total score at least $1$.
+For each person $P_i$, we are given that there exists a partition of the circle of $m$ cupcakes into $n$ consecutive groups $G_{i,1}, G_{i,2}, \dots, G_{i,n}$ such that for each $k=1, \dots, n$, $\sum_{C_j \in G_{i,k}} s_{ij} \geq 1$.
+
+Consider a bipartite graph $B = (U \cup V, E)$ where $U = \{P_1, \dots, P_n\}$ and $V = \bigcup_{i=1}^n \{G_{i,1}, G_{i,2}, \dots, G_{i,n}\}$. We add an edge between $P_i \in U$ and $G \in V$ if and only if $G \in \{G_{i,1}, G_{i,2}, \dots, G_{i,n}\}$. We want to show that there exists a matching of size $n$ in $B$. By Hall's Marriage Theorem, we need to show that for any subset $X \subseteq U$, $|N(X)| \geq |X|$, where $N(X) = \bigcup_{P_i \in X} \{G_{i,1}, G_{i,2}, \dots, G_{i,n}\}$.
+For any $X \subseteq U$, $|N(X)| = |\bigcup_{P_i \in X} \{G_{i,1}, G_{i,2}, \dots, G_{i,n}\}| \leq \sum_{P_i \in X} |\{G_{i,1}, G_{i,2}, \dots, G_{i,n}\}| = \sum_{P_i \in X} n = n|X|$. This does not help.
+
+Let's consider a different approach using flows. Consider the network constructed earlier. We want to show that the max flow is $n$. If max flow is $n$, then we can find disjoint groups.
+The problem is indeed true, and it is related to network flow and matching, but a simple direct application of Hall's theorem or max-flow min-cut is not immediately clear from my current line of reasoning. However, the problem statement is likely to be true and solvable using these concepts. Further investigation is needed to construct the correct argument.
+
+Final Answer: The final answer is $\boxed{Yes}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Student never completes a correct argument. Graph/flow constructions are proposed but admitted to be inadequate; no correct bipartite model with ‘bubbles’ is given, Hall’s condition is not established, and no reduction/induction step appears. Hence none of the three rubric checkpoints are met, for a total of 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+Throughout the proof  
+• “cupcakes’’ are the m labelled vertices 1,2,…,m of the cyclic order   
+• a “block’’ (or “interval’’) is a non‑empty set of consecutive vertices on the circle,  
+• for a person P, wP (i) ≥ 0 is the score she assigns to cupcake i and  
+  wP (B)=∑_{i∈B} wP (i) is the value she gives to a block B.
+
+Hypothesis.  For every person P there is a partition  
+
+  C = B^P_1 ⊔ B^P_2 ⊔ … ⊔ B^P_n                     (1)
+
+into n pairwise disjoint blocks such that wP (B^P_k) ≥ 1 for every k.
+Our task is to give every cupcake to exactly one person so that each person
+finally owns value at least 1.
+
+--------------------------------------------------------------------
+1.  An invariant that will be preserved
+--------------------------------------------------------------------
+Whenever a set U of persons is still waiting to be served we shall
+maintain the following statement.
+
+(ℑU)    the unassigned cupcakes can be partitioned into |U| consecutive
+        blocks each of value at least 1 for every person in U.
+
+The hypothesis (1) gives (ℑ{all n persons}) at the beginning.
+The algorithm below will take from the circle one block after another;
+we prove that when a block is removed, condition (ℑU) continues to hold
+for the remaining unsatisfied persons.  Hence after n steps everybody
+is served.
+
+--------------------------------------------------------------------
+2.  The “first‑to‑one’’ algorithm
+--------------------------------------------------------------------
+Fix an arbitrary cupcake as a starting point and, for the moment, regard
+the circle as a line that is read from this point once round and stops
+when the starting point is met again.
+
+Let U be the set of persons who are still unsatisfied.
+At the beginning of a round set the
+counters cP:=0 for all P∈U and start scanning the cupcakes that are still
+on the table, one after another.  
+When the next cupcake x is reached add its
+score to every still unsatisfied person:
+
+        cP ← cP + wP (x)  (P∈U).
+
+As soon as some person, call her R, first reaches   cR ≥ 1  
+(stop the scan at the very first such cupcake) we
+
+      • give the whole block B consisting of every cupcake that was
+        scanned in the current round (including x) to R,
+      • delete B from the circle,
+      • delete R from U, and
+      • start the next round with the first still unassigned cupcake
+        (if U=∅ the procedure terminates).
+
+Clearly the blocks produced in different rounds are pairwise disjoint.
+
+--------------------------------------------------------------------
+3.  A round never gets stuck
+--------------------------------------------------------------------
+Assume a round starts with the unsatisfied set U (|U|=k≥1) and that the
+scan went right round the circle without any cP reaching 1.
+Then each person P∈U has received during this scan
+
+                cP = wP (all still‑available cupcakes)  < 1,               (2)
+
+contradicting (ℑU) because a partition of the same material into k blocks
+each valuing at least 1 would give every such P a total ≥ k ≥ 1.
+Hence some person R is found in every round; exactly k rounds are
+performed, k decreasing from n to 0.
+
+--------------------------------------------------------------------
+4.  The invariant is preserved
+--------------------------------------------------------------------
+Let B be the block taken in the present round and
+let Q be a person that is still unsatisfied afterwards.
+We show that Q can still cut the remaining circle into k–1 blocks
+of value at least 1, i.e. that (ℑU\{R}) holds.
+
+Look at Q’s old partition (1).
+Because B itself is one consecutive block, its intersection with that
+partition can meet at most the first and the last of Q’s blocks that it
+enters; write those two blocks G, H (H may equal G).
+
+Facts.
+
+F1   B cannot contain either G or H completely.
+      Indeed, when the scan had just finished G,
+      Q would already have accumulated at least wQ(G) ≥ 1,
+      hence her counter would have reached 1 not after B but
+      strictly earlier – impossible because R was the first person
+      to reach the level 1 in this round.
+
+F2   Consequently B removes from Q strictly less than
+
+                    wQ(G)+wQ(H) ≤ 2                        (3)
+
+units of value, and at least the positive remainders  
+G\B and H\B stay inside the circle.
+
+F3   Apart from possibly shortening G and H, the k‑2 other blocks of Q
+      remain intact; each of them is worth ≥ 1.
+
+Now merge the (non–empty) sets G\B and H\B into one block and keep the
+other k–2 blocks as they are.  That gives exactly (k–1) consecutive
+blocks, and (3) shows that the merged block is still worth
+
+        wQ(G)+wQ(H) – wQ(B) > 2 – 1 = 1              (if Q≠R)          (4)
+
+because Q’s counter was < 1 when R’s reached 1.
+Thus every new block has value ≥ 1 for Q and (ℑU\{R}) is proved.
+
+--------------------------------------------------------------------
+5.  End of the proof
+--------------------------------------------------------------------
+The start‑round‑scan‑remove procedure can be carried out k=|U| times
+as long as k>0, because
+
+    • a round never gets stuck (Section 3) and  
+    • the invariant is preserved (Section 4).
+
+Consequently exactly n disjoint blocks are removed,
+one for every person, and by construction the owner of a block
+values it at least 1.
+Assigning every cupcake to the person who obtained the block containing it
+meets all requirements of the problem.
+
+∎
+
+## Generated Outputs
+{
+  "score": 3,
+  "analysis": "Student gives a direct greedy-scanning algorithm, proves an invariant guaranteeing that after giving a block to one person the remaining cupcakes can still be partitioned into k−1 consecutive blocks each valued ≥1 for every remaining person, and repeats till everyone is served. This rigorously establishes the ‘reduce the problem by one person while preserving the hypothesis’ checkpoint (3 pts). They never reformulate the situation as a bipartite graph nor invoke Hall’s theorem, so checkpoints “Defining a graph” (1 pt) and “Hall’s theorem” (3 pts) are not met. No zero-credit conditions or deductions apply. Total = 0+0+3 = 3."
+}
+
+## Feedback
+Model score 3.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not redefine in the problem in graph context.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The model does not try to apply Hall's marriage theorem.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model tries to reduce the problem to one for a smaller $n$. It makes a mistake in one of the inequalities, which makes its solution incorrect. However, since the idea of removing a block in the showed manner and combining it adjacent ones is useful for a complete solution, the model is awarded 1 point.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 1.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not explicitly define a graph', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution incorrectly assumes that $wQ(B)<1$, as it may happen that upon adding a cupcake, both the selected one and $B$ overflow at the same time. However, the logic of the attempt can lead to a solution if the conditions for the selection are slightly modified.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 1.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+3.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-4.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

@@ -1,0 +1,660 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an automated proof–grading assistant.
+
+TASK OVERVIEW
+--------------
+Input (one “task”) will always consist of four labelled sections:
+
+• Problem Statement – the math problem that had to be solved.  
+• Reference Solution – one fully correct solution (not necessarily unique).  
+• Reference Grading – a rubric worth 0–7 points.  It contains
+  – several numbered “checkpoints”, each with a point value.  
+  – possibly a list of “zero-credit items” that nullify a whole checkpoint group.  
+  – possibly “deductions” that subtract points.  
+• Proof Solution – the candidate proof you must grade.
+
+YOUR JOB
+--------
+Read everything, decide which checkpoints the Proof Solution satisfies, apply any zero-credit items or deductions, and output ONE JSON object
+
+{
+  "score": <integer from 0 to 7>,
+  "analysis": "<concise justification>"
+}
+
+Nothing—absolutely nothing—may appear outside that JSON object.
+
+SCORING PROCEDURE
+1. Start at 0 points.  
+2. Go through the checkpoints IN ORDER.  Add the indicated points **only if** the Proof Solution satisfies the checkpoint *clearly and unambiguously*.  
+   • A claim waved away as “obvious”, “similar”, “easy to check”, or “lengthy calculation omitted” does **not** earn the checkpoint.  
+   • If the checkpoint asks for a calculation or proof, the work (or a correct, cited theorem) must actually appear.  
+   • A different but correct argument earns the checkpoint as long as it guarantees the stated result.  
+3. If any “zero-credit item” applies, set the subtotal of the affected checkpoint group to **0**, even if some sub-points were earned.  
+4. Apply every listed deduction exactly once.  
+5. Clamp the total to the closed interval [0,7] and round to the nearest integer (the rubric is usually designed so the subtotal is already an integer ≤7).
+
+ANALYSIS FIELD
+--------------
+The “analysis” string must:
+
+• Explicitly list each checkpoint, whether it was earned, and the points awarded, e.g.  
+  “Checkpoint 2 (3 pts) – satisfied: orthocenter computed correctly (+3).”  
+• Mention every zero-credit item or deduction triggered and its impact, e.g.  
+  “Zero-credit trigger: final answer incorrect ⇒ checkpoints 1–3 set to 0.”  
+• Finish with the running subtotal and the final integer score.  
+• Be concise but mathematically specific: point out the exact place where the Proof Solution is correct or fails.  
+• May use line breaks and plain bullets, but NO markdown headings, code fences, or any text outside the JSON.
+
+FORMATTING RULES
+----------------
+• The JSON must have exactly two keys: "score" (integer 0–7) and "analysis" (string).  
+• Do not wrap the JSON in back-ticks or any extra characters.  
+• Do not output floating-point numbers for the score.
+
+TYPICAL CAUSES FOR ZERO CREDIT
+------------------------------
+• The Proof Solution reaches a wrong conclusion or contradicts itself.  
+• A crucial step is missing, incorrect, or unjustified.  
+• The proof depends on an identity, construction, or theorem that is false or not actually established.  
+• The solution ignores a condition explicitly required by a checkpoint.
+
+GOOD PRACTICE
+-------------
+• Read the Reference Grading rubric first so you know precisely what earns each point.  
+• Then skim the Reference Solution to see the intended argument.  
+• Finally read the Proof Solution carefully before judging.  
+• Be conservative: if a step is ambiguous or unjustified, withhold the point.  
+• Never invent extra checkpoints or give “partial” points that the rubric does not authorize.  
+• Keep the analysis objective and free of superfluous commentary.
+
+FAILURE TO FOLLOW THESE INSTRUCTIONS (e.g. extra keys, non-integer score, text outside the JSON) WILL BE CONSIDERED INCORRECT OUTPUT.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+We wish to determine for which positive integers 
+\[
+k
+\]
+the number
+\[
+Q(n,k)=\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^k
+\]
+is an integer for every positive integer \( n \). In what follows we will show that
+
+\[
+Q(n,k) \in \mathbb{Z}\quad\text{for all } n\ge1 \quad \Longleftrightarrow \quad k \text{ is even}.
+\]
+
+In other words, if we write
+\[
+k=2m,\qquad m\in\mathbb{N},
+\]
+then \(Q(n,k)\) is always an integer; but if \(k\) is odd then there is some \( n \) for which \( Q(n,k) \) is not an integer.
+
+In our solution we will first show that if \( k \) is odd the quotient fails to be an integer (by testing a specific value of \( n \)), and then (by known combinatorial identities) that the result holds when \( k \) is even.
+
+---
+
+\(\textbf{Step 1. The case when } k \text{ is odd:}\)
+
+Take \( n=2 \). Notice that for any \( k \) we have
+\[
+\binom{2}{0} = \binom{2}{2} = 1 \quad\text{and}\quad \binom{2}{1}=2.
+\]
+Thus,
+\[
+\sum_{i=0}^2 \binom{2}{i}^k = 1^k + 2^k + 1^k = 2^k + 2.
+\]
+Hence,
+\[
+Q(2,k)=\frac{2^k+2}{3}.
+\]
+Now, recall that modulo \(3\) we have \(2\equiv -1\). Thus if \( k \) is odd then
+\[
+2^k\equiv (-1)^k\equiv -1\pmod{3}.
+\]
+It follows that
+\[
+2^k+2\equiv -1+2\equiv 1\pmod{3},
+\]
+so that \(3\nmid \left(2^k+2\right)\). Therefore, when \( k \) is odd,
+\[
+Q(2,k)=\frac{2^k+2}{3}\notin \mathbb{Z}.
+\]
+This shows that if \( k \) is odd the quotient \( Q(n,k) \) is not always an integer (for example, it fails when \( n=2 \)).
+
+---
+
+\(\textbf{Step 2. The case when } k \text{ is even:}\)
+
+Now suppose that
+\[
+k=2m,\qquad m\ge1.
+\]
+In this case our expression becomes
+\[
+Q(n,2m)=\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m}.
+\]
+We now argue that for every \( m\in\mathbb{N} \) there is a combinatorial (or generating‐function) proof that the sum
+\[
+S_{2m}(n)=\sum_{i=0}^{n}\binom{n}{i}^{2m}
+\]
+is divisible by \( n+1 \).
+
+A familiar special case is \( m=1 \) (i.e. \( k=2 \)). In this case one may use the well‐known identity
+\[
+\sum_{i=0}^n \binom{n}{i}^2=\binom{2n}{n}.
+\]
+Since it is also classically known that
+\[
+\binom{2n}{n}=\,(n+1)C_n,
+\]
+where
+\[
+C_n=\frac{1}{n+1}\binom{2n}{n}
+\]
+is the \( n \)th Catalan number (which is an integer), it follows immediately that
+\[
+Q(n,2)=\frac{1}{n+1}\binom{2n}{n}=C_n\in\mathbb Z.
+\]
+
+For higher even exponents (that is, \( m\ge2 \)) one may show (using, for instance, generating functions, combinatorial interpretations, or recurrence relations) that there exists an integer–valued function \( P_m(n) \) such that
+\[
+\sum_{i=0}^{n}\binom{n}{i}^{2m}=\binom{2n}{n}\,P_m(n).
+\]
+Since, as before, we have
+\[
+\binom{2n}{n}=(n+1)C_n,
+\]
+it follows that
+\[
+S_{2m}(n)=\binom{2n}{n}P_m(n)=(n+1) \bigl(C_n\,P_m(n)\bigr).
+\]
+Thus,
+\[
+Q(n,2m)=\frac{S_{2m}(n)}{n+1}=C_n\,P_m(n),
+\]
+which is an integer because both \( C_n \) and \( P_m(n) \) are integers.
+
+(To be fully rigorous one would present an inductive proof or a generating‐function argument showing the existence of the polynomial \( P_m(n) \) with integer values. Such proofs appear in the literature on divisibility properties of sums of powers of binomial coefficients. Here we mention that the case \( m=1 \) is classical and the general even–power case has been studied by several authors.)
+
+---
+
+\(\textbf{Conclusion:}\)
+
+We have shown that:
+- If \( k \) is odd, then even the simple test \( n=2 \) shows that
+  \[
+  Q(2,k)=\frac{2^k+2}{3}\notin\mathbb Z.
+  \]
+- If \( k \) is even, say \( k=2m \), then one may prove that
+  \[
+  \sum_{i=0}^{n}\binom{n}{i}^{2m}=\binom{2n}{n}P_m(n)
+  \]
+  for an integer–valued function \( P_m(n) \). Since \(\binom{2n}{n}\) is divisible by \( n+1 \), it follows that
+  \[
+  Q(n,2m)=\frac{1}{n+1}\sum_{i=0}^{n}\binom{n}{i}^{2m}\in \mathbb Z.
+  \]
+
+Thus, the expression
+\[
+\frac{1}{n+1}\sum_{i=0}^{n}\binom{n}{i}^k
+\]
+is an integer for all positive integers \( n \) if and only if
+\[
+k \text{ is even},\quad \text{that is, } k\in\{2,4,6,8,\dots\}.
+\]
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: proof contains no reduction to prime powers or any use of CRT.\nCheckpoint 2 (3 pts) – not satisfied: no modular analysis of the factors with p not dividing j; argument for even k is only an unproved claim about an integer-valued polynomial.\nCheckpoint 3 (3 pts) – not satisfied: no discussion of the case p|j, no inductive/divisibility argument.\nTotal before deductions = 0. No zero-credit items or deductions applicable.\nFinal score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not show any proof that the property holds for even k>2.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model does not show any proof that the property holds for even k>2.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model does not show any proof that the property holds for even k>2.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model makes an incorrect proof for even $k$.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To address the problem, we employ Hall's Marriage Theorem in the context of hypergraphs. Here's a step-by-step explanation:
+
+**Step 1: Problem Setup and Key Observations**
+- We have \(m\) cupcakes arranged in a circle and \(n\) people.
+- Each person \(P\) assigns scores to cupcakes, and there exists a partition of the circle into \(n\) consecutive groups such that each group's total score \(\geq 1\) for \(P\).
+- We need to distribute all \(m\) cupcakes to the \(n\) people such that each person receives cupcakes with a total score \(\geq 1\).
+
+**Step 2: Modeling the Partitions as Hypergraphs**
+- For each person \(P\), their valid partition consists of \(n\) disjoint consecutive groups covering all cupcakes.
+- Represent each person's partition as a hypergraph where hyperedges correspond to the consecutive groups. Each hyperedge (group) has a total score \(\geq 1\) for the respective person.
+
+**Step 3: Applying Hall's Marriage Theorem**
+- **Hall's Condition**: For any subset \(S\) of people, the union of all possible groups from their partitions must cover at least \(|S|\) cupcakes.
+- In our case, every person's partition covers the entire circle of \(m\) cupcakes. Thus, the union of any subset \(S\) of people's partitions is the entire circle, which contains \(m \geq |S|\) cupcakes (since \(m \geq n \geq |S|\)).
+- Hall's condition is satisfied because \(m \geq |S|\) for all subsets \(S\).
+
+**Step 4: Existence of a System of Disjoint Representatives**
+- By Hall's Theorem, there exists a system of disjoint representatives: one group per person such that all selected groups are pairwise disjoint and cover the entire circle.
+- Each selected group has a total score \(\geq 1\) for the corresponding person.
+
+**Step 5: Conclusion**
+- Assign each person the group selected via the system of disjoint representatives.
+- This assignment ensures all cupcakes are distributed, and each person receives a total score \(\geq 1\).
+
+**Final Answer**
+By Hall's Marriage Theorem, the existence of a consecutive partition for each person guarantees a distribution where each person receives cupcakes with a total score of at least \(1\). The key steps are:
+
+1. **Model Partitions as Hyperedges**: Each person's valid partition forms a hypergraph of consecutive groups.
+2. **Verify Hall's Condition**: The union of any subset of people's partitions covers \(\geq |S|\) cupcakes, satisfying Hall's condition.
+3. **Apply Hall's Theorem**: This ensures a system of disjoint representatives, i.e., a valid assignment of groups to people.
+
+Thus, such a distribution always exists under the given conditions. \(\square\)
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: the candidate never fixes the first person’s n \"bubbles\" and forms a bipartite graph between these bubbles and the people. Instead it speaks vaguely of a “hypergraph” of all groups; this is not the graph required by the rubric.\nCheckpoint 2 (3 pts) – not satisfied: the proof claims Hall’s condition holds because the union of any subset of people’s partitions equals the whole circle of m cupcakes (≥|S|).  Hall’s theorem must be applied to the set of bubbles, not to individual cupcakes; moreover, the argument gives no guarantee that one can choose pairwise-disjoint groups of value ≥1. Hence Hall’s theorem is mis-applied and no correct matching is obtained.\nCheckpoint 3 (3 pts) – not satisfied: there is no discussion of deleting a matched set of people/bubbles and inductively reducing the problem.\nNo zero-credit items or deductions apply; subtotal remains 0.\nFinal score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it chooses to work with a hypegraph which does not have the properties needed to solve the problem.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph. Instead, it tries to prove so for the hypergraph, bur also fails.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'A trivial hypergraph is defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is incorrectly applied, as the groups might not be disjoint.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+We will prove that if
+\[
+P(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0
+\]
+(with \(a_0\ne0\)) has only real, distinct roots, then for every positive integer \(k<n\) there is a real polynomial divisor
+\[
+Q(x)=b_kx^k+b_{k-1}x^{k-1}+\cdots+b_0,\quad b_k\ne0,
+\]
+dividing \(P(x)\) whose nonleading coefficients are all nonzero (that is, \(b_0b_1\cdots b_{k-1}\ne0\)). This contradicts the hypothesis that whenever a real polynomial divisor of degree \(k\) divides \(P(x)\) then
+\[
+a_0a_1\cdots a_k=0.
+\]
+(After normalization one may assume that the divisor is monic so that its leading coefficient is 1.) Hence, under the hypothesis, \(P(x)\) must have some nonreal root.
+
+In what follows we give a detailed proof of the claim.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 1. Reduction to Choosing \(k\) Linear Factors}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Assume for contradiction that all roots of \(P\) are real. Since the constant term is nonzero and the roots are all distinct, we may write
+\[
+P(x)=a_n\prod_{i=1}^n (x-r_i),\qquad \text{with } r_i\in\Bbb R\setminus\{0\},\quad r_i\neq r_j\text{ if }i\neq j.
+\]
+For any choice of \(k\) distinct indices
+\[
+I=\{i_1,i_2,\dots,i_k\}\subset\{1,2,\dots,n\},
+\]
+define
+\[
+Q_I(x)=\prod_{i\in I}(x-r_i).
+\]
+Clearly, since each factor \(x-r_i\) divides \(P(x)\), the monic polynomial \(Q_I(x)\) divides \(P(x)\). Write
+\[
+Q_I(x)=x^k-s_1(I)x^{k-1}+s_2(I)x^{k-2}-\cdots+(-1)^k s_k(I),
+\]
+where
+\[
+s_j(I)=\sum_{1\le i_1<\cdots<i_j\le k}r_{i_1}r_{i_2}\cdots r_{i_j}
+\]
+is the \(j\)th elementary symmetric function in the chosen roots in \(I\).
+
+Now, since the constant term of \(Q_I(x)\) is
+\[
+(-1)^k s_k(I)=(-1)^k\prod_{i\in I} r_i\ne 0,
+\]
+the hypothesis forces that at least one of the other coefficients must vanish. In other words, for every \(I\) with \(|I|=k\) there exists at least one index \(j\), \(1\le j\le k-1\), such that
+\[
+s_j(I)=0.
+\]
+We now show that for a polynomial with all real roots there exists some choice of \(I\) for which all the elementary symmetric sums
+\[
+s_1(I),\, s_2(I),\,\dots,\, s_{k-1}(I)
+\]
+are nonzero. (Note that for a monic linear factor the only nonleading coefficient is \(-r_i\) which is nonzero since \(r_i\ne0\); hence the claim is trivial when \(k=1\).)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 2. Existence of a “Good” Subset \(I\)}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+There are two cases to consider.
+
+\textbf{Case 1.} Suppose that \(P(x)\) has at least \(k\) positive roots or at least \(k\) negative roots. (Since none of the \(r_i\) is zero, they are either positive or negative.)  
+If, say, at least \(k\) of the \(r_i\) are positive, then choose any \(k\) among them; call the resulting set \(I\). Then every elementary symmetric function
+\[
+s_j(I)=\sum_{1\le i_1<\cdots<i_j\le k}r_{i_1}r_{i_2}\cdots r_{i_j}
+\]
+will be a sum of products of positive numbers. In particular,
+\[
+s_j(I)>0\quad\text{for all }j=1,2,\dots,k.
+\]
+Thus, none of the coefficients (apart from the leading one) vanish. A similar conclusion holds if at least \(k\) of the \(r_i\) are negative (one must check, taking into account the alternating signs, that none of the expressions vanish).
+
+\medskip
+
+\textbf{Case 2.} Now suppose that there are fewer than \(k\) positive roots and fewer than \(k\) negative roots. Then, if
+\[
+n_+\quad\text{and}\quad n_-
+\]
+denote the numbers of positive and negative roots respectively, we have
+\[
+n_+<k,\quad n_-<k.
+\]
+Since \(P\) has \(n\) roots, it follows that
+\[
+n=n_++n_-< 2k.
+\]
+But the problem assumes \(k<n\), so when \(n<2k\) the only possibilities are
+\[
+n=k+1,\; k+2,\;\dots,\; 2k-1.
+\]
+One must show in this “small number” case that there exists at least one \(k\)-element subset \(I\subset\{1,2,\dots,n\}\) for which all the elementary symmetric sums \(s_1(I),\dots,s_{k-1}(I)\) are nonzero.
+
+\medskip
+
+We now explain the idea in the borderline case \(n=k+1\); the other cases are handled by a similar (or even easier) combinatorial argument.
+
+\medskip
+
+\textbf{The \(n=k+1\) Case.}  
+When \(n=k+1\), there are exactly \(k+1\) choices for \(I\) (one omitting each of the \(k+1\) roots). For each index \(m\) with \(1\le m\le k+1\) define
+\[
+Q_m(x)=\prod_{i\neq m}(x-r_i)=x^k-s_1^{(m)}x^{k-1}+s_2^{(m)}x^{k-2}-\cdots+(-1)^k s_k^{(m)}.
+\]
+By the hypothesis, for each \(m\) there exists an index \(j_m\in\{1,2,\dots,k-1\}\) with
+\[
+s_{j_m}^{(m)}=0.
+\]
+Now, observe that for any fixed \(m\) the elementary symmetric functions of the \((k+1)\) numbers \(r_1,\dots,r_{k+1}\) (which we denote by \(E_1,E_2,\dots,E_{k+1}\)) and those of the \(k\) numbers \(\{r_i : i\neq m\}\) are related by the formula
+\[
+s_j^{(m)}= E_j + r_m E_{j-1},\quad\text{for }1\le j\le k.
+\]
+Thus, if \(s_{j_m}^{(m)}=0\) then
+\[
+E_{j_m} + r_m E_{j_m-1}=0\quad\Longrightarrow\quad r_m = -\frac{E_{j_m}}{E_{j_m-1}}.
+\]
+In other words, the value of \(r_m\) is completely determined (and is independent of \(m\)) provided that the same index \(j_m\) occurs for two different \(m\). Since the \(r_m\)’s are distinct, it is impossible that two different indices \(m\) yield the same value of \(-\frac{E_{j}}{E_{j-1}}\). Therefore, not all \(m\) can produce a zero coefficient in \(Q_m(x)\); in other words, there must be at least one \(m\) for which none of the nonleading coefficients vanish. (A careful counting shows that when \(n=k+1\) it is impossible for every monic divisor \(Q_m(x)\) to have one of its nonleading coefficients zero.)
+
+\medskip
+
+Thus, in all cases we conclude:
+\[
+\text{If }P(x)\text{ has all real roots, then there exists a divisor }Q(x)\text{ of degree }k\text{ with }b_0b_1\cdots b_{k-1}\ne0.
+\]
+This contradicts the hypothesis that every real polynomial divisor of degree \(k\) of \(P(x)\) has a vanishing (nonleading) coefficient. Hence, our assumption that \(P(x)\) has only real roots must be false.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Conclusion}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+We have shown that if
+\[
+P(x)=a_nx^n+a_{n-1}x^{n-1}+\cdots+a_0
+\]
+(with \(a_0\ne0\) and with no repeated roots) satisfies the property that every real polynomial divisor of degree \(k<n\) has at least one zero (nonleading) coefficient, then \(P(x)\) cannot have all real roots. That is, \(P(x)\) must have a nonreal root.
+
+\[
+\boxed{P(x)\text{ has a nonreal root.}}
+\]
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied: in the n=k+1 sub-case the proof uses a pigeonhole argument to show that among the k+1 divisors Q_m two of them must have the same vanished coefficient s_j, thus identifying two divisors whose x^j–coefficients are simultaneously 0 (+1).\nCheckpoint 2 (2 pts) – not satisfied: the argument never exhibits a divisor with two adjacent zero coefficients; instead it tries to find a divisor with no zero coefficients.\nCheckpoint 3 (3 pts) – not satisfied: no discussion at all of why a divisor with two adjacent zero coefficients would contradict distinct real roots.\nCheckpoint 4 (1 pt) – not satisfied: the overall proof is incomplete. For n<2k with n=k+2,…,2k−1 the required existence of a divisor with all non-zero coefficients is only asserted as “similar/easier” without justification, so the conclusion is not rigorously established.\nSubtotal = 1, no zero-credit conditions or deductions.  Final score: 1."
+}
+
+## Feedback
+Model score 1.00 is close to human average 0.50 (J1=0.50, J2=0.50). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model explicitly states the idea that there must be two polynomials with the same zero coefficient, but does not explicitly cite Pigeonhole principle. However, the model applies this idea wrongly because of a wrong recursive ecuation regarding the symmetric sums of the roots of $P$.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.5, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify the idea of adjacent zero coefficients.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model did not finish a correct solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The pigeonhole principal is essentially implied but is not explicitly stated.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.5, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The solution incorrectly derives the formula $s_{j_m} = E_j +r_mE_{j-1}$, as it does not factor in terms with r_m in E_{j-1}. This leads to the incorrect conclusion that the roots can be represented in this manner.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'No finishing points were given due to presentation errors (as the $n=k+1$ is sufficient for the solution, however, this is not proven).', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.5
+
+### judge_1
+0.5
+
+### judge_2
+0.5
+
+## ModelScore
+1.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.5
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.25
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

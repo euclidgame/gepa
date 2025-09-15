@@ -1,0 +1,21 @@
+{
+  "baseline_test_accuracy": 0.828767,
+  "post_opt_test_accuracy": 0.842466,
+  "num_test": 292,
+  "baseline_aggregate": {
+    "num_total": 292.0,
+    "num_valid": 292.0,
+    "num_invalid": 0.0,
+    "invalid_rate": 0.0,
+    "overall_accuracy": 0.8287671232876712,
+    "valid_accuracy": 0.8287671232876712
+  },
+  "post_opt_aggregate": {
+    "num_total": 292.0,
+    "num_valid": 292.0,
+    "num_invalid": 0.0,
+    "invalid_rate": 0.0,
+    "overall_accuracy": 0.8424657534246576,
+    "valid_accuracy": 0.8424657534246576
+  }
+}

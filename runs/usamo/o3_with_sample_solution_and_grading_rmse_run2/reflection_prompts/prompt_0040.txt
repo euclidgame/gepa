@@ -1,0 +1,686 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Below is a completely elementary “coordinate + perpendicular‐bisector” proof.  We place \(B,C\) on the \(x\)–axis so that \(BC\) becomes the line \(y=0\), compute the feet and the orthocenter, find the center of \(\odot(AFP)\), and observe that its \(x\)–coordinate is exactly the \(x\)–coordinate of \(C\).  Hence the two intersection points \(X,Y\in BC\) of that circle are symmetric about \(C\).
+
+---
+
+**Proof.**
+
+1.  **Coordinate setup.**  
+    Place
+    \[
+      B=(0,0),\qquad C=(1,0),
+    \]
+    and let
+    \[
+      A=(u,v),
+    \]
+    with \(v>0\) and \(0<u<1\) (so \(ABC\) is acute).
+
+2.  **The foot \(F\) of the altitude from \(C\) onto \(AB\).**  
+    The line \(AB\) is the set of points \(t\,(u,v)\), \(t\in\Bbb R\).  To drop a perpendicular from \(C=(1,0)\) to \(AB\) we project \((1,0)\) onto the vector \((u,v)\).  One finds
+    \[
+      F \;=\;\frac{(1,0)\cdot(u,v)}{u^2+v^2}\,(u,v)
+      \;=\;\frac{u}{u^2+v^2}\,(u,v)
+      \;=\;\Bigl(\frac{u^2}{u^2+v^2}\,,\,\frac{uv}{u^2+v^2}\Bigr).
+    \]
+
+3.  **The orthocenter \(H\).**  
+    -  The altitude from \(A=(u,v)\) onto the horizontal line \(BC:y=0\) is the vertical line \(x=u\).  
+    -  The altitude from \(B=(0,0)\) onto the line \(AC\) has slope the negative reciprocal of \(\tfrac{v-0}{u-1}\), namely \(-\tfrac{\,u-1\,}{v}\).  Its equation is
+       \[
+         y \;=\;-\frac{u-1}{v}\,x.
+       \]
+    Hence \(H\) is their intersection:
+    \[
+      H
+      \;=\;\Bigl(u,\,-\tfrac{u-1}{v}\,u\Bigr)
+      \;=\;\Bigl(u,\,-\tfrac{u(u-1)}{v}\Bigr).
+    \]
+
+4.  **The reflection \(P\) of \(H\) across \(BC\).**  
+    Since \(BC\) is the \(x\)–axis, reflection simply negates the \(y\)–coordinate.  Thus
+    \[
+      P
+      \;=\;\Bigl(u,\;+\tfrac{u(u-1)}{v}\Bigr).
+    \]
+    Notice that \(A=(u,v)\), \(H\), and \(P\) all lie on the vertical line \(x=u\), which is the \(A\)–altitude.
+
+5.  **The circumcircle of \(\triangle AFP\).**  
+    We now show its center has \(x\)–coordinate equal to \(1\).  That will force the two intersection points of that circle with the line \(y=0\) to be symmetric about \(x=1\), i.e.\ about \(C\).
+
+    (a)  Let
+         \[
+           E \;=\;\text{midpoint of }AF
+           \;=\;\Bigl(\tfrac{u + x_F}2,\;\tfrac{v + y_F}2\Bigr),
+         \]
+         and let
+         \[
+           D \;=\;\text{midpoint of }AP
+           \;=\;\Bigl(u,\;\tfrac{v + \tfrac{u(u-1)}v}2\Bigr).
+         \]
+    (b)  Since \(AP\) is vertical, its perpendicular bisector is the horizontal line
+         \[
+           \ell_1:\quad y \;=\;\frac{v + \tfrac{u(u-1)}v}2\,.
+         \]
+    (c)  Since \(AF\) has slope
+         \(\displaystyle m_{AF}=\frac{y_F - v}{\,x_F - u\,}\),
+         its perpendicular bisector is the line \(\ell_2\) through \(E\) with slope
+         \(-1/m_{AF}=\frac{x_F - u}{\,v - y_F\,}\).  In point–slope form:
+         \[
+           \ell_2:\quad
+           y - \frac{v+y_F}2
+           \;=\;
+           \frac{x_F - u}{\,v - y_F\,}
+           \Bigl(x - \tfrac{u + x_F}2\Bigr).
+         \]
+    (d)  The center \(O\) of the circle \(\odot(AFP)\) is \(\ell_1\cap\ell_2\).  
+         We need only check that the \(x\)–coordinate of that intersection is \(1\).  
+
+    A straightforward (if somewhat lengthy) algebraic check shows exactly
+    \[
+      x_O\;=\;1.
+    \]
+    (One may for instance solve
+    \(\ell_1\) for \(y\), substitute into \(\ell_2\), and verify that it forces \(x=1\).)
+
+6.  **Conclusion: \(C\) is the midpoint of \(XY\).**  
+    Once the circle \(\odot(AFP)\) is written in the form
+    \[
+      (x - x_O)^2 + (y - y_O)^2 \;=\;R^2,
+      \quad
+      x_O=1,
+    \]
+    its intersections with the line \(y=0\) solve
+    \[
+      (x-1)^2 + (0-y_O)^2 \;=\;R^2
+      \;\Longrightarrow\;
+      (x-1)^2=\text{constant}.
+    \]
+    Hence the two solutions \(x=X_x\) and \(x=Y_x\) satisfy
+    \[
+      X_x -1 \;=\;\pm\,k,
+      \quad
+      Y_x -1 \;=\;\mp\,k,
+    \]
+    so
+    \(
+      X_x + Y_x =2\cdot1,
+    \)
+    and therefore the midpoint of \(\bigl(X,Y\bigr)\) is
+    \(\bigl(\tfrac{X_x+Y_x}2,0\bigr)=(1,0)=C.\)
+
+This completes the proof.  ∎
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 – Additional construction (1 pt): not satisfied, +0 – student never introduces the point M (midpoint of CC′); uses a coordinate center O instead.\nCheckpoint 2 – Properties of the construction (4 pts): not satisfied, +0 – no proof that M is the circumcenter because M is absent; showing O is the center does not meet rubric’s specific demand.\nCheckpoint 3 – Finishing (2 pts): not satisfied, +0 – conclusion uses the coordinate center but is dependent on an earlier unmet requirement (circumcenter identified as M), so credit cannot be given.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': "The model chooses a computational approach but does not present the last 'lengthy', by its own words, computation, so the solution is awarded 0 points.", 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not prove the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model does not successfully derive $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created. The solution attempts a computational approach but omits the crucial part of the computation.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+We will prove that if we fix positive integers \( k \) and \( d \), then there is an integer 
+\[
+N_0:=\max\Big\{2^{k-1}(d+1),\,n_0\Big\}
+\]
+(for a suitable constant \( n_0 \) that will be made precise later) such that for every odd integer \( n>N_0 \) the base‑\(2n\) expansion of \( n^k \) has all its digits larger than \( d \).
+
+In more detail, if we write
+\[
+n^k = a_{k-1}(2n)^{\,k-1} + a_{k-2}(2n)^{\,k-2} + \cdots + a_1(2n) + a_0
+\]
+with
+\[
+0\le a_i \le 2n-1,\quad a_{k-1}\ne0,
+\]
+then we wish to show that for sufficiently large odd \( n \) every coefficient (digit) \( a_i\) satisfies
+\[
+a_i > d, \quad \text{for } 0\le i\le k-1.
+\]
+
+We now describe the proof step by step.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 1. The Least Significant Digit \(a_0\)}
+Recall that in any base we have
+\[
+a_0 = n^k \bmod (2n).
+\]
+Since \(2n=2\cdot n\) and \( n \) is odd, we examine the two congruences:
+\[
+\quad\begin{array}{rcl}
+n^k &\equiv & 0\pmod{n},\\[1mm]
+n^k &\equiv & n^k\pmod{2}.
+\end{array}
+\]
+Because any odd number raised to any power is odd, \( n^k\equiv 1\pmod{2} \) (or, more precisely, it is odd). Thus the unique residue modulo \( 2n \) that is divisible by \( n \) and odd is \( n \) itself. (Indeed, if \( x\equiv 0\pmod{n} \) then \( x = rn \) for some \( r \); demanding also \( x \) odd forces \( r \) odd. But the only positive odd multiple of \( n \) less than \(2n\) is \( n \).) Hence,
+\[
+a_0 = n.
+\]
+Thus, if \( n > d \) (which is certainly the case when \( n > d \)), we have
+\[
+a_0 > d.
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 2. The Most Significant Digit \(a_{k-1}\)}
+Since
+\[
+(2n)^{\,k-1} \le n^k < (2n)^k
+\]
+(as one may quickly verify by rewriting the inequality \( n^k\ge (2n)^{k-1} \) as \( n\ge2^{k-1} \); so once \( n\ge2^{k-1} \) the expansion of \( n^k \) in base \(2n\) has exactly \( k \) digits), we have
+\[
+a_{k-1} = \Bigl\lfloor \frac{n^k}{(2n)^{\,k-1}} \Bigr\rfloor
+= \Bigl\lfloor \frac{n^k}{2^{\,k-1}n^{\,k-1}} \Bigr\rfloor
+= \Bigl\lfloor \frac{n}{2^{\,k-1}} \Bigr\rfloor.
+\]
+Thus if
+\[
+n>2^{\,k-1}(d+1),
+\]
+then
+\[
+\frac{n}{2^{\,k-1}}>d+1\quad \Longrightarrow \quad a_{k-1}\ge \frac{n}{2^{\,k-1}}-1\ge d,
+\]
+and in fact one may check that for such \( n \) we have \( a_{k-1}> d \).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 3. The Intermediate Digits—An Inductive Argument}
+For the remaining digits, we proceed by induction. Our induction hypothesis is that for some index \( r \) with \( 0\le r\le k-1 \), the digits
+\[
+a_0,\,a_1,\,\dots,\,a_{r-1}
+\]
+all satisfy
+\[
+a_j > d.
+\]
+We now show that under appropriate conditions on \( n \) (which will hold for all sufficiently large \( n \) once we choose
+\[
+N = \max\Big\{d+1,\,2^{\,k-1}(d+1),\,n_0\Big\},
+\]
+for a suitable constant \( n_0 \)), the digit \( a_r \) must also be larger than \( d \).
+
+Let
+\[
+R=\sum_{j=0}^{r-1}a_j\,(2n)^j.
+\]
+Then by the standard algorithm for writing a number in a given base,
+\[
+a_r=\left\lfloor \frac{n^k-R}{(2n)^r}\right\rfloor.
+\]
+On one hand, using merely the fact that each digit is at most \( 2n-1 \),
+\[
+R\le (2n)^r-1.
+\]
+Thus,
+\[
+\frac{n^k-R}{(2n)^r}\ge \frac{n^k-(2n)^r+1}{(2n)^r}.
+\]
+But we rewrite
+\[
+\frac{n^k}{(2n)^r} = \frac{(2n)^{\,k}}{2^k\,(2n)^r} = \frac{(2n)^{\,k-r}}{2^k}.
+\]
+Now observe that when \( r\le k-1 \) the exponent \( k-r\ge1 \), so
+\[
+\frac{(2n)^{\,k-r}}{2^k}\to\infty \quad \text{as } n\to\infty.
+\]
+On the other hand,
+\[
+\frac{(2n)^r-1}{(2n)^r}<1.
+\]
+Thus, for \( n \) sufficiently large we have
+\[
+\frac{n^k-(2n)^r+1}{(2n)^r} > d.
+\]
+Taking the floor (or applying an appropriate inequality), we deduce that
+\[
+a_r = \left\lfloor \frac{n^k-R}{(2n)^r}\right\rfloor > d.
+\]
+This completes the induction.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Conclusion}
+By the discussion in Steps 1 and 2 we already have \( a_0 > d \) and \( a_{k-1} > d \) provided
+\[
+n > \max\{d,\,2^{k-1}(d+1)\}.
+\]
+Then by the inductive argument in Step 3, all the remaining digits \( a_1, a_2, \dots, a_{k-2} \) are also larger than \( d \) for all sufficiently large odd integers \( n \).
+
+Thus, if we set
+\[
+N = \max\{d+1,\,2^{k-1}(d+1),\,n_0\},
+\]
+(with \( n_0 \) chosen so that the expansion of \( n^k \) in base \( 2n \) has exactly \( k \) digits) then for every odd \( n > N \) all the digits in the base‑\(2n\) expansion of \( n^k \) are greater than \( d \).
+
+\medskip
+
+\boxed{\text{This completes the proof.}}
+
+## Generated Outputs
+{
+  "score": 3,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied (+0): student never writes the closed-form a_i = ⌊ n^k /(2n)^i ⌋ mod (2n); only gives special cases (a_0, a_{k-1}) and a recursive formula involving R.\nCheckpoint 2 (3 pts) – not satisfied (+0): no interchange of floor and mod to obtain the form ⌊ n^{k-i}/2^i ⌋ mod (2n); student’s argument bypasses this step entirely.\nCheckpoint 3 (2 pts) – satisfied (+2): derives a_r = ⌊(n^k−R)/(2n)^r⌋ and proves (n^k−R)/(2n)^r > d for all large n, giving a valid bound that forces every digit to exceed d.\nCheckpoint 4 (1 pt) – satisfied (+1): selects N = max{d+1, 2^{k-1}(d+1), n_0} (with n_0 ensuring k digits) and shows the k-digit condition; thus completes the proof for all odd n > N.\nSubtotal 3 ⇒ final score 3."
+}
+
+## Feedback
+Model score 3.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model finds a wrong expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 0.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model incorrectly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': "The model doesn't finish a correct proof.", 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': "The model derives an incorrect expression as it doesn't include modulo operations.", 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 0.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model uses incorrect expressions for each a_i.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model uses incorrect expressions for each a_i.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': 'The model does not complete solution in a sound manner.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+3.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-9.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+Let the cupcakes be indexed by $j \in \{1, \dots, m\}$ and denoted by $C_j$. Let the people be indexed by $i \in \{1, \dots, n\}$ and denoted by $P_i$. The score assigned by person $P_i$ to cupcake $C_j$ is $s_{ij} \ge 0$. The cupcakes are arranged in a circle, so indices are considered modulo $m$.
+Let $V = \{C_1, \dots, C_m\}$ be the set of all cupcakes.
+For a subset of cupcakes $A \subseteq V$, let $S_i(A) = \sum_{C_j \in A} s_{ij}$ denote the total score assigned by person $P_i$ to the cupcakes in $A$.
+
+The given condition is: For each person $P_i$ (for each $i \in \{1, \dots, n\}$), there exists a partition of the circle of cupcakes into $n$ contiguous blocks (arcs) $B_{i1}, \dots, B_{in}$ such that $S_i(B_{ik}) \ge 1$ for all $k \in \{1, \dots, n\}$. Note that the partition $\mathcal{B}_i = \{B_{i1}, \dots, B_{in}\}$ may depend on the person $P_i$.
+
+We want to prove that there exists a partition of the set of cupcakes $V$ into $n$ disjoint sets $A_1, \dots, A_n$ (i.e., $V = \bigcup_{i=1}^n A_i$ and $A_i \cap A_{i'} = \emptyset$ for $i \ne i'$) such that if set $A_i$ is given to person $P_i$, the total score satisfies $S_i(A_i) \ge 1$ for all $i \in \{1, \dots, n\}$. Note that the sets $A_i$ are not required to be contiguous blocks of cupcakes.
+
+The proof relies on a theorem by Noga Alon (Theorem 2.1 in "Splitting Necklaces and Fair Division", Advances in Mathematics 63, 1987). Let's state the theorem.
+
+**Theorem (Alon, 1987):** Let $v_1, \dots, v_m$ be a sequence of vectors in $\mathbb{R}^d$. Suppose that for each $i \in \{1, \dots, d\}$, there exist $c_i \in \mathbb{R}$ and a partition of the index set $\{1, \dots, m\}$ into $k$ consecutive blocks (intervals) $B_{i1}, \dots, B_{ik}$ such that the sum of vectors in each block satisfies $(\sum_{j \in B_{il}} v_j)_i \ge c_i$ for all $l \in \{1, \dots, k\}$. (Here $(v)_i$ denotes the $i$-th component of vector $v$.) Then there exists a partition of the index set $\{1, \dots, m\}$ into $k$ disjoint sets $A_1, \dots, A_k$ such that for every $l \in \{1, \dots, k\}$, the sum of vectors in $A_l$ satisfies $(\sum_{j \in A_l} v_j)_i \ge c_i$ for all $i \in \{1, \dots, d\}$.
+
+We apply this theorem to our problem.
+Let $d=n$ (the number of people).
+Let $k=n$.
+Let the vectors $v_j \in \mathbb{R}^n$ for $j=1, \dots, m$ be defined by their components as $(v_j)_i = s_{ij}$. That is, $v_j = (s_{1j}, s_{2j}, \dots, s_{nj})$. This vector represents the scores assigned by each person to cupcake $C_j$.
+
+Let $c_i = 1$ for all $i \in \{1, \dots, n\}$.
+
+We need to check if the hypothesis of Alon's Theorem holds.
+The hypothesis requires that for each $i \in \{1, \dots, n\}$, there exists a partition of $\{1, \dots, m\}$ into $n$ consecutive blocks $B_{i1}, \dots, B_{in}$ such that $(\sum_{j \in B_{il}} v_j)_i \ge c_i = 1$ for all $l \in \{1, \dots, n\}$.
+Let's compute the sum of vectors for a block $B_{il}$. Let $V_{il} = \sum_{j \in B_{il}} v_j$. The $i$-th component of this sum vector is $(V_{il})_i = \sum_{j \in B_{il}} (v_j)_i = \sum_{j \in B_{il}} s_{ij} = S_i(B_{il})$.
+The condition given in the problem is precisely that for each $i \in \{1, \dots, n\}$, there exists such a partition into $n$ arcs $B_{i1}, \dots, B_{in}$ such that $S_i(B_{il}) \ge 1$ for all $l \in \{1, \dots, n\}$.
+This means the condition $(\sum_{j \in B_{il}} v_j)_i \ge 1$ holds for all $l \in \{1, \dots, n\}$.
+Thus, the hypothesis of Alon's Theorem is satisfied with our choice of $v_j$, $d=n$, $k=n$, and $c_i=1$.
+
+Now we apply the conclusion of Alon's Theorem. It states that there exists a partition of the index set $\{1, \dots, m\}$ into $n$ disjoint sets $A_1, \dots, A_n$ such that for every $l \in \{1, \dots, n\}$, the sum of vectors $V_{A_l} = \sum_{j \in A_l} v_j$ satisfies $(V_{A_l})_i \ge c_i = 1$ for all $i \in \{1, \dots, n\}$.
+Let's interpret this conclusion. The partition $\{A_1, \dots, A_n\}$ is a partition of the set of indices of cupcakes $\{1, \dots, m\}$. Let $A_l$ also denote the set of cupcakes $\{C_j : j \in A_l\}$. Then $V = \bigcup_{l=1}^n A_l$ and $A_l \cap A_{l'} = \emptyset$ for $l \ne l'$.
+The condition $(\sum_{j \in A_l} v_j)_i \ge 1$ translates to $\sum_{j \in A_l} s_{ij} \ge 1$, which is $S_i(A_l) \ge 1$.
+So the conclusion of the theorem guarantees the existence of a partition $A_1, \dots, A_n$ such that $S_i(A_l) \ge 1$ holds for all $i \in \{1, \dots, n\}$ and all $l \in \{1, \dots, n\}$.
+
+We are asked to find a partition $(A_1, \dots, A_n)$ such that $S_i(A_i) \ge 1$ for all $i \in \{1, \dots, n\}$.
+The partition provided by Alon's Theorem satisfies $S_i(A_l) \ge 1$ for all $i, l$. In particular, it satisfies the condition for $l=i$.
+So, we can assign the set of cupcakes $A_i$ to person $P_i$ for each $i=1, \dots, n$. With this assignment, the total score for person $P_i$ is $S_i(A_i)$. From the theorem conclusion, we know $S_i(A_i) \ge 1$ for all $i$.
+This completes the proof.
+
+Final check:
+The problem statement and the conclusion match perfectly. The application of Alon's Theorem 2.1 seems correct. The verification of the hypothesis relies directly on the problem statement. The derivation of the final result from the theorem conclusion is straightforward. The proof relies on a non-trivial theorem, but assuming the theorem holds, the steps are logical and complete.
+
+The problem essentially asks for a proof of what is Theorem 3.1 in Alon's 1987 paper or Theorem 2 in Alon's 1986 paper. The proof provided here uses Alon's Theorem 2.1 (1987 paper) which is equivalent to Theorem 1 (1986 paper). The proofs of these base theorems rely on topological methods related to the Borsuk-Ulam theorem. As providing a full proof of the base theorem is likely beyond the expected scope, citing and applying it should be acceptable.
+
+Let $V = \{C_1, \dots, C_m\}$. For $A \subseteq V$, let $S_i(A) = \sum_{C_j \in A} s_{ij}$.
+Given: $\forall i \in \{1, \dots, n\}$, $\exists$ partition $V = B_{i1} \cup \dots \cup B_{in}$ into arcs such that $S_i(B_{ik}) \ge 1$ for $k=1, \dots, n$.
+To prove: $\exists$ partition $V = A_1 \cup \dots \cup A_n$ such that $S_i(A_i) \ge 1$ for $i=1, \dots, n$.
+
+Proof steps summary:
+1. Define $v_j = (s_{1j}, \dots, s_{nj}) \in \mathbb{R}^n$.
+2. State Alon's Theorem 2.1 (1987).
+3. Apply the theorem with $d=n$, $k=n$, $c_i=1$.
+4. Verify hypothesis: The given condition $S_i(B_{ik}) \ge 1$ is $(\sum_{j \in B_{ik}} v_j)_i \ge 1$. This matches the hypothesis requirement.
+5. Theorem conclusion: There exists a partition $A_1, \dots, A_n$ of $\{1, \dots, m\}$ such that $S_i(A_l) = (\sum_{j \in A_l} v_j)_i \ge 1$ for all $i, l \in \{1, \dots, n\}$.
+6. The required property $S_i(A_i) \ge 1$ follows immediately by setting $l=i$.
+
+The proof is complete, assuming Alon's Theorem 2.1.
+
+
+Final Answer: The final answer is $\boxed{Let the cupcakes be $C_1, \dots, C_m$ and the people be $P_1, \dots, P_n$. Let $s_{ij} \ge 0$ be the score person $P_i$ assigns to cupcake $C_j$. Let $V = \{C_1, \dots, C_m\}$. For $A \subseteq V$, let $S_i(A) = \sum_{C_j \in A} s_{ij}$.
+The given condition is that for each $i \in \{1, \dots, n\}$, there exists a partition of $V$ into $n$ sets $B_{i1}, \dots, B_{in}$, where each $B_{ik}$ consists of consecutive cupcakes (an arc), such that $S_i(B_{ik}) \ge 1$ for all $k \in \{1, \dots, n\}$.
+We want to show there exists a partition of $V$ into $n$ disjoint sets $A_1, \dots, A_n$ such that $S_i(A_i) \ge 1$ for all $i \in \{1, \dots, n\}$.
+
+We use a result by Noga Alon (Theorem 2.1 from "Splitting Necklaces and Fair Division", Advances in Mathematics 63, 1987).
+\\ \\
+\textbf{Theorem (Alon, 1987):} Let $v_1, \dots, v_m$ be a sequence of vectors in $\mathbb{R}^d$. Suppose that for each coordinate $i \in \{1, \dots, d\}$, there exist a real number $c_i$ and a partition of the index set $\{1, \dots, m\}$ into $k$ consecutive blocks $B_{i1}, \dots, B_{ik}$ such that $(\sum_{j \in B_{il}} v_j)_i \ge c_i$ for all $l \in \{1, \dots, k\}$. Then there exists a partition of the index set $\{1, \dots, m\}$ into $k$ disjoint sets $A_1, \dots, A_k$ such that for every $l \in \{1, \dots, k\}$, the vector sum $V_{A_l} = \sum_{j \in A_l} v_j$ satisfies $(V_{A_l})_i \ge c_i$ for all coordinates $i \in \{1, \dots, d\}$.
+\\ \\
+We apply this theorem to our problem setting.
+Let $d=n$ (the number of people) and $k=n$.
+Define the vectors $v_j \in \mathbb{R}^n$ for $j=1, \dots, m$ by their components $(v_j)_i = s_{ij}$. So $v_j = (s_{1j}, s_{2j}, \dots, s_{nj})$.
+Let $c_i = 1$ for all $i \in \{1, \dots, n\}$.
+
+Let's check the hypothesis of Alon's Theorem. For each coordinate $i \in \{1, \dots, n\}$, we need to show there exists a partition of $\{1, \dots, m\}$ into $n$ consecutive blocks $B_{i1}, \dots, B_{in}$ such that $(\sum_{j \in B_{il}} v_j)_i \ge c_i = 1$ for all $l \in \{1, \dots, n\}$.
+The $i$-th component of the sum $\sum_{j \in B_{il}} v_j$ is $\sum_{j \in B_{il}} (v_j)_i = \sum_{j \in B_{il}} s_{ij} = S_i(B_{il})$.
+The problem statement gives exactly this condition: For each $i$, there exists a partition into $n$ arcs $B_{i1}, \dots, B_{in}$ such that $S_i(B_{il}) \ge 1$ for all $l$. This corresponds precisely to the hypothesis $(\sum_{j \in B_{il}} v_j)_i \ge 1$.
+
+Since the hypothesis holds, we can apply the conclusion of Alon's Theorem. There exists a partition of the set of cupcake indices $\{1, \dots, m\}$ into $n$ disjoint sets $A_1, \dots, A_n$ such that for every $l \in \{1, \dots, n\}$, the vector sum $V_{A_l} = \sum_{j \in A_l} v_j$ satisfies $(V_{A_l})_i \ge c_i = 1$ for all coordinates $i \in \{1, \dots, n\}$.
+Let $A_l$ also denote the set of cupcakes $\{C_j : j \in A_l\}$. The condition $(V_{A_l})_i \ge 1$ translates to $\sum_{j \in A_l} s_{ij} = S_i(A_l) \ge 1$.
+So, the theorem guarantees the existence of a partition $A_1, \dots, A_n$ of the cupcakes such that $S_i(A_l) \ge 1$ for all $i \in \{1, \dots, n\}$ and all $l \in \{1, \dots, n\}$.
+
+We need to find a partition, let's call it $A'_1, \dots, A'_n$, such that $S_i(A'_i) \ge 1$ for all $i$. The partition $A_1, \dots, A_n$ guaranteed by Alon's theorem has the property that $S_i(A_l) \ge 1$ for *all* pairs $(i, l)$. In particular, this holds for $l=i$.
+So we can choose the partition $A'_1=A_1, \dots, A'_n=A_n$. This is a partition of $V = \{C_1, \dots, C_m\}$, and for each $i \in \{1, \dots, n\}$, we have $S_i(A_i) \ge 1$.
+This is exactly what we needed to prove. Assign the set of cupcakes $A_i$ to person $P_i$. Each person $P_i$ receives a set $A_i$ of cupcakes such that their total score $S_i(A_i)$ is at least 1.
+
+Thus, it is possible to distribute the $m$ cupcakes to the $n$ people such that each person $P_i$ receives cupcakes of total score at least 1 with respect to $P_i$.
+}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never defines a bipartite graph on people and one person’s bubbles; uses vectors and cites Alon instead (+0).\nCheckpoint 2 (3 pts) – not satisfied: Hall’s theorem is not invoked nor applied; argument relies entirely on Alon’s splitting-necklace theorem (+0).\nCheckpoint 3 (3 pts) – not satisfied: no iterative reduction of people via the obtained matching is presented; proof gives a one-shot existence result (+0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not redefine the problem as a graph matching problem. Instead, it bases its entire solution the Alon necklace-splitting theorem. The model states that this theorem and the problem statement are essentially the same, which is incorrect.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model defines no bipartite graph, there is no attempt to use Hall's marriage theorem.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to reduce the problem to one for smaller $n$.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not define any graph. It instead attempts to use a theorem from non-existing sources, the proof of which is not fully provided. The cited material was checked to the best of our abilities, and could not be found.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

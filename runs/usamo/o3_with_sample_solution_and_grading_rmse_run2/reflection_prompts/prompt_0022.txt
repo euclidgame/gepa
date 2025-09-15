@@ -1,0 +1,791 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+NEW MASTER INSTRUCTIONS — “STRICT-RUBRIC” PROOF-GRADER
+======================================================
+
+ROLE
+----
+You grade olympiad-style proofs.  
+Your only authority is the **Reference Grading** rubric that accompanies each task.  
+Whenever the rubric and your mathematical judgement conflict, the rubric wins.
+
+TASK INPUT FORMAT
+-----------------
+Each task is a JSON object with **four** labelled strings:
+1. "Problem Statement"   – the exercise the student had to solve.  
+2. "Reference Solution"  – one completely correct proof (for context only).  
+3. "Reference Grading"   – the official 0–7 rubric:  
+   • A sequence of numbered checkpoints with point values.  
+   • Optionally: “zero-credit items” (wiping a whole group) and “deductions”.  
+4. "Proof Solution"      – the student’s submission that you must grade.
+
+REQUIRED OUTPUT FORMAT
+----------------------
+Return exactly
+
+{
+  "score": <integer 0–7>,
+  "analysis": "<concise but precise justification>"
+}
+
+No extra keys, no markdown, no stray text.
+
+SCORING ALGORITHM (MUST FOLLOW **TO THE LETTER**)
+-------------------------------------------------
+1. Start at score 0.  
+2. Inspect checkpoints **in their given order**.  For a checkpoint worth *p* points:  
+   • Award the *p* points **only if** every explicit requirement in that checkpoint is **fully** met in the student’s text.  
+   • “Fully met” means the student states, uses and justifies all objects, equalities, theorems, computations and logical links the checkpoint demands.  
+   • Any missing step, wrong claim, unjustified leap, or use of an object not previously defined ⇒ checkpoint fails (0 points).  
+   • A different idea, even if mathematically valid, NEVER earns points unless the rubric literally says “or any equivalent argument”.  
+   • Heavy calculations required by the rubric must actually appear and be correct; merely asserting the outcome is insufficient.  
+3. After finishing each checkpoint group, apply its “zero-credit items” immediately:  
+   If triggered, the **entire group’s subtotal becomes 0** even if some checkpoints were previously granted.  
+4. After all groups, apply every listed “deduction” once.  
+5. Clamp the result to the inclusive range 0–7 and round to the nearest integer (rubrics are almost always integral already).
+
+DEPENDENCIES BETWEEN CHECKPOINTS
+--------------------------------
+Unless the rubric explicitly states otherwise, assume later checkpoints rely on the constructions and results of earlier ones.  
+Therefore, if an earlier prerequisite checkpoint is not satisfied, any later checkpoint that *needs* those results **cannot** be satisfied either, even if the student reaches the final claim by another route (e.g. coordinate bashing when the rubric demands synthetic geometry).
+
+TYPICAL ZERO-CREDIT TRIGGERS (not exhaustive)
+---------------------------------------------
+• Final answer incorrect.  
+• Key contradiction or false statement.  
+• Omission of a construction named in multiple checkpoints (e.g. midpoint M).  
+• Misused or misstated theorem (e.g. wrong version of Hall’s theorem).
+
+ANALYSIS FIELD GUIDELINES
+-------------------------
+For each checkpoint, state “satisfied” or “not satisfied” and the point change, e.g.
+
+Checkpoint 2 (3 pts) – not satisfied: Hall’s theorem never introduced (+0).
+
+Then list any zero-credit triggers or deductions applied.  
+Finish with “Subtotal … ⇒ final score …”.  
+Be terse but mathematically specific; no editorial remarks.  
+Line breaks and bullet dashes are fine.
+
+WHEN IN DOUBT
+-------------
+If evidence in the student’s proof is ambiguous, **withhold the point**.  
+Do not assume implicit knowledge, hidden computations, or intend­ed steps.
+
+STRICT FORMATTING CHECKLIST (MUST PASS)
+---------------------------------------
+□ Only “score” and “analysis” keys.  
+□ score is an integer 0–7.  
+□ analysis references every checkpoint in order, notes zero-credit/deductions, ends with subtotal line.  
+□ No markdown, code fences, or text outside the JSON object.
+
+FAILURE TO CONFORM TO ANY ITEM ABOVE MAKES THE OUTPUT INVALID.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+'Let’s dive into this intriguing game between Alice and Bob, where Alice aims to construct a connected, non-crossing road network, and Bob seeks to thwart her by either disconnecting the cities or forcing road crossings. Our goal is to determine which player has a winning strategy, meaning a strategy that guarantees victory regardless of the opponent’s moves. We’ll proceed step-by-step, defining key concepts, analyzing the rules, and exploring both players’ options with rigor.
+Step 1: Understanding the Game Mechanics
+Alice begins by selecting two points \(P\) and \(Q\) in the plane (where \(P\) and \(Q\) may or may not be distinct) and a subset 
+\[ \mathcal{S} \subseteq \mathbb{R}^2 \]
+, which she announces to Bob. Bob then places infinitely many points (cities) in the plane, denoted  $\{ z_i \}$ , satisfying two constraints:
+Distance condition: For all 
+i \neq j
+, 
+\[ |z_i - z_j| > 1 \]
+.
+Non-collinearity: No three cities are collinear.
+After Bob places the cities, roads are constructed as straight-line segments between pairs of cities \(A\) and \(B\) based on a geometric condition involving direct similarity:
+Road condition: Cities \(A\) and \(B\) are connected by a road if and only if, for every city 
+C \neq A, B
+, there exists a point 
+\[ R \in \mathcal{S} \]
+ such that triangle 
+\triangle PQR
+ is directly similar to either 
+\triangle ABC
+ or 
+\triangle BAC
+.
+Alice wins if the resulting graph \(G\), with vertices as cities and edges as roads, satisfies:
+(i) Connectivity: \(G\) is connected, meaning there is a path between any two cities via a sequence of roads.
+(ii) Planarity: No two roads (line segments) cross, i.e., they intersect only at shared endpoints (cities).
+Bob wins if either condition fails: the graph is disconnected, or roads cross. Since this is a game of perfect information, a winning strategy for a player means they can force a win regardless of the opponent’s choices.
+Step 2: Defining Direct Similarity with Complex Numbers
+Direct similarity between triangles 
+\triangle UVW
+ and 
+\triangle XYZ
+ means there exists a transformation composed of rotations, translations, and dilations mapping 
+U \to X
+, 
+V \to Y
+, and 
+W \to Z
+. In the complex plane, such a transformation is of the form 
+\[ f(z) = \alpha z + \beta \]
+, where 
+\alpha \neq 0
+ is a complex number (handling rotation and scaling), and 
+\beta
+ is a complex translation. This preserves orientation and angles, distinguishing it from general similarity, which may include reflections.
+For 
+\triangle PQR
+ to be directly similar to 
+\triangle ABC
+ with correspondence 
+P \to A
+, 
+Q \to B
+, 
+R \to C
+, there exists 
+\alpha \neq 0
+, 
+\beta
+ such that:
+\[ \alpha P + \beta = A \]
+,
+\[ \alpha Q + \beta = B \]
+,
+\[ \alpha R + \beta = C \]
+.
+Solving for differences:
+\[ \alpha (Q - P) = B - A \]
+,
+\[ \alpha (R - P) = C - A \]
+.
+Thus:
+\[ \frac{R - P}{Q - P} = \frac{C - A}{B - A}. \]
+
+Since 
+\[ \alpha = (B - A) / (Q - P) \]
+ (assuming 
+Q \neq P
+), and  $|\alpha| > 0$ determines scaling, the ratio’s argument ensures orientation preservation.
+For 
+\triangle PQR \sim \triangle BAC
+ (i.e., 
+P \to B
+, 
+Q \to A
+, 
+R \to C
+):
+\[ \alpha Q + \beta = A \]
+,
+\[ \alpha P + \beta = B \]
+,
+\[ \alpha R + \beta = C \]
+.
+Then:
+\[ \alpha (P - Q) = B - A \]
+,
+\[ \alpha (R - Q) = C - A \]
+.
+Since 
+\[ P - Q = - (Q - P) \]
+ and 
+\[ B - A = - (A - B) \]
+, adjust the base:
+\[ \frac{R - P}{Q - P} = \frac{C - B}{A - B}. \]
+So, the road condition becomes:
+\(A\) and \(B\) are connected if, for every 
+C \neq A, B
+, there exists 
+\[ R \in \mathcal{S} \]
+ such that:
+\[ \frac{R - P}{Q - P} = \frac{C - A}{B - A} \quad \text{or} \quad \frac{R - P}{Q - P} = \frac{C - B}{A - B}. \]
+Define the set:
+\[ T = \left\{ \frac{R - P}{Q - P} \mid R \in \mathcal{S} \right\} \subseteq \mathbb{C}, \]
+
+assuming 
+P \neq Q
+. If  $P = Q$ , the ratio is undefined, potentially making
+\triangle PQR
+ degenerate, but we’ll explore this case later. For now, assume 
+P \neq Q
+, which Alice can choose.
+Thus, \(A\) and \(B\) have an edge if:
+\[ \text{For every } C \neq A, B, \quad \frac{C - A}{B - A} \in T \text{ or } \frac{C - B}{A - B} \in T. \]
+
+Equivalently, \(A\) and \(B\) are not connected if there exists some \(C\) such that:
+\[ \frac{C - A}{B - A} \notin T \quad \text{and} \quad \frac{C - B}{A - B} \notin T. \]
+Step 3: Analyzing Alice’s Strategy
+Alice chooses \(P\), \(Q\), and  $\mathcal{S}$ to define \(T\), aiming for a graph that is connected and planar. Let’s test some choices:
+Case 1:  $T = \mathbb{C}$ (e.g.,
+\[ \mathcal{S} = \mathbb{R}^2 \]
+)
+If 
+\[ \mathcal{S} = \mathbb{R}^2 \]
+, then for any 
+\[ z \in \mathbb{C} \]
+, choose 
+\[ R = P + z (Q - P) \]
+, so:
+\[ \frac{R - P}{Q - P} = z. \]
+
+Since \(R\) can be any point,  $T = \mathbb{C}$ . For any \(A\), \(B\), and \(C\), pick \(R\) such that
+\[ (R - P) / (Q - P) = (C - A) / (B - A) \]
+, which is in \(T\), satisfying the condition. Thus, every pair \(A, B\) is connected, forming a complete graph  $K_\infty$ .
+Connectivity: Satisfied, as all pairs are adjacent.
+Planarity: Bob places infinitely many cities. With no three collinear, he can choose four in convex position (e.g., a quadrilateral with vertices ( (0,0) ), ( (2,0) ), ( (2,2) ), ( (0,2) )), distances  $> 1$ , diagonals crossing at ( (1,1) )). Roads $(0,0)-(2,2)$ and $(2,0)-(0,2)$ cross, violating planarity.
+Thus, Alice loses if  $T = \mathbb{C}$ .
+Case 2: \(T\) is Countable (e.g., 
+\[ T = \mathbb{Q} + i\mathbb{Q} \]
+)
+Suppose Alice chooses  $\mathcal{S}$ such that \(T\) is the Gaussian rationals, countable and dense in $\mathbb{C}$ . For cities \(A\) and \(B\), the condition requires that for all \(C\),
+(C - A) / (B - A) \in T
+ or 
+(C - B) / (A - B) \in T
+. Since Bob places infinitely many cities, consider three:  $A = 0$ , $B = 2$ , $C = \sqrt{2}$ :
+\[ \frac{C - A}{B - A} = \frac{\sqrt{2}}{2} \notin \mathbb{Q} + i\mathbb{Q} \]
+,
+\[ \frac{C - B}{A - B} = \frac{\sqrt{2} - 2}{-2} = 1 - \frac{\sqrt{2}}{2} \notin \mathbb{Q} + i\mathbb{Q} \]
+.
+Both are irrational, not in \(T\), so no edge exists. With infinitely many cities, most 
+(C - A) / (B - A)
+ are not in \(T\), and since \(T\) is countable, the graph typically has few or no edges, likely disconnected.
+Case 3: \(T\) is a Half-Plane (e.g., 
+\[ T = \{ z \mid \text{Im}(z) \geq 0 \} \]
+)
+If \(T\) is the upper half-plane, compute for \(A\), \(B\), \(C\):
+\[ \frac{C - A}{B - A} \]
+ has imaginary part depending on \(C\)’s position relative to line \(AB\).
+\[ \frac{C - B}{A - B} = -\frac{C - B}{B - A} \]
+, and since 
+\[ \text{Im}(-\frac{C - B}{B - A}) = -\text{Im}(\frac{C - B}{B - A}) \]
+, if 
+\[ \text{Im}(\frac{C - A}{B - A}) > 0 \]
+, then 
+\[ \text{Im}(\frac{C - B}{A - B}) < 0 \]
+, and vice versa.
+For \(C\) off the line, one is in \(T\); if \(C\) is on the line, both are real, hence in \(T\). Thus, all pairs connect, again yielding  $K_\infty$ , and Bob can force crossings.
+Alice struggles: a large \(T\) risks crossings; a small \(T\) risks disconnection.
+Step 4: Bob’s Strategy
+Bob places the cities after seeing \(T\). We hypothesize Bob can always win:
+If  $T = \mathbb{C}$ : Place cities in convex position (e.g., on a circle with spacing $> 1$ ), ensuring some roads (like diagonals) cross. Since all pairs connect, crossings occur.
+If 
+\[ T \neq \mathbb{C} \]
+: There exists \(z\) such that 
+z \notin T
+ and 
+1 - z \notin T
+ (e.g., if \(T\) misses an open set, pick \(z\) there, adjust if 
+1 - z \in T
+). Bob places cities in two clusters:
+Cluster 1 near ( (0,0) ), e.g., 
+\[ z_{i,j} = 2i + 2j i \]
+, 
+|i|, |j| \leq N
+.
+Cluster 2 near ( (100,0) ), e.g.,  $z_{i,j} + 100$ .
+For \(A\) in Cluster 1, \(B\) in Cluster 2, pick \(C\) near \(A\) such that 
+\[ \frac{C - A}{B - A} \approx z \]
+. If 
+|B - A| \approx 100
+,  $|C - A| > 1$ , then
+\[ \frac{C - A}{B - A} \approx \frac{1}{100} e^{i\theta} \]
+, adjustable by \(C\)’s direction. Choose \(C\) so 
+\[ \frac{C - A}{B - A} = z \]
+, then:
+\[ \frac{C - B}{A - B} = 1 - z \]
+.
+If 
+z \notin T
+, 
+1 - z \notin T
+, the edge is blocked.
+With infinite cities, Bob ensures no edges connect clusters (adjusting \(C\) per pair), disconnecting the graph.
+Step 5: Conclusion
+If  $T = \mathbb{C}$ : Bob forces crossings.
+If 
+\[ T \neq \mathbb{C} \]
+: Bob forces disconnection.
+For  $P = Q$ , \(T\) is undefined, but
+\triangle PQR
+ becomes degenerate, unlikely to match non-degenerate 
+\triangle ABC
+, suggesting no edges, hence disconnection. Bob wins universally.
+Thus, Bob has a winning strategy.'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (3 pts) – not satisfied: student never defines Alice’s specific construction (disk-empty edge rule) nor proves the resulting graph is connected; instead argues such a graph cannot exist.\nCheckpoint 2 (1 pt) – not satisfied: no discussion that shortest paths between cities are finite in the intended construction.\nCheckpoint 3 (2 pts) – not satisfied: student does not establish planarity of the intended graph; in fact claims crossings will occur.\nCheckpoint 4 (1 pt) – not satisfied: conclusion is that Bob, not Alice, wins, so the required combination of connectivity and planarity for Alice is never obtained.\nSubtotal 0 ⇒ final score 0"
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+[
+\textbf{Problem Statement.}
+]
+Let (ABC) be an acute triangle with orthocenter (H).  Let (F) be the foot of the altitude from (C) onto side (AB), and let (P) be the reflection of (H) across line (BC).  Consider the circumcircle of triangle (AFP).  It meets the line (BC) again at two distinct points (X) and (Y).  Prove that (C) is the midpoint of the segment (XY).
+
+[
+\textbf{Overview of the Proof.}
+]
+There are (at least) two well‐known ways to prove that (C) bisects (XY).
+
+A synthetic approach that uses the fact that reflection in line (BC) is an isometry that sends the circle (\Gamma = (AFP)) to another circle through the reflection of (A) and (F), and keeps (BC) fixed.  One shows that (BC) is a radical axis of two “reflected” circles, hence the chord (XY) is “centrally” cut by (C).
+
+A coordinate (or vector) bash in a convenient coordinate system.  One places the vertices so as to simplify the altitude conditions (for instance, putting (AB) on the (x)‐axis) and then checks directly that the solutions for the intersections on (BC) have their midpoint at (C).
+
+Below is a reasonably short synthetic proof, followed by an outline of how one can carry out the coordinate method.
+
+[
+\textbf{Synthetic Proof.}
+]
+
+[
+\textit{Step 1.  A familiar lemma:  the reflection of the orthocenter lies on the circumcircle.}
+]
+A well‐known fact (which can be proved by an angle chase) is that if (P) is the reflection of (H) across (BC), then (P) in fact lies on the circumcircle of triangle (ABC).  Concretely, reflecting (H) across (BC) shows that (\angle BPC = 180^\circ - \angle BAC), so (B,,A,,C,,P) are concyclic.
+
+[
+\textit{Step 2.  The key configuration:  the circle }(AFP)\text{.}
+]
+Let (\Gamma) be the circle through (A, F, P).  By definition, (\Gamma) meets line (BC) at two points, namely
+[
+X, \quad Y.
+]
+We must show that (C) is the midpoint of (XY).  Equivalently, we must show (CX = CY) on the line (BC).
+
+[
+\textit{Step 3.  Reflection across }BC\text{ sends }\Gamma\text{ to another circle sharing the same chord }XY.
+]
+Denote by (\rho) the reflection across line (BC).  Since (\rho) is an isometry fixing (BC) pointwise, any point on (BC) stays in place under (\rho).  Observe:
+[
+\rho(H) = P,\quad \rho(P) = H.
+]
+Hence (\rho) sends the triple ((A,F,P)) to \bigl(\rho(A),,\rho(F),,\rho(P)=H\bigr)).  So (\rho(\Gamma)) is precisely the circumcircle of
+[
+\rho(A), \quad \rho(F), \quad H.
+]
+Meanwhile, every point on (BC) is fixed by (\rho).  In particular,
+[
+\rho(X) = X, \quad \rho(Y) = Y,
+]
+since (X,,Y) lie on (BC).
+
+Thus (X) and (Y) lie on both (\Gamma) and on (\rho(\Gamma)).  But two distinct circles can intersect in at most two points, so
+[
+{,X,,Y} ;=; \Gamma ,\cap, \rho(\Gamma).
+]
+In other words, (X) and (Y) are exactly the common points of (\Gamma) and (\rho(\Gamma)).
+
+[
+\textit{Step 4.  The line }BC\text{ is the radical axis of }\Gamma\text{ and }\rho(\Gamma)\text{.}
+]
+For any point (Z) on (BC), we have (\rho(Z)=Z).  An isometry preserves power of a point to any circle; hence
+[
+\text{Pow}{\Gamma}(Z) ;=; \text{Pow}{,\rho(\Gamma)}\bigl(\rho(Z)\bigr)
+;=; \text{Pow}_{,\rho(\Gamma)}(Z).
+]
+Thus every point (Z\in BC) has the same power to (\Gamma) as to (\rho(\Gamma)).  Therefore (BC) is the entire radical axis of the two circles.  Consequently, the common chord of these two circles is exactly (XY\subset BC).
+
+[
+\textit{Step 5.  Conclude that }C\text{ bisects }XY.
+]
+Since (C) is on line (BC), and (BC) is a symmetry axis in the sense that it is the radical axis of (\Gamma) and (\rho(\Gamma)), one deduces that (C) is equidistant from the intersection points (X) and (Y).  (A standard way to see this is that any symmetry in a pair of circles with a common radical axis forces the midpoint of the chord of intersection to lie on that radical axis.  Alternatively one may argue that (C) is on the perpendicular bisector of (XY) in the “combined” geometry of (\Gamma) and (\rho(\Gamma)).)
+
+Hence
+[
+CX ;=; CY,
+]
+so (C) is indeed the midpoint of the chord (XY).  This completes the synthetic proof.
+
+[
+\textbf{Coordinate-Bash Outline (if desired).}
+]
+Below is a sketch of how one can prove the same result via coordinates (sometimes called an “analytic” or “Cartesian” approach).  One finds that—although it is perfectly straightforward—it becomes rather algebra‐heavy.  Nevertheless, it is a perfectly valid method.
+
+Place (A) and (B) on the (x)‐axis, for instance
+[
+A = (0,0),
+\quad
+B = (b,0),
+\quad
+\text{with }b>0.
+]
+
+Let (C=(c,d)) with (d>0) (since the triangle is acute, (C) is above the (x)‐axis).  Then the altitude from (C) to (AB) is vertical, so the foot of that altitude is
+[
+F = (c,0),.
+]
+
+Compute the orthocenter (H) by intersecting the line (x=c) (which is (CF)) with the perpendicular from (A) onto (BC).  One finds
+[
+H ;=;\bigl(c,;h\bigr)\quad\text{for some explicit }h<d.
+]
+
+Reflect (H) across line (BC) to get (P).  One does so by the standard formula for reflection of a point across a line in the plane.  Thus obtain coordinates (\bigl(x_P,y_P\bigr)).
+
+Let (\Gamma) be the circle through (A=(0,0),,F=(c,0),,P=(x_P,y_P)).  Write down the general equation of that circle or use a determinant/condition for concurrency of perpendicular bisectors.
+
+Parametrize line (BC).  A point on (BC) can be written as
+[
+X(t);=; \bigl(,b+t(c-b),,; t,d\bigr).
+]
+
+Find those (t)-values for which (X(t)\in\Gamma).  This yields a quadratic equation in (t) with two solutions, say (t_1) and (t_2).  One shows (by examining the sum of the roots) that (t_1 + t_2=2).
+
+From (t_1 + t_2 = 2), it follows easily that the midpoint of the two intersection points is (\bigl(b+\tfrac{2}{2}(c-b),,\tfrac{2}{2},d\bigr) = (c,d)=C).  Hence (C) is the midpoint of the chord (XY).
+
+[
+\textbf{Conclusion.}
+]
+Either by a symmetry/reflection argument (the synthetic proof) or by explicitly solving for the chord intersections (the coordinate proof), one finds that (C) must bisect the chord (XY).  Thus
+[
+CX ;=; CY,
+]
+and the problem is solved.
+
+[
+\boxed{\text{Hence in all cases, }C\text{ is indeed the midpoint of }XY.}
+]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: Point M never introduced.\nCheckpoint 2 (4 pts) – not satisfied: No attempt to prove M is the circumcenter of △AFP.\nCheckpoint 3 (2 pts) – not satisfied: Equality CX = CY argued without using properties of M; rubric requires use of the previous construction.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not construct any useful points. Instead, it chooses a Power of Point approach, but misses crucial steps which are necessary in order to solve the problem this way.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructs a symmetric circle to $(AFP)$ but does not show any properties of $C$ with respect to this construction. No points are given for an incomplete coordinate bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No relevant constructs a symmetric circle to $(AFP)$ but does not show any properties of $C$ with respect to this construction. It incorrectly claims that since "Since $C$ is on $BC$, then it must be the midpoint."', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress is made. No points are given for an incomplete coordinate bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+To prove that for any positive integers \(k\) and \(d\), there exists a positive integer \(N\) such that for every odd integer \(n > N\), all digits in the base-\(2n\) representation of \(n^k\) are greater than \(d\), we proceed as follows.
+
+Let \(b = 2n\), so the base is \(b\). The base-\(b\) representation of \(n^k\) consists of digits \(a_0, a_1, \dots, a_m\), where \(m\) is the largest integer such that \(b^m \leq n^k < b^{m+1}\), and each digit \(a_i\) satisfies \(0 \leq a_i < b\) and is given by
+\[
+a_i = \left\lfloor \frac{n^k}{b^i} \right\rfloor \mod b.
+\]
+Since \(b = 2n\), this becomes
+\[
+a_i = \left\lfloor \frac{n^k}{(2n)^i} \right\rfloor \mod 2n = \left\lfloor \frac{n^{k-i}}{2^i} \right\rfloor \mod 2n.
+\]
+We need to show that for all sufficiently large odd \(n\), \(a_i > d\) for each \(i\) in the range \(0 \leq i \leq m\).
+
+First, we determine the range of \(i\). Since \(b^m \leq n^k < b^{m+1}\) and \(b = 2n\), we have \((2n)^m \leq n^k < (2n)^{m+1}\). Taking logarithms (base \(e\), but any base suffices),
+\[
+m \log(2n) \leq k \log n < (m+1) \log(2n).
+\]
+Solving for \(m\),
+\[
+m \leq \frac{k \log n}{\log(2n)} < m+1.
+\]
+As \(n \to \infty\), \(\frac{\log n}{\log(2n)} = \frac{\log n}{\log 2 + \log n} \to 1\), so \(m \approx k\). Specifically, for \(n \geq 2\) and \(k \geq 1\),
+\[
+(2n)^k = 2^k n^k > n^k,
+\]
+since \(2^k > 1\). Thus, \(n^k < (2n)^k\), and from \(b^m \leq n^k < b^k\), it follows that \(m < k\), so \(m \leq k-1\). Therefore, \(i\) ranges from \(0\) to \(m \leq k-1\), and \(k - i \geq k - (k-1) = 1\) for each such \(i\).
+
+Now, consider the digit \(a_i\) for fixed \(i\) and \(k\). Set \(c = k - i \geq 1\), so
+\[
+a_i = \left\lfloor \frac{n^c}{2^i} \right\rfloor \mod 2n.
+\]
+We need \(a_i > d\) for all large odd \(n\). Since \(i\) ranges over a finite set \(\{0, 1, \dots, k-1\}\) (as \(k\) is fixed), it suffices to show that for each fixed \(i\), the set of odd \(n\) where \(a_i \leq d\) is finite.
+
+Consider two cases: \(i = 0\) and \(i \geq 1\).
+
+- **Case 1: \(i = 0\)**  
+  Then
+  \[
+  a_i = \left\lfloor \frac{n^c}{2^0} \right\rfloor \mod 2n = n^c \mod 2n.
+  \]
+  Since \(n\) is odd, \(n^c\) is odd, and as computed earlier, \(n^c \equiv n \pmod{2n}\). This is because
+  \[
+  n^c - n = n(n^{c-1} - 1),
+  \]
+  and \(n^{c-1} - 1\) is even (since \(n\) is odd, \(n^{c-1}\) is odd, so \(n^{c-1} - 1\) is even). Thus, \(n(n^{c-1} - 1)\) is divisible by \(2n\), so \(n^c \equiv n \pmod{2n}\). Therefore,
+  \[
+  a_i = n.
+  \]
+  For \(n > d\), \(a_i = n > d\). Thus, for \(i = 0\), \(a_i \leq d\) only if \(n \leq d\), which is a finite set.
+
+- **Case 2: \(i \geq 1\)**  
+  Suppose \(a_i \leq d\) for some odd \(n\). Then
+  \[
+  \left\lfloor \frac{n^c}{2^i} \right\rfloor \equiv r \pmod{2n}
+  \]
+  for some \(r \in \{0, 1, \dots, d\}\). Thus, there exists an integer \(q\) such that
+  \[
+  \left\lfloor \frac{n^c}{2^i} \right\rfloor = q \cdot 2n + r.
+  \]
+  Since \(\left\lfloor x \right\rfloor > x - 1\) and \(\left\lfloor x \right\rfloor \leq x\) for any real \(x\),
+  \[
+  \frac{n^c}{2^i} - 1 < q \cdot 2n + r \leq \frac{n^c}{2^i}.
+  \]
+  As \(0 \leq r \leq d\),
+  \[
+  \frac{n^c}{2^i} - 1 < q \cdot 2n + r \leq \frac{n^c}{2^i} + d,
+  \]
+  but from the inequality above, \(q \cdot 2n + r \leq \frac{n^c}{2^i}\), so
+  \[
+  \left| \frac{n^c}{2^i} - (q \cdot 2n + r) \right| < 1 + r \leq 1 + d.
+  \]
+  Set \(M = 1 + d\), a fixed constant depending only on \(d\). Then
+  \[
+  \left| \frac{n^c}{2^i} - q \cdot 2n \right| < M.
+  \]
+  Dividing both sides by \(n\) (since \(n \geq 1\)),
+  \[
+  \left| \frac{n^{c-1}}{2^i} - 2q \right| < \frac{M}{n}.
+  \]
+  Thus, \(\frac{n^{c-1}}{2^i}\) is within \(\frac{M}{n}\) of the integer \(2q\). For large \(n\), \(\frac{M}{n} < 1\), so the distance implies that
+  \[
+  \left| n^{c-1} - m \cdot 2^i \right| < M \cdot 2^i / n
+  \]
+  for some integer \(m\). Since both \(n^{c-1}\) and \(m \cdot 2^i\) are integers, \(\left| n^{c-1} - m \cdot 2^i \right|\) is a non-negative integer. For \(n > M \cdot 2^i\), we have \(\frac{M \cdot 2^i}{n} < 1\), so
+  \[
+  \left| n^{c-1} - m \cdot 2^i \right| = 0,
+  \]
+  meaning \(n^{c-1} = m \cdot 2^i\). However, \(n\) is odd, so \(n^{c-1}\) is odd. If \(i \geq 1\), \(m \cdot 2^i\) is even (since \(2^i \geq 2\)), contradicting the oddness of \(n^{c-1}\). Therefore, for \(i \geq 1\) and \(n > M \cdot 2^i\), no such \(n\) exists. Thus, the set of odd \(n\) where \(a_i \leq d\) is finite.
+
+For each \(i \in \{0, 1, \dots, k-1\}\), the set of odd \(n\) where \(a_i \leq d\) is finite. The union over \(i\) of these sets is also finite, as it is a finite union of finite sets. Therefore, there exists a positive integer \(N\) such that for all odd \(n > N\), \(a_i > d\) for all \(i \in \{0, 1, \dots, k-1\}\).
+
+Since for large \(n\), the digit positions are exactly \(i = 0\) to \(m \leq k-1\), all digits in the base-\(2n\) representation of \(n^k\) are greater than \(d\) for all odd \(n > N\).
+
+\boxed{\text{For any positive integers } k \text{ and } d, \text{ there exists a positive integer } N \text{ such that for every odd integer } n > N, \text{ all digits in the base-}2n \text{ representation of } n^k \text{ are greater than } d.}
+
+## Generated Outputs
+{
+  "score": 4,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied: writes a_i = floor(n^k/(2n)^i) mod (2n).\nCheckpoint 2 (3 pts) – not satisfied: never interchanges floor and modulo to obtain an expression of type floor((n^{k-i} mod 2^{i+1}n)/2^i); keeps modulo outside the floor.\nCheckpoint 3 (2 pts) – satisfied: derives contradictions for a_i ≤ d and proves a_i > d for all i (0≤i≤k−1) once n exceeds a fixed bound, thereby correctly bounding the digits.\nCheckpoint 4 (1 pt) – satisfied: shows m ≤ k−1 so all digits lie in positions 0…k−1 and states existence of an explicit bound N (implicitly N = (d+1)·2^{k−1}).\nSubtotal 1+0+2+1 = 4 ⇒ final score 4."
+}
+
+## Feedback
+Model score 4.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model provides a useful formula for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model provides useful expressions for each digit using remainders.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model provides a condition that ensures that each digit is large eventually.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model combines the conditions for all digits and finishes the solution.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution finds the correct closed form expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The solution performs a case-by-case analysis to simplify the floor function and create a bound.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The solution performs a case-by-case analysis to simplify the floor function and create a bound.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The solution correctly combines all steps and proves that there are no more than $k$ digits in each base-$2n$ representation.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+4.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-9.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

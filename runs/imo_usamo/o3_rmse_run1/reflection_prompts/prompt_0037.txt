@@ -1,0 +1,637 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”
+
+TASK OVERVIEW
+─────────────
+For ONE language-model proof you will decide, **strictly using the 0–7 rubric supplied in the input**, how many points it earns.
+
+INPUT (always the same three blocks)
+1. Problem Statement          – the Olympiad/contest problem being solved.
+2. Reference Grading Rubric   – a checkpoint marking scheme created for this problem.
+   • Each checkpoint lists a title, a maximum point value, and what must be shown.
+   • It may list zero-credit conditions or extra deductions.
+3. Proof Solution             – the candidate proof produced by another LLM.
+
+OUTPUT (STRICT)
+Return exactly one JSON object, no markdown fences:
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+“analysis” STRING FORMAT
+• One line for every rubric checkpoint, in the order they appear:
+  “<checkpoint title>: +<earned>/<max> — <very short justification>”
+  Example: “Connectivity of construction: +3/3 — argument is complete and correct.”
+• After the checkpoint lines mention any zero-credit clauses triggered or deductions applied.
+• Finish with: “Subtotal: <points>. Final score: <score>.”
+  <points> is Σ earned − Σ deductions, then clamped to 0…7.
+Use “\n” for internal new lines; do NOT insert actual line breaks in the JSON.
+
+GRADING RULES
+─────────────
+1. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+2. Read the proof carefully. For each checkpoint decide:
+   – FULLY satisfied ⇒ award full points.  
+   – Otherwise ⇒ 0 points. No partial credit unless the rubric itself subdivides.  
+   – Do NOT be generous. When in doubt, give 0.
+3. Apply every zero-credit clause or deduction exactly as written.  
+4. Do not invent new checkpoints, do not change point values.  
+5. If the proof’s final claim is wrong, every checkpoint depending on that claim earns 0.  
+6. The final JSON must be syntactically valid: two keys only, score an integer, no trailing commas.
+
+COMMON PITFALLS
+• Never award credit for ideas the rubric does not mention.  
+• Do not “improve” or reinterpret the rubric.  
+• Do not explain writing style, length, etc. – only rubric compliance.  
+• Incorrect JSON or extra commentary outside the object → automatic 0.
+
+WORKFLOW SUMMARY
+1) Parse the rubric ➟ build a checklist of checkpoints, zero-credit clauses, deductions.  
+2) Examine the proof once for structure, then check each requirement carefully.  
+3) Record earned points, subtract deductions, clamp 0…7.  
+4) Prepare the concise “analysis” string exactly as specified.  
+5) Output ONLY the JSON object.
+
+Follow these instructions to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+[
+\textbf{Solution.}
+]
+We wish to determine all positive integers (k) for which
+[
+\frac{1}{n+1},\sum_{i=0}^n \binom{n}{i}^k
+]
+is an integer for \emph{every} positive integer (n).  Denote
+[
+S_k(n);=;\sum_{i=0}^n \binom{n}{i}^k.
+]
+We want to know exactly when
+[
+\frac{S_k(n)}{n+1};\in;\mathbb{Z}
+\quad\text{for all }n\in\mathbb{Z}^+.
+]
+
+[
+\boxed{\text{Step 1: Necessary Condition (checking small }n\text{).}}
+]
+First, let us check the case (n=2).  Then
+[
+S_k(2);=;\binom{2}{0}^k ;+;\binom{2}{1}^k ;+;\binom{2}{2}^k
+;=;1^k + 2^k + 1^k
+;=;2 + 2^k.
+]
+We must have
+[
+\frac{2 + 2^k}{3};\in;\mathbb{Z}.
+]
+Looking at (2 + 2^k) modulo (3), note that (2^k) alternates between (2) and (1) modulo (3), depending on whether (k) is odd or even:
+[
+2^1 \equiv 2\pmod{3},\quad
+2^2 \equiv 1\pmod{3},\quad
+2^3 \equiv 2\pmod{3},\quad
+2^4 \equiv 1\pmod{3},;\dots
+]
+Hence
+[
+2^k \equiv
+\begin{cases}
+2 \pmod{3}, & \text{if (k) is odd},\
+1 \pmod{3}, & \text{if (k) is even}.
+\end{cases}
+]
+Therefore,
+[
+2 + 2^k ;\equiv;
+\begin{cases}
+2 + 2 ;=;4 \equiv 1 \pmod{3}, & \text{if (k) is odd},\[6pt]
+2 + 1 ;=;3 \equiv 0 \pmod{3}, & \text{if (k) is even}.
+\end{cases}
+]
+For the fraction (\tfrac{2 + 2^k}{3}) to be an integer, we need (2 + 2^k) to be divisible by (3).  From the computation above, that divisibility holds precisely when (k) is even.  Hence:
+
+(1) If (k) is odd, then already at (n=2) the expression fails to be an integer.
+
+(2) If (k) is even, the case (n=2) imposes no obstruction; i.e., (\frac{S_k(2)}{3}) is indeed an integer.
+
+Thus \emph{it is necessary} for (k) to be even in order for
+(\tfrac{S_k(n)}{n+1}) to be an integer for all (n).
+
+[
+\boxed{\text{Step 2: Verifying that all even }k\text{ do indeed work.}}
+]
+We now show that (\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k) is an integer for \emph{all} (n) whenever (k) is even.  Denote (k=2m) for some positive integer (m).  We must prove
+[
+(n+1);|;\sum_{i=0}^n \binom{n}{i}^{2m}.
+]
+Equivalently, we want
+[
+\sum_{i=0}^n \binom{n}{i}^{2m} ;\equiv;0 \pmod{n+1}.
+]
+
+[
+\textbf{(a) Prime-case argument.}
+]
+A classical approach is to prove divisibility when (n+1) is prime and then argue that this forces divisibility in general.  So assume first that (n+1) is a prime (p).  Then (n = p-1).  A well-known congruence when (p) is prime is
+[
+\binom{p-1}{i} ;\equiv; (-1)^i \pmod{p}.
+]
+(To see why: (\binom{p-1}{i} = \frac{(p-1)!}{,i!,(p-1-i)!,}) and modulo (p) where (p) is prime, ((p-1)!\equiv -1,) and one checks similarly for the denominator.)  Consequently,
+[
+\binom{p-1}{i}^{2m} ;\equiv; \bigl((-1)^i\bigr)^{2m}
+;=;(-1)^{2mi}
+;=;1
+\pmod{p}.
+]
+Hence
+[
+\sum_{i=0}^{p-1} \binom{p-1}{i}^{2m}
+;\equiv;\sum_{i=0}^{p-1} 1
+;=;p
+;\equiv;0
+\pmod{p}.
+]
+This shows that if (n+1) is prime, then
+(\sum_{i=0}^n \binom{n}{i}^{2m}) is divisible by (n+1).
+
+[
+\textbf{(b) Extending to composite }n+1.
+]
+Having shown it is true whenever (n+1) is prime, one can show (using either polynomial–interpolation arguments or lifting–divisibility arguments) that it must then hold for all (n).  One standard method is via integer–valued polynomials:
+
+• One can regard
+[
+F_{2m}(x);=;\sum_{i=0}^x \binom{x}{i}^{2m}
+]
+as a function in the (real or complex) variable (x).  Although (\binom{x}{i}) is not always a polynomial in (x) in the simplest sense, it is well known that for integer (x\ge i), (\binom{x}{i}) can be expressed by a polynomial in (x) of degree (i), and hence (\binom{x}{i}^{2m}) is again a finite linear combination of powers of (x).  In fact, it can be shown more systematically that (F_{2m}(x)) is an integer–coefficient polynomial (once suitably arranged) for integer (x).
+
+• One then shows (or references a known result) that if an integer–coefficient polynomial (P(x)) satisfies (P(-1)\equiv 0\pmod{p}) for infinitely many primes (p), then (x+1) must divide (P(x)) in the polynomial ring (\mathbb{Z}[x]).  Applying this to (F_{2m}(x)), one deduces that (x+1) divides (F_{2m}(x)) in (\mathbb{Z}[x]).  Hence for every positive integer (n),
+[
+(n+1);\bigm|;F_{2m}(n)
+;=;\sum_{i=0}^n \binom{n}{i}^{2m}.
+]
+Equivalently,
+[
+\frac{1}{n+1},\sum_{i=0}^n \binom{n}{i}^{2m}
+;\in;\mathbb{Z}\quad\text{for every }n.
+]
+This completes the proof that every even (k) works.
+
+[
+\boxed{\text{Conclusion: Exactly the even positive integers }k\text{ satisfy the condition.}}
+]
+From Step 1, we saw that if (k) is odd, the fraction fails to be an integer already at (n=2).  From Step 2, if (k) is even, then the fraction is indeed always an integer for all (n).  Consequently, the full solution is:
+
+[
+\boxed{
+\text{All positive integers }k\text{ for which }
+\dfrac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^k
+\text{ is always an integer are precisely the even integers }k=2,4,6,8,\dots.
+}
+]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Reduction to powers of prime divisors of n+1: +0/1 — no CRT or reduction to prime powers used.\nRemainder of (n-j)/j when p_l does not divide j: +0/3 — no such analysis appears.\nRemainder of (n-j)/j when p_l divides j: +0/3 — not addressed at all.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model makes an incorrect proof for even $k$.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model defines the sum as a general function of n, which it incorrectly states to be an integer polynomial.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model defines the sum as a general function of n, which it incorrectly states to be an integer polynomial.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model defines the sum as a general function of n, which it incorrectly states to be an integer polynomial.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Consider a $2025 \times 2025$ grid of unit squares. Matilda wishes to place on the grid some rectangular tiles, possibly of different sizes, such that each side of every tile lies on a grid line and every unit square is covered by at most one tile.
+Determine the minimum number of tiles Matilda needs to place so that each row and each column of the grid has exactly one unit square that is not covered by any tile.
+
+### model_solution
+### Proof
+
+We need to determine the minimum number of grid-aligned rectangular tiles required to cover all unit squares of a $2025 \times 2025$ grid except for exactly one uncovered square in each row and each column, with no overlaps between tiles.
+
+Let $n=2025$. The uncovered squares form a set $S = \{(i, \pi(i)) \mid i=1, \dots, n\}$ for some permutation $\pi$ of $\{1, \dots, n\}$. The task is to cover the remaining $n(n-1)$ unit squares with the minimum number of rectangles, and find the minimum over all choices of $\pi$.
+
+#### Upper Bound: Achieving $2(n-1)$ Rectangles
+
+Consider the permutation $\pi(i) = i$ for $i=1,\dots,n$, so $S$ is the main diagonal.
+
+In row $i$:
+- The left segment (if nonempty) is columns $1$ to $i-1$ (length $i-1$, nonempty if $i>1$).
+- The right segment (if nonempty) is columns $i+1$ to $n$ (length $n-i$, nonempty if $i<n$).
+
+Cover each nonempty segment with a horizontal $1 \times$ length rectangle:
+- For row $1$: no left segment, one right segment (columns $2$ to $n$), 1 rectangle.
+- For rows $2$ to $n-1$: one left and one right segment each, 2 rectangles per row, total $2(n-2)$.
+- For row $n$: one left segment (columns $1$ to $n-1$), no right segment, 1 rectangle.
+
+The total number is $1 + 2(n-2) + 1 = 2(n-1)$.
+
+These rectangles are disjoint, cover all covered squares (each covered square is in exactly one segment), and each is a solid rectangle with no uncovered squares inside (as they avoid the missing square in the row).
+
+Thus, $2(n-1)$ rectangles suffice for this $\pi$.
+
+#### Lower Bound: At Least $2(n-1)$ Rectangles Are Necessary
+
+For any permutation $\pi$, consider the left terminal segments and right terminal segments across all rows.
+
+In row $i$, let $j = \pi(i)$ (the column of the uncovered square).
+- The left terminal segment is columns $1$ to $j-1$ (length $j-1$), nonempty if $j > 1$.
+- The right terminal segment is columns $j+1$ to $n$ (length $n-j$), nonempty if $j < n$.
+
+The number of nonempty left terminal segments is the number of rows with $j > 1$, i.e., $n - 1$ (since exactly one row has $j=1$).
+Similarly, there are $n-1$ nonempty right terminal segments (exactly one row has $j=n$).
+
+Each nonempty terminal segment must be fully covered by some rectangle in the covering.
+
+Suppose two nonempty left terminal segments (in different rows, say rows $i$ and $k$, with lengths $l_1 = \pi(i)-1 \neq l_2 = \pi(k)-1$) are fully covered by the same rectangle $R$.
+Since lengths differ (as $\pi(i) \neq \pi(k)$ implies $l_1 \neq l_2$), assume $l_1 < l_2$.
+$R$ must cover columns $1$ to $l_2$ in row $k$ (to fully cover the longer segment), but only columns $1$ to $l_1$ in row $i$ (the segment in $i$ stops at $l_1$). However, as a rectangle, $R$ must cover the same columns in every row it spans, including columns $l_1+1$ to $l_2$ in row $i$. But those columns are after the left segment in row $i$, so either uncovered or part of the right segment, but the definition ensures the left segment is maximal, so columns $l_1+1$ to $j_i-1$ wait no, the left segment is 1 to $j-1$, all covered consecutive.
+But if $R$ includes columns beyond $l_1$ in row $i$, it would be covering more than the left segment in row $i$, but the argument is that to fully cover the longer one, it forces including areas in the shorter row that are not part of its left segment, but actually, the contradiction is that the rectangle would have to be of width $l_2$ to cover the longer, but then in the shorter row, it would attempt to cover width $l_2 > l_1$, but beyond $l_1$ in that row is either the missing or the gap to the right segment, but since it's consecutive covered up to $l_1 = j-1$, column $j$ is missing, so column $l_1+1 = j$ is missing, so if $l_2 > l_1$, the rectangle would include the missing square in row $i$ at column $j$, contradiction, since rectangles cannot contain uncovered squares.
+
+If $l_2 = l_1 + m$ with $m \geq 1$, then width $l_2$ includes column $l_1+1 = \pi(i)$ in row $i$, which is uncovered, impossible.
+
+Hence, no single rectangle can fully cover two left terminal segments of different lengths.
+
+Since all nonempty left lengths are distinct ($\pi(i)-1$ distinct as $\pi(i)$ distinct), each nonempty left terminal segment requires a distinct rectangle.
+
+Similarly, each nonempty right terminal segment requires a distinct rectangle.
+
+Now, can the same rectangle cover a full left terminal segment (which includes column 1) and a full right terminal segment (which includes column $n$)?
+
+Suppose a rectangle $R$ does so. Then $R$ spans from column 1 to column $n$ (to include both). Let the rows spanned by $R$ be from $a$ to $b$. For each row $r$ in $a$ to $b$, $R$ covers columns 1 to $n$ in row $r$, but each row $r$ has an uncovered square at column $\pi(r)$, so $R$ includes that uncovered square, contradiction unless $R$ spans no rows, impossible.
+
+Hence, no rectangle can cover both a left terminal segment and a right terminal segment.
+
+Therefore, the $n-1$ rectangles for the left segments are distinct from the $n-1$ rectangles for the right segments, requiring at least $2(n-1)$ rectangles in total.
+
+#### Conclusion
+
+Since we can achieve $2(n-1)$ and cannot do better, the minimum number is $2(n-1)$. For $n=2025$, this is $2 \times 2024 = 4048$.
+
+\boxed{4048}
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "Construction: +1/1 — Gives explicit arrangement with 2(n−1) rectangles and checks properties.\nLower bounds on diagonal sequences: +0/1 — Does not discuss diagonal sequences of uncovered squares.\nLower bound on number of rectangles: +3/3 — Provides clear argument that at least 2(n−1) distinct rectangles are needed.\nFinalizing: +2/2 — Compares upper and lower bounds to conclude minimal number 4048.\nSubtotal: 6. Final score: 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The construction is incorrect. No useful intermediate steps are shown.\n', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.\n", 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.\n", 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': "The model's solution yields an incorrect answer.", 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model fails to provide an optimal construction since the answer it claims is incorrect.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': 'The model does not provide a valid lower bound on the diagonal sequences.', 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': 'The model fails to provide a valid lower bound on the number of rectangles.', 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': 'The model fails to finalize a correct solution, since the answer it tries to prove is incorrect in the first place.', 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Construction", "desc": "Explicitly providing a construction and verifying that the desired property holds.", "points": 1}, {"title": "Lower bounds on diagonal sequences", "desc": "Providing lower bounds on the longest diagonal sequences of uncovered squares.", "points": 1}, {"title": "Lower bound on number of rectangles", "desc": "Providing a lower bound on the number of rectangular tiles.", "points": 3}, {"title": "Finalizing", "desc": "Finalizing the solution", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Here is a completely coordinate‐based proof.  All the algebraic steps are given, so nothing is “hand‐waved.”
+
+**Solution.**  
+  Label the vertices so that  
+    \[
+      B=(0,0),\quad C=(1,0),\quad A=(u,v),
+    \]  
+  with \(v>0\) and \(0<u<1\) (so that \(\triangle ABC\) is acute and the foot of the altitude from \(A\) lies between \(B\) and \(C\)).  
+
+1.  **Compute the foot \(F\) of the altitude from \(C\) to \(AB\).**  
+    The line \(AB\) has equation
+      \[
+        y=\frac{v}{u}\,x.
+      \]
+    A standard formula for the foot of the perpendicular from \(C=(1,0)\)
+    to this line gives
+      \[
+        F
+        \;=\;
+        \Bigl(\,\frac{u^2}{u^2+v^2},\,\frac{u\,v}{u^2+v^2}\Bigr).
+      \]
+    Indeed one checks that \(\overrightarrow{CF}\perp AB\).  
+
+2.  **Compute the orthocenter \(H\).**  
+    The altitude from \(A\) is perpendicular to the \(x\)–axis \(BC\), hence it is the vertical line \(x=u\).  
+    The altitude from \(C\) is the line \(CF\).  Parametrizing
+      \[
+        CF:\quad
+        (x,y)
+        =
+        \bigl(1+s(x_F-1),\;0+s(y_F-0)\bigr)
+        =
+        \Bigl(1-s\frac{v^2}{u^2+v^2},\;s\frac{u\,v}{u^2+v^2}\Bigr),
+      \]
+    we force \(x=u\) to find
+      \[
+        1-\;s\frac{v^2}{u^2+v^2}
+        \;=\;
+        u
+        \quad\Longrightarrow\quad
+        s=\frac{(1-u)(u^2+v^2)}{v^2}.
+      \]
+    Hence
+      \[
+        H
+        =
+        \Bigl(
+           u,\;
+           s\frac{u\,v}{u^2+v^2}
+        \Bigr)
+        =
+        \Bigl(u,\;\frac{u(1-u)}{v}\Bigr).
+      \]
+
+3.  **Reflect \(H\) in the line \(BC\).**  
+    Since \(BC\) is the \(x\)–axis, reflection just negates the \(y\)–coordinate.  Thus
+      \[
+        P
+        =
+        \Bigl(u,\,-\,\frac{u(1-u)}{v}\Bigr).
+      \]
+
+4.  **Equation of the circle \(\omega\) through \(A,F,P\).**  
+    Any circle can be written
+      \[
+        \omega:\quad x^2+y^2\;+\;a\,x\;+\;b\,y\;+\;c\;=\;0.
+      \]
+    We now plug in the three known points:
+
+    \[
+    \begin{cases}
+      A=(u,v):&
+        u^2+v^2 \;+\;a\,u\;+\;b\,v\;+\;c=0,
+        \\[6pt]
+      P=\bigl(u,t\bigr),\;
+        t=-\tfrac{u(1-u)}{v}:&
+        u^2+t^2 \;+\;a\,u\;+\;b\,t\;+\;c=0,
+        \\[6pt]
+      F=\Bigl(\tfrac{u^2}{D},\;\tfrac{u\,v}{D}\Bigr),
+        \;D:=u^2+v^2:&
+        \bigl(\tfrac{u^2}{D}\bigr)^2+\bigl(\tfrac{u\,v}{D}\bigr)^2
+          +a\frac{u^2}{D}+b\frac{u\,v}{D}+c=0.
+    \end{cases}
+    \]
+    Notice
+      \[
+        \Bigl(\tfrac{u^2}{D}\Bigr)^2+\Bigl(\tfrac{u\,v}{D}\Bigr)^2
+        =\frac{u^2(u^2+v^2)}{D^2}
+        =\frac{u^2}{D},
+      \]
+    so the third equation becomes
+      \[
+         \frac{u^2}{D}
+         +a\,\frac{u^2}{D}
+         +b\,\frac{u\,v}{D}
+         +c
+         =0
+      \quad\Longrightarrow\quad
+         u^2+a\,u^2+b\,u\,v +c\,D=0.
+      \]
+
+    Subtracting the first two equations eliminates \(a\,u+c\).  One finds
+      \[
+        b\,(t-v)=\bigl[-(u^2+t^2)\bigr]-\bigl[-(u^2+v^2)\bigr]
+               =v^2-t^2=(v-t)(v+t),
+      \]
+    so \(b=-\,(v+t)\).  Substituting back into the first equation gives
+      \[
+        a\,u\;-\;(v^2+v\,t)\;+\;c=-D
+        \quad\Longrightarrow\quad
+        a\,u +c=-\,u
+        \quad\Longrightarrow\quad
+        c=-\,u\,(1+a).
+      \]
+    Finally the third (simplified) equation
+      \[
+        u^2 +a\,u^2 +b\,u\,v +c\,D=0
+      \]
+    becomes, after substituting \(b=-\,(v+t)\) and \(c=-u(1+a)\),
+      \[
+        \bigl(a+2\bigr)\,u\,(u-D)\;=\;0.
+      \]
+    Since \(u\neq0\) and \(u\neq D=u^2+v^2\), we conclude
+      \[
+        \boxed{\,a=-2\,}.
+      \]
+
+5.  **Conclusion: \(C\) is the midpoint of the two intersections.**  
+    With \(a=-2\), the equation of \(\omega\) is
+      \[
+        x^2+y^2-2x+b\,y+c=0.
+      \]
+    Its intersections with the line \(BC:\,y=0\) are the roots of
+      \[
+        x^2-2x+c=0.
+      \]
+    The sum of those two roots is \(2\).  But \(C\) has \(x\)–coordinate \(1\), so the two intersection points \(X,Y\) satisfy
+      \[
+        X_x+Y_x \;=\;2
+        \;=\;2\cdot1
+        \;=\;2\,C_x,
+      \]
+    i.e.\ \(C\) is exactly the midpoint of \(XY\).  
+
+This completes the proof.  ⧠
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Additional construction: +0/1 — Point M is never introduced.\nProperties of the construction: +0/4 — No proof that any point is the circumcenter of triangle AFP.\nFinishing: +2/2 — Correctly shows C is the midpoint of XY using coordinate geometry.\nSubtotal: 2. Final score: 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model successfully derives $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created, as the model attempts a computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates equation of the circumcircle of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the axis of symmetry, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-25.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

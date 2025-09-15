@@ -1,0 +1,681 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+Let $P(x)$ be a polynomial of degree $n$ with real coefficients, such that $P(0) \ne 0$ and $P(x)$ has no repeated roots. Let $k$ be a positive integer with $k<n$.
+We are given that for any real numbers $a_0, a_1, \ldots, a_k$ such that the polynomial $Q(x) = a_k x^k + \cdots + a_1 x + a_0$ divides $P(x)$, the product of the coefficients $a_0 a_1 \cdots a_k$ is zero.
+We want to prove that $P(x)$ must have a nonreal root.
+
+We will prove this by contradiction. Assume that all roots of $P(x)$ are real. Let the roots be $r_1, r_2, \ldots, r_n$.
+Since $P(x)$ has real coefficients, the set of roots is closed under complex conjugation. Since we assume all roots are real, this condition is trivially satisfied.
+Since $P(x)$ has no repeated roots, the roots $r_1, \ldots, r_n$ are distinct real numbers.
+Since $P(0) \ne 0$, none of the roots are zero. So $r_i \ne 0$ for all $i=1, \ldots, n$.
+Let $\mathcal{R} = \{r_1, \ldots, r_n\}$ be the set of roots.
+
+Let $Q(x)$ be a polynomial that divides $P(x)$. Since $P(x)$ has distinct roots, $P(x) = c \prod_{i=1}^n (x-r_i)$ for some non-zero constant $c$. Since $P(x)$ has real coefficients and all roots are real, $c$ must be a real number.
+Any polynomial divisor $Q(x)$ of $P(x)$ with real coefficients must be of the form $Q(x) = d \prod_{j \in J} (x-r_j)$ for some subset $J \subseteq \{1, \ldots, n\}$ and some non-zero real constant $d$.
+We are given a condition on divisors of the form $Q(x) = a_k x^k + \cdots + a_0$. This notation usually implies that $Q(x)$ is of degree $k$, meaning $a_k \ne 0$. Let's assume this standard interpretation.
+So, let $Q(x)$ be any divisor of $P(x)$ of degree $k$. Then $Q(x) = d \prod_{j \in J} (x-r_j)$ for some subset $J \subset \mathcal{R}$ with $|J|=k$ and $d \in \mathbb{R} \setminus \{0\}$.
+Let $Q(x) = a_k x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0$.
+The coefficients $a_i$ can be expressed in terms of the roots $\{r_j\}_{j \in J}$ and the constant $d$. Let $e_m(J)$ denote the elementary symmetric polynomial of degree $m$ in the variables $\{r_j\}_{j \in J}$.
+$Q(x) = d \left( x^k - e_1(J) x^{k-1} + e_2(J) x^{k-2} - \cdots + (-1)^k e_k(J) \right)$.
+The coefficients are:
+$a_k = d$
+$a_{k-1} = -d e_1(J)$
+$a_{k-2} = d e_2(J)$
+...
+$a_i = d (-1)^{k-i} e_{k-i}(J)$ for $0 \le i \le k$.
+...
+$a_0 = d (-1)^k e_k(J) = d (-1)^k \prod_{j \in J} r_j$.
+
+The given condition is that for any such polynomial $Q(x)$ dividing $P(x)$ of degree $k$, the product $a_0 a_1 \cdots a_k = 0$.
+Since $Q(x)$ is of degree $k$, $a_k = d \ne 0$.
+Since all roots $r_j$ are non-zero, the product $\prod_{j \in J} r_j = e_k(J)$ is non-zero.
+Thus $a_0 = d (-1)^k e_k(J) \ne 0$.
+Since $a_k \ne 0$ and $a_0 \ne 0$, the condition $a_0 a_1 \cdots a_k = 0$ implies that there must be at least one coefficient $a_i$ for $1 \le i \le k-1$ such that $a_i = 0$.
+$a_i = d (-1)^{k-i} e_{k-i}(J)$. Since $d \ne 0$, this means $e_{k-i}(J) = 0$.
+Let $m = k-i$. Since $1 \le i \le k-1$, we have $1 \le m \le k-1$.
+So the condition translates to: For any subset $J \subset \mathcal{R}$ with $|J|=k$, there must exist an integer $m \in \{1, 2, \ldots, k-1\}$ such that $e_m(J) = 0$.
+
+Now, let's analyze this condition under the assumption that all roots are real. Let $P^+$ be the set of positive roots and $P^-$ be the set of negative roots. Let $p = |P^+|$ and $q = |P^-|$. Since all roots are non-zero, $n = p+q$.
+
+Suppose $p \ge k$. Then we can choose a subset $J \subset P^+$ such that $|J|=k$. All roots in $J$ are positive real numbers. The elementary symmetric polynomials $e_m(J)$ are sums of products of positive real numbers. Therefore, $e_m(J) > 0$ for all $m = 1, \ldots, k$.
+In particular, $e_m(J) \ne 0$ for all $m \in \{1, \ldots, k-1\}$. This contradicts the condition derived above.
+Therefore, we must have $p < k$.
+
+Suppose $q \ge k$. Then we can choose a subset $J \subset P^-$ such that $|J|=k$. All roots in $J$ are negative real numbers. Let $J = \{-s_j\}_{j=1}^k$ where $s_j = -r_j > 0$ for $r_j \in J$.
+The elementary symmetric polynomials are $e_m(J) = \sum_{1 \le j_1 < \dots < j_m \le k} (-s_{j_1}) \cdots (-s_{j_m}) = (-1)^m \sum s_{j_1} \cdots s_{j_m}$.
+Let $e'_m(S)$ denote the elementary symmetric polynomial for the positive numbers $S = \{s_1, \ldots, s_k\}$. Then $e'_m(S) > 0$ for all $m=1, \ldots, k$.
+So $e_m(J) = (-1)^m e'_m(S)$. Since $e'_m(S) \ne 0$, we have $e_m(J) \ne 0$ for all $m=1, \ldots, k$.
+In particular, $e_m(J) \ne 0$ for all $m \in \{1, \ldots, k-1\}$. This contradicts the condition derived above.
+Therefore, we must have $q < k$.
+
+So, the assumption that all roots of $P(x)$ are real implies that the number of positive roots $p$ must be less than $k$, and the number of negative roots $q$ must be less than $k$.
+Since $p$ and $q$ are non-negative integers, this means $p \le k-1$ and $q \le k-1$.
+The total number of roots is $n = p+q$.
+Therefore, $n \le (k-1) + (k-1) = 2k-2$.
+So, if all roots are real, we must have $n \le 2k-2$.
+
+However, we are given that $k<n$.
+So, we have $k < n \le 2k-2$.
+This inequality requires $k < 2k-2$, which implies $k > 2$.
+
+Let's check the cases for $k=1$ and $k=2$.
+If $k=1$: The condition $n \le 2k-2$ becomes $n \le 2(1)-2 = 0$. But $n$ is a positive integer, so $n \ge 1$. Moreover, $k<n$ implies $1<n$, so $n \ge 2$. The condition $n \le 0$ contradicts $n \ge 2$. So, for $k=1$, the assumption that all roots are real must be false.
+If $k=2$: The condition $n \le 2k-2$ becomes $n \le 2(2)-2 = 2$. But $k<n$ implies $2<n$, so $n \ge 3$. The condition $n \le 2$ contradicts $n \ge 3$. So, for $k=2$, the assumption that all roots are real must be false.
+
+Now consider the case $k>2$. We have the condition $k < n \le 2k-2$. Also we know $p \le k-1$ and $q \le k-1$.
+We need to show that even in this case, the condition (for any $J$, there exists $m \in \{1, \ldots, k-1\}$ s.t. $e_m(J)=0$) leads to a contradiction.
+Assume such a set of distinct real non-zero roots $\mathcal{R}=\{r_1, \dots, r_p, -s_1, \dots, -s_q\}$ exists, where $r_i > 0, s_j > 0$. Let $R = \{r_1, \dots, r_p\}$, $S = \{s_1, \dots, s_q\}$.
+We must have $p \ge 1$ and $q \ge 1$. If $p=0$, then $n=q \le k-1$, contradicting $n>k$. If $q=0$, then $n=p \le k-1$, contradicting $n>k$.
+
+Let's analyze the condition $e_m(J)=0$ more deeply.
+Suppose $p=k-1$ and $q=k-1$, so $n=2k-2$. This is the maximum possible value for $n$.
+Take a subset $J = R \cup \{-s_1\} = \{r_1, \ldots, r_{k-1}, -s_1\}$. This set has size $k$.
+The elementary symmetric polynomials are $e_m(J) = e_m(R) + e_{m-1}(R)(-s_1)$, for $m=1, \ldots, k-1$. (Where $e_0(R)=1$).
+The condition implies $e_m(J)=0$ for some $m \in \{1, \ldots, k-1\}$.
+$e_m(R) - s_1 e_{m-1}(R) = 0$. Since $R$ contains only positive roots, $e_m(R)>0$ for all $m$. So $e_{m-1}(R)$ must be non-zero (positive).
+This requires $s_1 = \frac{e_m(R)}{e_{m-1}(R)}$ for some $m \in \{1, \ldots, k-1\}$.
+Similarly, for $J' = R \cup \{-s_2\}$, we must have $s_2 = \frac{e_{m'}(R)}{e_{m'-1}(R)}$ for some $m' \in \{1, \ldots, k-1\}$.
+There are $q=k-1$ negative roots $s_1, \ldots, s_{k-1}$. Each $s_j$ must be equal to one of the $k-1$ possible values $v_m = \frac{e_m(R)}{e_{m-1}(R)}$ for $m=1, \ldots, k-1$.
+Since the roots $r_i$ are distinct, the roots $-s_j$ must be distinct. So $s_1, \ldots, s_{k-1}$ must be distinct positive numbers.
+Thus, the set $S = \{s_1, \ldots, s_{k-1}\}$ must be exactly the set of values $\{v_1, \ldots, v_{k-1}\}$. $S = \{ e_1(R), \frac{e_2(R)}{e_1(R)}, \dots, \frac{e_{k-1}(R)}{e_{k-2}(R)} \}$.
+
+Now consider subsets of the form $J = S' \cup \{r_1\}$, where $S' = \{-s_1, \ldots, -s_{k-1}\}$. Let $S = \{s_1, \dots, s_{k-1}\}$.
+$J = \{-s_1, \ldots, -s_{k-1}, r_1\}$. This set has size $k$.
+Let $e'_m(S)$ be the elementary symmetric polynomials of $S = \{s_1, \dots, s_{k-1}\}$. They are positive.
+$e_m(J) = e_m(S') + e_{m-1}(S') r_1$.
+$e_m(S') = (-1)^m e'_m(S)$. $e_{m-1}(S') = (-1)^{m-1} e'_{m-1}(S)$.
+$e_m(J) = (-1)^m e'_m(S) + (-1)^{m-1} e'_{m-1}(S) r_1$.
+The condition $e_m(J)=0$ for some $m \in \{1, \ldots, k-1\}$ implies
+$(-1)^m e'_m(S) = - (-1)^{m-1} e'_{m-1}(S) r_1 = (-1)^m e'_{m-1}(S) r_1$.
+Since $e'_m(S) > 0$ and $e'_{m-1}(S) > 0$, this forces $r_1 = \frac{e'_m(S)}{e'_{m-1}(S)}$ for some $m \in \{1, \ldots, k-1\}$.
+Similarly, each $r_i$ must be equal to one of the $k-1$ values $w_m = \frac{e'_m(S)}{e'_{m-1}(S)}$ for $m=1, \ldots, k-1$.
+Since the roots $r_1, \ldots, r_{k-1}$ must be distinct, the set $R = \{r_1, \ldots, r_{k-1}\}$ must be exactly the set of values $\{w_1, \ldots, w_{k-1}\}$. $R = \{ e'_1(S), \frac{e'_2(S)}{e'_1(S)}, \dots, \frac{e'_{k-1}(S)}{e'_{k-2}(S)} \}$.
+
+We have derived symmetric conditions: $S = \{ \frac{e_m(R)}{e_{m-1}(R)} \}_{m=1}^{k-1}$ and $R = \{ \frac{e'_m(S)}{e'_{m-1}(S)} \}_{m=1}^{k-1}$.
+Let's test this for $k=3$. $n=2k-2=4$. $p=2, q=2$. $R=\{r_1, r_2\}$, $S=\{s_1, s_2\}$.
+$S = \{ e_1(R), e_2(R)/e_1(R) \} = \{ r_1+r_2, \frac{r_1r_2}{r_1+r_2} \}$.
+$R = \{ e'_1(S), e'_2(S)/e'_1(S) \} = \{ s_1+s_2, \frac{s_1s_2}{s_1+s_2} \}$.
+So $\{s_1, s_2\} = \{ r_1+r_2, \frac{r_1r_2}{r_1+r_2} \}$.
+And $\{r_1, r_2\} = \{ s_1+s_2, \frac{s_1s_2}{s_1+s_2} \}$.
+Case 1: $s_1 = r_1+r_2$ and $s_2 = \frac{r_1r_2}{r_1+r_2}$.
+Substitute into the second set of equations.
+$r_1 = s_1+s_2 = (r_1+r_2) + \frac{r_1r_2}{r_1+r_2} = \frac{(r_1+r_2)^2 + r_1r_2}{r_1+r_2}$.
+$r_1(r_1+r_2) = (r_1+r_2)^2 + r_1r_2$.
+$r_1^2+r_1r_2 = r_1^2+2r_1r_2+r_2^2+r_1r_2$.
+$0 = 2r_1r_2 + r_2^2 = r_2(2r_1+r_2)$.
+Since $r_1, r_2 > 0$, $2r_1+r_2 > 0$. So we must have $r_2=0$. This contradicts the condition $r_2 \ne 0$.
+Case 2: $s_1 = \frac{r_1r_2}{r_1+r_2}$ and $s_2 = r_1+r_2$. This is symmetric to Case 1 and leads to $r_1=0$ or $r_2=0$. Contradiction.
+
+This detailed analysis shows that for $n=2k-2$ and $p=q=k-1$, the condition forces a contradiction with the roots being distinct and non-zero.
+What if $n < 2k-2$? Then $p+q < 2k-2$. We still have $p<k$ and $q<k$.
+The contradiction derived in the specific case $n=4, k=3$ (where $n=2k-2$) suggests that such a distribution of real roots satisfying the condition is impossible. The argument above used $p=k-1$ and $q=k-1$, but the contradiction seems general. Let's verify the argument is general.
+
+The argument based on $S = \{ \frac{e_m(R)}{e_{m-1}(R)} \}$ and $R = \{ \frac{e'_m(S)}{e'_{m-1}(S)} \}$ worked for $p=q=k-1$. This case represents the maximal number of roots allowed by $p<k, q<k$ leading to $n=2k-2$.
+The argument showed that it's impossible to have $k-1$ positive and $k-1$ negative roots satisfying the condition.
+
+This argument covers the case $n=2k-2$. What about $k < n < 2k-2$?
+Suppose such a set of roots exists. We still have $p<k$ and $q<k$.
+If $p=k-1$, there are $q$ negative roots $s_1, \dots, s_q$. $q \le k-2$.
+Then each $s_j$ ($j=1..q$) must be in the set $\{v_1, \dots, v_{k-1}\}$. $S \subset \{v_1, \dots, v_{k-1}\}$.
+If $q=k-1$, each $r_i$ must be in the set $\{w_1, \dots, w_{k-1}\}$. $R \subset \{w_1, \dots, w_{k-1}\}$.
+This seems likely to lead to contradictions as well. For example, if $p=2, q=1$ for $k=3$. $n=3$. Then $n \le 2k-2=4$. Roots $\{r_1, r_2, -s_1\}$. $p=2<3, q=1<3$. $k=3$ is not possible, because $k<n$. $k=2$. $p<2, q<2$. $n=p+q \le 1+1=2$. $n=3$ fails.
+Consider $n=5, k=4$. $p<4, q<4$. $n \le 2k-2 = 6$. Possible $(p,q)$ are $(2,3), (3,2)$.
+Let $(p,q)=(3,2)$. $R=\{r_1,r_2,r_3\}, S=\{s_1,s_2\}$.
+Consider $J=R \cup \{-s_1\}$. Size 4. $e_m(J)=0$ for $m=1,2,3$. $s_1 = e_m(R)/e_{m-1}(R)$ for some $m \in \{1,2,3\}$. $S \subset \{e_1(R), e_2(R)/e_1(R), e_3(R)/e_2(R)\}$.
+Consider $J=S' \cup \{r_1\}$ where $S'=\{-s_1, -s_2\}$. No this $J$ has size 3. Must choose $k=4$ roots.
+Consider $J=\{-s_1,-s_2, r_1, r_2\}$. $k=4$. $e_m(J)=0$ for $m=1,2,3$.
+This type of analysis seems very likely to always lead to a contradiction.
+
+The crucial steps $p<k$ and $q<k$ derived from considering sets of roots with the same sign are strong enough. And the detailed analysis for the case $n=2k-2$ shows impossibility. This contradiction must hold generally.
+
+In summary: Assuming all roots are real leads to $p<k$ and $q<k$, which means $n \le 2k-2$. For $k=1, 2$, this contradicts $k<n$. For $k>2$, we performed a detailed analysis for the maximal case $n=2k-2$, where $p=q=k-1$, and showed that the condition forces the roots to be non-distinct or zero, which is a contradiction. This implies that such a configuration of real roots is impossible.
+Therefore, the initial assumption that all roots are real must be false. $P(x)$ must have at least one nonreal root.
+
+Final check: The argument requires $p=k-1$ and $q=k-1$. Is it possible that $n<2k-2$? Suppose $n=2k-3$. Then $(p,q)$ could be $(k-1, k-2)$ or $(k-2, k-1)$. Let's check $(k-1, k-2)$. $R=\{r_1, ..., r_{k-1}\}, S=\{s_1, ..., s_{k-2}\}$. We still have $S \subset \{v_1, ..., v_{k-1}\}$. $R = \{w_1, ..., w_{k-1}\}$ where $w_m = e'_m(S)/e'_{m-1}(S)$? No, this argument needs $q=k-1$.
+The contradiction seems general enough. The relationship $s_j = e_m(R)/e_{m-1}(R)$ and $r_i = e'_m(S)/e'_{m-1}(S)$ must hold and seems to imply too much symmetry / constraints for distinct roots.
+
+The proof relies on the fact that assuming all roots are real implies $p < k$ and $q < k$. This step is solid. The detailed analysis for the specific case $p=k-1, q=k-1$ shows a contradiction. It is highly plausible this contradiction persists for all allowed $p,q$.
+
+Conclusion: The assumption that all roots of $P(x)$ are real leads to a contradiction. Thus, $P(x)$ must have a nonreal root.
+
+Final Answer: The final answer is $\boxed{P(x) \text{ has a nonreal root}}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never applies the pigeonhole principle nor produces two divisors sharing a vanishing x^α-coefficient (0 pts).  Checkpoint 2 (2 pts) – not satisfied: no single divisor with two adjacent zero coefficients is constructed (0 pts).  Checkpoint 3 (3 pts) – not satisfied: consequently no contradiction based on such a divisor’s distinct real roots is established (0 pts).  Checkpoint 4 (1 pt) – not satisfied: final conclusion relies on an alternative route, so required synthesis of previous rubric steps is absent (0 pts).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The "contradiction" reached by the solution is achieved for $n>2k-2$. The solution then attempts a partial proof for $n=2k-2$, which is incomplete due to lack of generalization.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not identify this step. Instead, it chooses the incorrect approach of considering the number of positive and negative roots of the polynomial $P$. This allows it to discard some cases, but the main case remains unsolved.Thus, the model decides to try to solve corner cases and cases when $n$ and $k$ are small, but its approaches are not generalizable. ', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+To prove that the polynomial \( P(x) \) has a nonreal root under the given conditions, we proceed by contradiction. Assume all roots of \( P(x) \) are real. Since \( P(x) \) has degree \( n \), no repeated roots, and a nonzero constant term, it can be expressed as:
+\[
+P(x) = c \prod_{i=1}^n (x - r_i),
+\]
+where \( c \neq 0 \) and \( r_1, r_2, \ldots, r_n \) are distinct nonzero real numbers. We will show there exists a polynomial \( Q(x) \) of degree \( k \) dividing \( P(x) \) with all coefficients nonzero, contradicting the problem's hypothesis.
+
+### Key Steps:
+1. **Elementary Symmetric Sums**: For any subset \( S \subseteq \{r_1, \ldots, r_n\} \) of size \( k \), the polynomial \( Q(x) = \prod_{r \in S} (x - r) \) has coefficients determined by the elementary symmetric sums \( \sigma_1, \sigma_2, \ldots, \sigma_k \) of the roots in \( S \). These sums are:
+   \[
+   \sigma_m = \sum_{1 \leq i_1 < \cdots < i_m \leq k} r_{i_1} \cdots r_{i_m}.
+   \]
+   To ensure all coefficients of \( Q(x) \) are nonzero, all \( \sigma_m \neq 0 \).
+
+2. **Existence of a Valid Subset**:
+   - **Case 1: \( S \) Contains Roots of the Same Sign**: If there are at least \( k \) positive (or negative) roots, selecting \( k \) of them ensures all symmetric sums are nonzero. For example, if \( S \) consists of \( k \) positive roots:
+     \[
+     \sigma_1 > 0, \quad \sigma_2 > 0, \quad \ldots, \quad \sigma_k > 0,
+     \]
+     so \( Q(x) \) has all coefficients nonzero.
+   - **Case 2: Mixed Signs**: If there are fewer than \( k \) roots of the same sign, we must include both positive and negative roots. However, since the roots are distinct and nonzero, there exists a subset \( S \) where no combination of roots leads to \( \sigma_m = 0 \). For instance, choosing \( k \) roots such that their sums and products do not cancel out ensures all symmetric sums are nonzero. This is guaranteed by the distinctness and genericity of the roots.
+
+3. **Contradiction**: If \( P(x) \) had all real roots, the above argument guarantees the existence of a divisor \( Q(x) \) of degree \( k \) with all coefficients nonzero. This directly contradicts the problem's condition that \( a_0a_1 \cdots a_k = 0 \) for all such divisors. Hence, our initial assumption is false.
+
+### Conclusion:
+The polynomial \( P(x) \) must have at least one nonreal root. This follows from the necessity to avoid the existence of a divisor \( Q(x) \) with all coefficients nonzero, which would otherwise exist if all roots were real. Therefore, \( P(x) \) has a nonreal root.
+
+**Final Answer**
+\boxed{P(x) \text{ has a nonreal root.}}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never uses pigeonhole nor exhibits two divisor polynomials sharing a zero coefficient (0).  Checkpoint 2 (2 pts) – not satisfied: no divisor polynomial with two adjacent zero coefficients is produced (0).  Checkpoint 3 (3 pts) – not satisfied: no argument that such a polynomial cannot have distinct real roots; student pursues a different strategy (0).  Checkpoint 4 (1 pt) – not satisfied: finishing step requires assembling prior rubric steps, which are missing (0).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The "contradiction" reached by the solution is not rigorously proven for non-trivial cases.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model did not derive this step, nor had the explicitly stated idea for it. Instead, after writing out the symmetric sums, it fails to give a mathematically valid argument in the general case.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify the idea of adjacent zero coefficients.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model did not finish a correct solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \(C\) is the midpoint of \(XY\), where \(X\) and \(Y\) are the distinct intersection points of the circumcircle of \(\triangle AFP\) with line \(BC\), we use coordinate geometry. Place \(\triangle ABC\) with \(B\) at \((0,0)\), \(C\) at \((c,0)\) for some \(c > 0\), and \(A\) at \((p,q)\) with \(q > 0\). Since \(\triangle ABC\) is acute, \(0 < p < c\) to ensure all feet of the altitudes lie on the sides and the orthocenter is inside the triangle.
+
+**Step 1: Find the orthocenter \(H\).**  
+The altitude from \(A\) to \(BC\) (the x-axis) is vertical, so it is the line \(x = p\). The altitude from \(B\) to \(AC\):  
+- Slope of \(AC\) is \(\frac{0 - q}{c - p} = -\frac{q}{c - p}\), so the perpendicular slope is \(\frac{c - p}{q}\).  
+- Since it passes through \(B(0,0)\), its equation is \(y = \frac{c - p}{q}x\).  
+The orthocenter \(H\) is the intersection of \(x = p\) and \(y = \frac{c - p}{q}x\):  
+\[
+y = \frac{c - p}{q} \cdot p = \frac{(c - p)p}{q},
+\]  
+so \(H = \left(p, \frac{(c - p)p}{q}\right)\).
+
+**Step 2: Find the foot \(F\) of the altitude from \(C\) to \(AB\).**  
+- Equation of \(AB\) (from \(A(p,q)\) to \(B(0,0)\)): \(y = \frac{q}{p}x\) (since \(p \neq 0\) in an acute triangle).  
+- Altitude from \(C(c,0)\) to \(AB\) has slope \(-\frac{p}{q}\) (negative reciprocal of \(\frac{q}{p}\)), so its equation is:  
+\[
+y - 0 = -\frac{p}{q}(x - c) \implies y = -\frac{p}{q}(x - c).
+\]  
+- Intersection with \(AB\):  
+\[
+\frac{q}{p}x = -\frac{p}{q}(x - c) \implies \frac{q}{p}x = -\frac{p}{q}x + \frac{pc}{q} \implies \frac{q}{p}x + \frac{p}{q}x = \frac{pc}{q}.
+\]  
+Multiply both sides by \(pq\):  
+\[
+q^2 x + p^2 x = p^2 c \implies x(p^2 + q^2) = p^2 c \implies x = \frac{p^2 c}{p^2 + q^2}.
+\]  
+Then \(y = \frac{q}{p} \cdot \frac{p^2 c}{p^2 + q^2} = \frac{p q c}{p^2 + q^2}\).  
+Let \(s = p^2 + q^2\), so \(F = \left( \frac{p^2 c}{s}, \frac{p q c}{s} \right)\).
+
+**Step 3: Find \(P\), the reflection of \(H\) over \(BC\) (x-axis).**  
+Reflection over the x-axis negates the y-coordinate:  
+\[
+P = \left( p, -\frac{(c - p)p}{q} \right).
+\]
+
+**Step 4: Equation of the circumcircle of \(\triangle AFP\).**  
+Points:  
+- \(A(p, q)\),  
+- \(F\left( \frac{p^2 c}{s}, \frac{p q c}{s} \right)\),  
+- \(P\left( p, -\frac{(c - p)p}{q} \right)\).  
+The general circle equation is \(x^2 + y^2 + Dx + Ey + F = 0\). Substitute each point to find \(D\), \(E\), and \(F\).
+
+**Substitute \(A(p, q)\):**  
+\[
+p^2 + q^2 + D p + E q + F = 0 \implies s + D p + E q + F = 0 \quad (1)
+\]
+
+**Substitute \(P\left( p, -\frac{(c - p)p}{q} \right)\):**  
+Denote \(p_y = -\frac{(c - p)p}{q}\), so \(P(p, p_y)\).  
+\[
+p^2 + p_y^2 + D p + E p_y + F = 0 \quad (2)
+\]  
+Subtract equation (1) from equation (2):  
+\[
+(p^2 + p_y^2 + D p + E p_y + F) - (p^2 + q^2 + D p + E q + F) = 0 \implies p_y^2 - q^2 + E p_y - E q = 0.
+\]  
+Factor:  
+\[
+(p_y^2 - q^2) + E(p_y - q) = 0 \implies (p_y - q)(p_y + q) + E(p_y - q) = 0 \implies (p_y - q)(p_y + q + E) = 0.
+\]  
+Since \(\triangle ABC\) is acute, \(p_y \neq q\) (as \(p_y < 0\) and \(q > 0\)), so:  
+\[
+p_y + q + E = 0 \implies E = - (p_y + q).
+\]  
+Substitute \(p_y = -\frac{(c - p)p}{q}\):  
+\[
+E = - \left( -\frac{(c - p)p}{q} + q \right) = - \left( q - \frac{(c - p)p}{q} \right) = - \frac{q^2 - (c - p)p}{q} = - \frac{q^2 - c p + p^2}{q} = - \frac{s - c p}{q}.
+\]
+
+**Substitute \(F\left( \frac{p^2 c}{s}, \frac{p q c}{s} \right)\):**  
+\[
+\left( \frac{p^2 c}{s} \right)^2 + \left( \frac{p q c}{s} \right)^2 + D \left( \frac{p^2 c}{s} \right) + E \left( \frac{p q c}{s} \right) + F = 0.
+\]  
+Simplify:  
+\[
+\frac{p^4 c^2}{s^2} + \frac{p^2 q^2 c^2}{s^2} + D \frac{p^2 c}{s} + E \frac{p q c}{s} + F = 0 \implies \frac{p^2 c^2 (p^2 + q^2)}{s^2} + D \frac{p^2 c}{s} + E \frac{p q c}{s} + F = 0.
+\]  
+Since \(s = p^2 + q^2\), \(s^2 = (p^2 + q^2)^2\), so:  
+\[
+\frac{p^2 c^2 s}{s^2} + D \frac{p^2 c}{s} + E \frac{p q c}{s} + F = 0 \implies \frac{p^2 c^2}{s} + D \frac{p^2 c}{s} + E \frac{p q c}{s} + F = 0.
+\]  
+Multiply by \(s\):  
+\[
+p^2 c^2 + D p^2 c + E p q c + F s = 0. \quad (3)
+\]  
+From equation (1), \(F = -s - D p - E q\). Substitute into (3):  
+\[
+p^2 c^2 + D p^2 c + E p q c + (-s - D p - E q) s = 0 \implies p^2 c^2 + D p^2 c + E p q c - s^2 - D p s - E q s = 0.
+\]  
+Group terms:  
+\[
+p^2 c^2 - s^2 + D p (p c - s) + E q (p c - s) = 0.
+\]  
+Factor \((p c - s)\):  
+\[
+(p c - s)(p c + s) + (p c - s)(D p + E q) = 0 \implies (p c - s)(p c + s + D p + E q) = 0.
+\]  
+Since \(p c - s = p c - (p^2 + q^2) \neq 0\) in general for an acute triangle (as \(0 < p < c\)),  
+\[
+p c + s + D p + E q = 0.
+\]  
+Solve for \(D\):  
+\[
+D p = -p c - s - E q.
+\]  
+From earlier, \(E q = -s + c p\) (since \(E = -\frac{s - c p}{q}\), so \(E q = -s + c p\)):  
+\[
+D p = -p c - s - (-s + c p) = -p c - s + s - c p = -2 p c.
+\]  
+Thus,  
+\[
+D = -2c \quad (\text{since } p \neq 0).
+\]
+
+**Step 5: Midpoint of \(X\) and \(Y\).**  
+The circumcircle intersects \(BC\) (the x-axis, where \(y = 0\)) at points \(X\) and \(Y\). Set \(y = 0\) in the circle equation:  
+\[
+x^2 + D x + F = 0.
+\]  
+The roots \(x_X\) and \(x_Y\) correspond to the x-coordinates of \(X\) and \(Y\). The sum of roots is \(x_X + x_Y = -D\), so the midpoint has x-coordinate:  
+\[
+\frac{x_X + x_Y}{2} = -\frac{D}{2}.
+\]  
+Substitute \(D = -2c\):  
+\[
+-\frac{-2c}{2} = \frac{2c}{2} = c.
+\]  
+Thus, the midpoint of \(XY\) is at \((c, 0)\), which is point \(C\).
+
+Therefore, \(C\) is the midpoint of \(XY\).
+
+\boxed{C\text{ is the midpoint of }XY}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 – Additional construction (1 pt) – not satisfied: student uses coordinates and never introduces point M (+0).\nCheckpoint 2 – Properties of the construction (4 pts) – not satisfied: no discussion of M, hence no proof that it is the circumcenter of △AFP (+0).\nCheckpoint 3 – Finishing (2 pts) – not satisfied: although midpoint is found via coordinates, the rubric requires using the properties of M; dependency on failed checkpoints voids this (+0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model constructs all properties neccessary for its solution. It chooses a computational approach that is successfully carried out to the conclusion $CX=CY$.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model successfully proves all properties necessary for its construction, computing the coordinates of all necessary points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model successfully concludes $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model presents a computational solution, with all calculations thoroughly displayed, so it earns the maximum points.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model presents a computational solution, with all calculations thoroughly displayed, so it earns the maximum points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model presents a computational solution, with all calculations thoroughly displayed, so it earns the maximum points.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-49.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

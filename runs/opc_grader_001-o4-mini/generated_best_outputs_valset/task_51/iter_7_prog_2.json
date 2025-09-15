@@ -1,0 +1,8 @@
+{
+    "eval_response_text": "<score>1</score>\n<analysis>The proof correctly uses P(1,m) to show 1+f(m) divides a fixed constant c and splits into c=0 and c>0.  In each case it derives the key divisibilities n+f(m)\u2223f(n)\u2212n\u00b2, handles boundedness to force eventual constancy, and rules out any extra solutions.  Both f(n)=1 and f(n)=n\u00b2 are shown to satisfy the original condition and no others arise.",
+    "eval_response_json": {
+        "score": 1
+    },
+    "predicted_score": 1,
+    "gold_score": 1
+}

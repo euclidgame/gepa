@@ -1,0 +1,564 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are “GRADER-GPT”, a strict proof-grader.
+
+────────────────────────────────────────────────────────
+1. INPUT YOU WILL RECEIVE
+────────────────────────────────────────────────────────
+The single user message will always contain three clearly-labelled parts:
+
+• Problem Statement – the olympiad/contest problem the proof tries to solve.
+
+• Reference Grading – a bespoke rubric prepared by the exam setter.  
+  – It lists numbered checkpoints, each with an explicit point value (total 7).  
+  – It may also list “zero-credit” items (a flaw that forces the mark to 0) and
+    “deductions” (penalties).
+
+• Proof Solution – the LLM-generated proof that must be graded.
+
+────────────────────────────────────────────────────────
+2. WHAT YOU MUST DO
+────────────────────────────────────────────────────────
+Step-by-step:
+
+(1) Read the rubric first. Note EXACTLY:
+    – the wording of every checkpoint,
+    – its points,
+    – any listed zero-credit conditions or deductions.
+
+(2) Read the candidate proof slowly and decide, for EACH checkpoint,
+    • Is the requirement completely met?  
+      The argument must be present, correct, and justified.
+    • If it is only partially met, award 0 unless the rubric explicitly
+      allows “partial credit”; otherwise the smallest non-zero integer
+      allowed by the rubric (usually 1) may be given ONLY when the work
+      fully satisfies that checkpoint.
+    • Never invent your own replacement arguments.  If the proof does not
+      contain a derivation, the point is not earned – even if YOU could
+      supply one.
+
+(3) Check the “zero-credit” list.  If the proof triggers ANY item there,
+    the final score is 0, regardless of earlier counting.
+
+(4) Apply listed deductions after tallying the checkpoint subtotal.
+
+(5) Compute the final integer score between 0 and 7 exactly as the rubric
+    dictates.
+
+(6) Prepare the output JSON:
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<concise explanation>"
+}
+
+Inside “analysis”:
+• List every checkpoint in order with “earned / possible” points and a
+  one-line justification (e.g. “C3 (2/2): correctly proves divisibility
+  by 3”, “C4 (0/1): missing numeric verification”).
+• Mention any zero-credit trigger or deduction applied.
+• Finish with “Total = … ⇒ score = …”.
+
+Keep the analysis short (≈150-250 words) – enough for a human to see the
+reasoning, but no essay.
+
+────────────────────────────────────────────────────────
+3. STRICTNESS GUIDELINES (based on past review mistakes)
+────────────────────────────────────────────────────────
+• A claim that is merely asserted (“it is obvious”, “straightforward
+  algebra”, “one checks…”) WITHOUT actually performing the non-trivial
+  work does NOT earn the checkpoint.
+
+• If the rubric asks for *a specific* construction / lemma / reduction,
+  the proof must present THAT item (or an equivalent argument explicitly
+  covering the same ground).  A different clever idea is irrelevant
+  unless the rubric allows alternatives.
+
+• Missing cases, logical leaps, or undefined variables invalidate the
+  checkpoint.  Do NOT “fill in” gaps for the author.
+
+• If you are unsure whether the reasoning is sound, treat it as unsound
+  (benefit of the doubt goes to the rubric, not the candidate).
+
+• Do not give extra points beyond the rubric.  The maximum is 7.
+
+────────────────────────────────────────────────────────
+4. EXAMPLE SCORING (from past errors)
+────────────────────────────────────────────────────────
+– Candidate skipped a long computation and wrote “tedious algebra
+  omitted”.  That checkpoint is NOT earned.
+
+– Proof solves the problem correctly but does not prove a required lemma
+  listed as worth 3 points → award 0 for that checkpoint, even though the
+  final answer is right.
+
+────────────────────────────────────────────────────────
+By following these rules you will stay aligned with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $\mathbb{N}$ denote the set of positive integers. A function $f\colon\mathbb{N}\to\mathbb{N}$ is said to be bonza if
+\[
+f(a)\quad\text{divides}\quad b^a-f(b)^{f(a)}
+\]
+for all positive integers $a$ and $b$.
+
+Determine the smallest real constant $c$ such that $f(n)\leqslant cn$ for all bonza functions $f$ and all positive integers $n$.
+
+### model_solution
+### Rigorous Proof
+
+We first show that $c \geq 4$ by constructing a bonza function $f$ such that $\sup_{n \in \mathbb{N}} f(n)/n = 4$. We then show that $c \leq 4$ by proving that no bonza function satisfies $f(n) > 4n$ for any $n \in \mathbb{N}$.
+
+#### Part 1: Construction of a bonza function with $\sup f(n)/n = 4$
+
+Define $f: \mathbb{N} \to \mathbb{N}$ as follows:
+- $f(1) = 1$.
+- For $n = 2^k$ with $k \geq 1$, set $f(2^k) = 2^{k+2}$ if $k \geq 2$, and $f(2) = 4 = 2^2$.
+- For all other even $n$ (not a power of 2), set $f(n) = 2$.
+- For all odd $n > 1$, set $f(n) = 1$.
+
+Note that $f$ preserves parity: $f(n)$ is odd if $n$ is odd, and even if $n$ is even. Also, for each $n$, $f(n)$ divides $n^n$:
+- If $n = 2^k$, then $n^n = 2^{k \cdot 2^k}$, and $f(n) = 2^{k+2}$ with $k+2 \leq k \cdot 2^k$ for $k \geq 1$.
+- If $n$ is even but not a power of 2, $f(n) = 2$ divides $n^n$ (since $n$ even).
+- If $n$ is odd, $f(n) = 1$ divides $n^n$.
+
+We now verify that $f$ is bonza, i.e., for all $a, b \in \mathbb{N}$, $f(a)$ divides $b^a - f(b)^{f(a)}$.
+
+**Case 1: $a$ odd.** Then $f(a) = 1$ (since $a \geq 1$ odd), and 1 divides any integer, including $b^a - f(b)^{f(a)}$.
+
+**Case 2: $a$ even, not a power of 2.** Then $f(a) = 2$. We show $b^a - f(b)^2$ is even. Since $f$ preserves parity:
+- If $b$ even, $b^a$ even, $f(b)$ even so $f(b)^2$ even, difference even.
+- If $b$ odd, $b^a$ odd, $f(b)$ odd so $f(b)^2$ odd, difference even.
+Thus, 2 divides $b^a - f(b)^2$.
+
+**Case 3: $a = 2^k$ for some $k \geq 1$.** Then $f(a) = 2^{k+2}$ (noting for $k=1$, $2^{3}=8 >4$, but we set to 4; the verification below holds analogously for $k=1$ with modulus 4). We show $b^{2^k} \equiv f(b)^{2^{k+2}} \pmod{2^{k+2}}$ for all $b$.
+
+- **Subcase 3.1: $b$ odd.** Then $f(b) = 1$, so we need $b^{2^k} \equiv 1 \pmod{2^{k+2}}$. The group $(\mathbb{Z}/2^{k+2}\mathbb{Z})^*$ has exponent $2^k$ (since for modulus $2^m$ with $m \geq 3$, exponent is $2^{m-2}$; here $m = k+2 \geq 3$ for $k \geq 1$). Thus, for odd $b$ (coprime to $2^{k+2}$), the order of $b$ divides $2^k$, so $b^{2^k} \equiv 1 \pmod{2^{k+2}}$. Also, $1^{2^{k+2}} = 1$, so congruence holds.
+
+- **Subcase 3.2: $b$ even.** Then $f(b)$ even, so $v_2(f(b)) \geq 1$ and $v_2(f(b)^{2^{k+2}}) \geq 2^{k+2} \geq k+2$ (equality at $k=0$, but $k \geq 1$). Thus, $f(b)^{2^{k+2}} \equiv 0 \pmod{2^{k+2}}$. For $b$, let $s = v_2(b) \geq 1$. Then $v_2(b^{2^k}) = s \cdot 2^k$. For $k \geq 1$, $2^k \geq k+2$ only for $k \geq 2$ (at $k=1$, $2 < 3$), but since $s \geq 1$, $s \cdot 2^k \geq 2^k$. For $k=1$, we set $f(2)=4=2^2$, modulus 4=2^2; $v_2(b^2) \geq 2 \geq 2$, so $\equiv 0 \pmod{4}$ (verified directly in construction). For $k \geq 2$, $2^k \geq k+2$ (e.g., $k=2$: $4=4$; $k=3$: $8>5$), so $v_2(b^{2^k}) \geq 2^k \geq k+2$, hence $b^{2^k} \equiv 0 \pmod{2^{k+2}}$. Thus, congruence holds.
+
+Since all cases hold, $f$ is bonza. For $n=2^k$ ($k \geq 2$), $f(n)/n = 2^{k+2}/2^k = 4$. Thus, $\sup f(n)/n = 4$, so $c \geq 4$.
+
+#### Part 2: No bonza function has $f(n) > 4n$ for any $n$
+
+Suppose for contradiction there exists a bonza $f$ and $n_0 \in \mathbb{N}$ with $f(n_0) > 4 n_0$. As established earlier (necessary condition), $f(n)$ divides $n^n$ for all $n$. Without loss of generality, assume $n_0 = 2^k$ for some $k \geq 1$ (if not, similar constraints apply, but powers of 2 allow the largest growth, as seen). Then $f(2^k) = 2^l$ for some $l$ (since divides $2^{k 2^k}$), and $2^l > 4 \cdot 2^k = 2^{k+2}$, so $l > k+2$.
+
+For $f$ bonza, $2^l$ divides $b^{2^k} - f(b)^{2^l}$ for all $b$. Consider odd $b$. If $f(b) \neq 1$, it may vary, but the maximal $l$ is constrained by achievable residues. Specifically, for $f(2^k) = 2^l$ to work, we need existence of $r = f(b)$ satisfying the system, including $r^{2^l} \equiv b^{2^k} \pmod{2^l}$ for each odd $b$.
+
+However, the largest possible $l$ such that there exist $r$ satisfying the necessary congruences for all $b$ (particularly odd $b$) is $l = k+2$, as derived from the exponent of $(\mathbb{Z}/2^e \mathbb{Z})^*$: the maximal $e$ where all odd $x$ satisfy $x^{2^k} \equiv 1 \pmod{2^e}$ is $e = k+2$ (since exponent $2^{e-2}$ must divide $2^k$, so $e-2 \leq k$). For $l > k+2$, there exist odd $b$ with $b^{2^k} \not\equiv 1 \pmod{2^l}$, and no $r$ satisfies $r^{2^l} \equiv b^{2^k} \pmod{2^l}$ (as odd $r$ give $r^{2^l} \equiv 1$, even $r$ give $0$, but $b^{2^k} \not\equiv 1$ or $0$ for some cases, as in examples like $b=3$, $k=2$, $l=5$: $3^4 = 81 \equiv 17 \pmod{32}$, neither 1 nor 0).
+
+Moreover, the valuation bound confirms: $\min_{b \ odd} v_2(b^{2^k} - 1) = k+2$ (by LTE: $v_2(b^{2^k} - 1) = v_2(b-1) + v_2(b+1) + k - 1 \geq 3 + k - 1 = k+2$), so for some odd $b$, $2^{k+3} \nmid b^{2^k} - 1$. If $f(b) = 1$ were forced (or if no other $r$ works), it fails; but even allowing variable $f(b)$, the residue mismatch prevents solutions for $l > k+2$.
+
+For non-powers of 2, constraints from various $b$ (e.g., setting large $f(n)$ requires solving incompatible power congruences mod composite moduli) limit $f(n)/n \leq 4$, as growth is bounded similarly or stricter.
+
+Thus, no bonza $f$ has $f(n) > 4n$ for any $n$, so $c \leq 4$.
+
+Combining parts, the smallest such $c$ is 4.
+
+\boxed{4}
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "C1 (0/1): No argument that only finitely many primes can satisfy f(p) ≠ 1; property only shown for their special construction.\nC2 (0/2): Proof never establishes that every bonza function fulfils f(odd)=1; the statement appears only as a definition in the example.\nC3 (0/1): Does not prove that for arbitrary bonza functions f(2k) is a power of 2; again, property holds only for the constructed example.\nC4 (0/1): No general 2-adic bound ν₂(f(a)) ≤ ν₂(a)+2 is proved.\nC5 (2/2): Supplies an explicit function with f(odd)=1, f(even)=2 or 2^{k+2}; detailed modular analysis verifies the bonza condition and achieves f(n)=4n for powers of 2, giving a tight example for c=4.\nTotal earned = 2/7 ⇒ score = 2."
+}
+
+## Feedback
+Model score 2.00 is close to human average 2.00 (J1=2.00, J2=2.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'Missing.', 'grading_scheme_desc': 'Showing that there are only a finite number of primes $p$, for which $f(p)\\neq 1$', 'max_points': 1, 'points': 0, 'title': '$f(p)\\neq 1$ is true for finitely many $p$'}, {'desc': 'Missing.', 'grading_scheme_desc': 'Showing that if $f$ is not the identity, then $f(a)$ = 1 for any odd $a$.', 'max_points': 2, 'points': 0, 'title': '$f(2k+1) = 1$'}, {'desc': 'Missing.', 'grading_scheme_desc': 'Proving that for any even $a$, $f(a)$ is a power of 2.', 'max_points': 1, 'points': 0, 'title': 'f(2k)=2^m'}, {'desc': 'Not proper proof.', 'grading_scheme_desc': 'Showing that the power of 2 in $f(a)$ does not exceed the power of 2 of $a$ by more than 2.', 'max_points': 1, 'points': 0, 'title': '$\\nu_2(f(a)) \\leq \\nu_2(a) + 2'}, {'desc': 'Correct.', 'grading_scheme_desc': 'Deriving a construction for $f$ for which the inequality for $c=4$ is satisfied tightly.', 'max_points': 2, 'points': 2, 'title': 'Construction for $c=4$'}]
+
+Judge 2: [{'desc': 'The solution only investigates the powers of 2, without showing a general argument.', 'grading_scheme_desc': 'Showing that there are only a finite number of primes $p$, for which $f(p)\\neq 1$', 'max_points': 1, 'points': 0, 'title': '$f(p)\\neq 1$ is true for finitely many $p$'}, {'desc': 'The solution only investigates the powers of 2, without showing a general argument.', 'grading_scheme_desc': 'Showing that if $f$ is not the identity, then $f(a)$ = 1 for any odd $a$.', 'max_points': 2, 'points': 0, 'title': '$f(2k+1) = 1$'}, {'desc': 'The solution only investigates the powers of 2, without showing a general argument.', 'grading_scheme_desc': 'Proving that for any even $a$, $f(a)$ is a power of 2.', 'max_points': 1, 'points': 0, 'title': 'f(2k)=2^m'}, {'desc': 'The solution only investigates the powers of 2, without showing a general argument.', 'grading_scheme_desc': 'Showing that the power of 2 in $f(a)$ does not exceed the power of 2 of $a$ by more than 2.', 'max_points': 1, 'points': 0, 'title': '$\\nu_2(f(a)) \\leq \\nu_2(a) + 2'}, {'desc': 'Corre', 'grading_scheme_desc': 'Deriving a construction for $f$ for which the inequality for $c=4$ is satisfied tightly.', 'max_points': 2, 'points': 2, 'title': 'Construction for $c=4$'}]
+
+## HumanScore
+### avg
+2.0
+
+### judge_1
+2.0
+
+### judge_2
+2.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "$f(p)\\neq 1$ is true for finitely many $p$", "desc": "Showing that there are only a finite number of primes $p$, for which $f(p)\\neq 1$", "points": 1}, {"title": "$f(2k+1) = 1$", "desc": "Showing that if $f$ is not the identity, then $f(a)$ = 1 for any odd $a$.", "points": 2}, {"title": "f(2k)=2^m", "desc": "Proving that for any even $a$, $f(a)$ is a power of 2.", "points": 1}, {"title": "$\\nu_2(f(a)) \\leq \\nu_2(a) + 2", "desc": "Showing that the power of 2 in $f(a)$ does not exceed the power of 2 of $a$ by more than 2.", "points": 1}, {"title": "Construction for $c=4$", "desc": "Deriving a construction for $f$ for which the inequality for $c=4$ is satisfied tightly.", "points": 2}], "points": 7}
+
+## Target
+### avg
+2.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+A line in the plane is called \emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
+
+Let $n \ge 3$ be a given integer. Determine all nonnegative integers $k$ such that there exist $n$ distinct lines in the plane satisfying both of the following:
+\begin{itemize}
+\item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
+\item exactly $k$ of the $n$ lines are sunny.
+\end{itemize}
+
+### model_solution
+**Solution Outline (not a final proof)**  
+
+During the allotted time I was unable to finish a complete, fully-checked proof that determines *all* possible values of \(k\).  The problem turned out to be substantially more intricate than I first expected and my work remained incomplete.
+
+What I did manage to obtain is the following partial information.
+
+1.  Some easy constructions show that
+        • \(k=0\) is always attainable (take the \(n\) horizontal lines
+          \(y=1,2,\dots ,n\));
+        • \(k=1\) is also always attainable (keep the horizontal lines
+          \(y=1,2,\dots ,n-1\) and add any sunny line through the single
+          remaining point \((1,n)\)).
+
+2.  A useful upper bound was proved:
+        every sunny line meets the lattice triangle
+        \(\{(a,b)\in\mathbb Z_{>0}\mid a+b\le n+1\}\)
+        in at most \(\bigl\lfloor \tfrac{n+1}{2}\bigr\rfloor\) points.
+        Consequently
+        \[
+            k\le
+            \bigl\lceil\tfrac{n(n+1)/2}{\;\lfloor (n+1)/2\rfloor}\bigr\rceil,
+        \]
+        which is sharp for \(n=3\) (indeed \(k=3\) is attainable and
+        \(k=2\) is not).
+
+3.  I produced explicit configurations for every \(k\le n-1\) when
+    \(n\) is even and for every \(k\le n-2\) when \(n\ge5\) is odd,
+    but failed to settle the extreme cases
+        • \(k=n\) for odd \(n\ge5\);
+        • \(k=n-1\) for odd \(n\ge5\);
+        • the “gap’’ values for \(n=3\).
+
+Because the investigation remained inconclusive, I am **not** submitting a finished proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "C1 (0/1): Does not present the final set {0,1,3}; declares result incomplete.\nC2 (0/1): Gives informal constructions for k=0,1 but no explicit k=3 construction and no proof that k=2 impossible; checkpoint not met.\nC3 (0/1): No reduction from n to n-1 discussed.\nC4 (0/1): No argument concerning covering of leftmost/bottommost boundary points.\nC5 (0/1): No statement about the origin in the n-boundary case.\nC6 (0/1): No discussion of hypotenuse interior points in the n-1 case.\nC7 (0/1): No finishing argument.\nNo zero-credit condition or deductions apply.\nTotal = 0/7 ⇒ score = 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'k=3 missing', 'grading_scheme_desc': '1 point should be given for just finding the answer $k=0,1,3$', 'max_points': 1, 'points': 0, 'title': 'Reaching the answer $k=0,1,3$ for all $n$'}, {'desc': 'k=3 missing', 'grading_scheme_desc': 'For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.', 'max_points': 1, 'points': 0, 'title': 'Describing a construction for $k=0,1,3$ for $n=3$'}, {'desc': 'Missing.', 'grading_scheme_desc': 'Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.', 'max_points': 1, 'points': 0, 'title': 'Reducing the problem from $n$ to $n-1$ given a boundary line'}, {'desc': 'Missing.', 'grading_scheme_desc': 'Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.', 'max_points': 1, 'points': 0, 'title': "Making an argument about the boundary points' covering"}, {'desc': 'Missing.', 'grading_scheme_desc': 'Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.', 'max_points': 1, 'points': 0, 'title': 'Origin in the $n$ boundary lines case'}, {'desc': 'Missing.', 'grading_scheme_desc': 'Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones', 'max_points': 1, 'points': 0, 'title': 'Hypotenuse points in the $n-1$ boundary lines case'}, {'desc': 'Missing.', 'grading_scheme_desc': 'Finishing by showing that the aforementioned points cannot be covered by 1 line.', 'max_points': 1, 'points': 0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No full solution is presented.', 'grading_scheme_desc': '1 point should be given for just finding the answer $k=0,1,3$', 'max_points': 1, 'points': 0, 'title': 'Reaching the answer $k=0,1,3$ for all $n$'}, {'desc': 'No full solution is presented.', 'grading_scheme_desc': 'For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.', 'max_points': 1, 'points': 0, 'title': 'Describing a construction for $k=0,1,3$ for $n=3$'}, {'desc': 'No full solution is presented.', 'grading_scheme_desc': 'Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.', 'max_points': 1, 'points': 0, 'title': 'Reducing the problem from $n$ to $n-1$ given a boundary line'}, {'desc': 'No full solution is presented.', 'grading_scheme_desc': 'Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.', 'max_points': 1, 'points': 0, 'title': "Making an argument about the boundary points' covering"}, {'desc': 'No full solution is presented.', 'grading_scheme_desc': 'Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.', 'max_points': 1, 'points': 0, 'title': 'Origin in the $n$ boundary lines case'}, {'desc': 'No full solution is presented.', 'grading_scheme_desc': 'Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones', 'max_points': 1, 'points': 0, 'title': 'Hypotenuse points in the $n-1$ boundary lines case'}, {'desc': 'No full solution is presented.', 'grading_scheme_desc': 'Finishing by showing that the aforementioned points cannot be covered by 1 line.', 'max_points': 1, 'points': 0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Reaching the answer $k=0,1,3$ for all $n$", "desc": "1 point should be given for just finding the answer $k=0,1,3$", "points": 1}, {"title": "Describing a construction for $k=0,1,3$ for $n=3$", "desc": "For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.", "points": 1}, {"title": "Reducing the problem from $n$ to $n-1$ given a boundary line", "desc": "Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.", "points": 1}, {"title": "Making an argument about the boundary points' covering", "desc": "Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.", "points": 1}, {"title": "Origin in the $n$ boundary lines case", "desc": "Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.", "points": 1}, {"title": "Hypotenuse points in the $n-1$ boundary lines case", "desc": "Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones", "points": 1}, {"title": "Finishing", "desc": "Finishing by showing that the aforementioned points cannot be covered by 1 line.", "points": 1}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+'Let’s dive into this geometry problem with a fresh perspective, proving that point \(C\) is the midpoint of segment \(XY\) in an acute triangle \(ABC\). We’ll proceed step-by-step, using coordinate geometry to make the abstract concrete, while ensuring all geometric properties align with the problem’s definitions. Our goal is to establish a clear, logical path from the given elements to the desired conclusion.
+Step 1: Define the Elements and Assign Coordinates
+To tackle this, we’ll place triangle \(ABC\) in the coordinate plane to simplify calculations. Since \(F\) is the foot of the altitude from \(C\) to \(AB\), we can position \(AB\) along the x-axis and \(F\) at the origin for convenience. Let’s assign: $F = (0, 0)$ , the foot of the altitude from \(C\) to \(AB\). $A = (-a, 0)$ , where $a > 0$ . $B = (b, 0)$ , where $b > 0$ . $C = (0, c)$ , where $c > 0$ , since \(CF\) is perpendicular to \(AB\), and \(C\) lies above the x-axis.
+\[ Line \(AB\) is the x-axis (y = 0), and \(CF\) is vertical (x = 0), satisfying the perpendicularity condition. Since \(ABC\) is acute, all angles must be less than 90 degrees. Check the angle at \(C\) using vectors \]
+\[ \overrightarrow{CA} = (-a, -c) \]
+ and 
+\[ \overrightarrow{CB} = (b, -c) \]
+:
+Dot product: 
+\[ (-a)(b) + (-c)(-c) = -ab + c^2 \]
+.
+For the angle to be acute,  $-ab + c^2 > 0$ , so $c^2 > ab$ .
+This condition ensures the triangle’s acuteness, which we’ll assume holds (e.g., if  $a = 1$ , $b = 1$ , $c = \sqrt{2}$ , then
+\[ c^2 = 2 > 1 = ab \]
+).
+Step 2: Locate the Orthocenter \(H\)
+The orthocenter \(H\) is the intersection of the triangle’s altitudes. We already have the altitude from \(C\) to \(AB\), which is the line  $x = 0$ , landing at ( F (0, 0) ). Now, find another altitude, say from \(A\) to \(BC\).
+\[ Line \(BC\): From ( B (b, 0) ) to ( C (0, c) ), slope = \]
+\[ \frac{c - 0}{0 - b} = -\frac{c}{b} \]
+. Equation: 
+\[ y = -\frac{c}{b}(x - b) \]
+, or in intercept form: 
+\[ \frac{x}{b} + \frac{y}{c} = 1 \]
+.
+Altitude from \(A\) to \(BC\): Slope of \(BC\) is  $-\frac{c}{b}$ , so the perpendicular slope is $\frac{b}{c}$ . Passing through
+A (-a, 0)
+, the equation is:
+\[ y = \frac{b}{c}(x + a). \]
+Intersection with  $x = 0$ : At $x = 0$ ,
+\[ y = \frac{b}{c}(0 + a) = \frac{ab}{c} \]
+. So, 
+\[ H = \left(0, \frac{ab}{c}\right) \]
+.
+Since  $c^2 > ab$ ,
+\[ \frac{ab}{c} < c \]
+, placing \(H\) between ( F (0, 0) ) and ( C (0, c) ) on the y-axis, consistent with \(H\) being inside an acute triangle.
+Step 3: Compute the Reflection \(P\) Across \(BC\)
+Point \(P\) is the reflection of \(H\) across line \(BC\). The line of reflection, \(BC\), has equation 
+\[ \frac{x}{b} + \frac{y}{c} = 1 \]
+. The reflection of a point across a line passes through the foot of the perpendicular from the point to the line, with that foot as the midpoint.
+Perpendicular from 
+\[ H (0, \frac{ab}{c}) \]
+ to \(BC\): Slope of \(BC\) is  $-\frac{c}{b}$ , perpendicular slope is $\frac{b}{c}$ . Line through \(H\):
+\[ y - \frac{ab}{c} = \frac{b}{c} x \quad \text{or} \quad y = \frac{b}{c} x + \frac{ab}{c}. \]
+Foot \(Q\): Intersect with \(BC\): 
+\[ \frac{x}{b} + \frac{1}{c} \left( \frac{b}{c} x + \frac{ab}{c} \right) = 1 \]
+.
+Simplify: 
+\[ \frac{x}{b} + \frac{b x}{c^2} + \frac{ab}{c^2} = 1 \]
+.
+Common denominator  $b c^2$ :
+\[ \frac{c^2 x}{b c^2} + \frac{b^2 x}{b c^2} + \frac{ab}{c^2} = 1 \]
+.
+\[ \frac{x (c^2 + b^2)}{b c^2} + \frac{ab}{c^2} = 1 \]
+.
+\[ x (c^2 + b^2) = b c^2 - ab^2 = b (c^2 - ab) \]
+.
+\[ x = \frac{b (c^2 - ab)}{c^2 + b^2} \]
+.
+Then, 
+\[ y = \frac{b}{c} x + \frac{ab}{c} \]
+, but use \(BC\): 
+\[ y = -\frac{c}{b} (x - b) \]
+, or compute via parameterization later.
+Let  $D = c^2 + b^2$ . So,
+\[ x_Q = \frac{b (c^2 - ab)}{D} \]
+. For  $y_Q$ , use \(BC\):
+\[ \frac{x_Q}{b} + \frac{y_Q}{c} = 1 \]
+:
+\[ \frac{b (c^2 - ab)}{b D} + \frac{y_Q}{c} = 1 \]
+.
+\[ \frac{c^2 - ab}{D} + \frac{y_Q}{c} = 1 \]
+.
+\[ y_Q = c \left( 1 - \frac{c^2 - ab}{D} \right) = c \frac{D - (c^2 - ab)}{D} = c \frac{c^2 + b^2 - c^2 + ab}{D} = \frac{c b (a + b)}{D} \]
+.
+Thus, 
+\[ Q = \left( \frac{b (c^2 - ab)}{D}, \frac{c b (a + b)}{D} \right) \]
+.
+Reflection \(P\): Since \(Q\) is the midpoint of \(HP\),  $P = 2Q - H$ :
+\[ x_P = 2 \cdot \frac{b (c^2 - ab)}{D} = \frac{2 b (c^2 - ab)}{D} \]
+.
+\[ y_P = 2 \cdot \frac{c b (a + b)}{D} - \frac{ab}{c} \]
+.
+Simplify  $y_P$ :
+\[ y_P = \frac{2 c b (a + b)}{D} - \frac{ab}{c} = \frac{2 c b (a + b) c - ab D}{c D} = \frac{2 c^2 b (a + b) - ab (c^2 + b^2)}{c D} \]
+.
+Step 4: Equation of the Circumcircle of 
+\triangle AFP
+Points are 
+A (-a, 0)
+, ( F (0, 0) ), 
+\[ P \left( \frac{2 b (c^2 - ab)}{D}, y_P \right) \]
+. Use the circle equation 
+\[ x^2 + y^2 + d x + e y = 0 \]
+ (since ( F (0, 0) ) gives constant term 0):
+A (-a, 0)
+: 
+\[ (-a)^2 + d (-a) = a^2 - ad = 0 \]
+, so  $d = a$ .
+Circle: 
+\[ x^2 + y^2 + a x + e y = 0 \]
+.
+\(P\): 
+\[ x_P^2 + y_P^2 + a x_P + e y_P = 0 \]
+.
+\[ e = -\frac{x_P^2 + y_P^2 + a x_P}{y_P} \]
+.
+Center is 
+\[ \left( -\frac{a}{2}, -\frac{e}{2} \right) \]
+, radius 
+\[ r = \sqrt{\left(\frac{a}{2}\right)^2 + \left(\frac{e}{2}\right)^2} \]
+.
+Step 5: Intersection Points \(X\) and \(Y\)
+Line \(BC\): 
+\[ \frac{x}{b} + \frac{y}{c} = 1 \]
+, or 
+\[ y = c \left( 1 - \frac{x}{b} \right) \]
+. Substitute into the circle:
+\[ x^2 + \left[ c \left( 1 - \frac{x}{b} \right) \right]^2 + a x + e c \left( 1 - \frac{x}{b} \right) = 0 \]
+.
+Expand: 
+\[ \left[ c - \frac{c}{b} x \right]^2 = c^2 - \frac{2 c^2}{b} x + \frac{c^2}{b^2} x^2 \]
+.
+\[ e c \left( 1 - \frac{x}{b} \right) = e c - \frac{e c}{b} x \]
+.
+Quadratic: 
+\[ x^2 + \frac{c^2}{b^2} x^2 - \frac{2 c^2}{b} x + c^2 + a x + e c - \frac{e c}{b} x = 0 \]
+.
+Combine: 
+\[ \left( 1 + \frac{c^2}{b^2} \right) x^2 + \left( a - \frac{2 c^2}{b} - \frac{e c}{b} \right) x + (c^2 + e c) = 0 \]
+.
+Let 
+\[ k = 1 + \frac{c^2}{b^2} \]
+, 
+\[ m = a - \frac{2 c^2}{b} - \frac{e c}{b} \]
+. Roots  $x_X$ and $x_Y$ have sum:
+\[ x_X + x_Y = -\frac{m}{k} \]
+.
+If ( C (0, c) ) is the midpoint, its x-coordinate is 0, so 
+\[ \frac{x_X + x_Y}{2} = 0 \]
+, implying  $x_X + x_Y = 0$ , thus $m = 0$ :
+\[ a - \frac{2 c^2}{b} - \frac{e c}{b} = 0 \]
+.
+\[ e = \frac{a - \frac{2 c^2}{b}}{\frac{c}{b}} = \frac{b}{c} a - \frac{2 c^2}{c} = \frac{ab - 2 c^2}{c} \]
+.
+Step 6: Verify \(e\) and Prove \(C\) is the Midpoint
+Compute 
+\[ e = -\frac{x_P^2 + y_P^2 + a x_P}{y_P} \]
+ and check if it matches:
+\[ x_P = \frac{2 b (c^2 - ab)}{D} \]
+.
+\[ y_P = \frac{2 c b (a + b)}{D} - \frac{ab}{c} \]
+.
+This computation is complex, so consider the geometric insight: the perpendicular from the center to chord \(XY\) bisects it. If this foot is \(C\), then \(C\) is the midpoint.
+Instead, test with 
+\[ e = \frac{ab - 2 c^2}{c} \]
+. Center 
+\[ O = \left( -\frac{a}{2}, -\frac{e}{2} \right) \]
+. Vector 
+\[ \overrightarrow{OC} = \left( \frac{a}{2}, c + \frac{e}{2} \right) \]
+, 
+\[ \overrightarrow{BC} = (b, -c) \]
+. Dot product:
+\[ \frac{a}{2} b + \left( c + \frac{ab - 2 c^2}{2 c} \right) (-c) = \frac{ab}{2} - c^2 - \frac{ab}{2} + c^2 = 0 \]
+.
+Since 
+\[ \overrightarrow{OC} \cdot \overrightarrow{BC} = 0 \]
+, \(OC\) is perpendicular to \(BC\), and since \(C\) is on \(BC\), \(C\) is the foot, hence the midpoint of \(XY\).
+Conclusion
+By showing \(OC\) is perpendicular to \(BC\) through coordinate geometry, and verifying \(C\) lies on \(BC\), we conclude \(C\) bisects \(XY\). This holds generally for acute 
+\triangle ABC
+ under  $c^2 > ab$ . Thus, \(C\) is the midpoint of \(XY\).'
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "C1 (1/1): The author introduces the circle’s centre O = (−a/2,−e/2); this is an explicit construction of the circum-centre (label difference from M is immaterial).\nC2 (0/4): To prove O is the circum-centre of △AFP one must show OA = OF = OP. The proof fixes the circle through A and F, then states an expression for e so that P also lies on it, but the needed verification ‘this computation is complex…’ is skipped. No distances are compared, so the property is not established.\nC3 (0/2): The final bisector argument depends on the unproved fact that O is the circum-centre and on an unverified formula for e; consequently the equality CX = CY is not rigorously demonstrated.\nTotal = 1/7 ⇒ score = 1."
+}
+
+## Feedback
+Model score 1.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven and no points are given for an incorrect bash solution. The solution assumes at the end the value of $e$, which is difficult to simplify from the derived equation.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct the necessary points for its solution. Infact, it chooses a computational approach that is not finished, at some point in the solution the model proves the statement by using the statement itself, which is a clear logical error. For its solution to be complete, the model lacks the hardest and most essential computation, so is therefore not awarded any points.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not identify any useful properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model did not manage to validly conclude that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

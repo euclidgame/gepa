@@ -1,0 +1,23 @@
+{
+  "metric_mode": "rmse",
+  "tolerance": 1.0,
+  "baseline_opt_score": -6.10274,
+  "post_opt_opt_score": -4.226027,
+  "num_test": 73,
+  "baseline_aggregate": {
+    "mae": 1.273972602739726,
+    "rmse": 2.470372386104451,
+    "wta": 0.7123287671232876,
+    "num_valid": 73.0,
+    "num_total": 73.0,
+    "num_invalid": 0.0
+  },
+  "post_opt_aggregate": {
+    "mae": 0.9726027397260274,
+    "rmse": 2.0557303804877414,
+    "wta": 0.8082191780821918,
+    "num_valid": 73.0,
+    "num_total": 73.0,
+    "num_invalid": 0.0
+  }
+}

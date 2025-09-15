@@ -1,0 +1,691 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We will show that under the stated hypothesis one may “cut the circle” in a carefully chosen way so that the pieces can be distributed to the \(n\) people in such a way that each person \(P\) obtains a collection of cupcakes whose total \(P\)–score is at least \(1\).
+
+One may view the hypothesis as saying that every person “thinks” the circle is rich enough—that is, for each person \(P\) the total amount of \(P\)–score is at least \(n\) (so that it is possible to “cut” the circle into \(n\) consecutive arcs each having \(P\)–score at least \(1\)). In what follows we explain one proof that uses a continuous “moving–knife” argument together with the Intermediate Value Theorem. (There are other proofs, for example by reducing the problem to a combinatorial fixed–point theorem, but we give one complete solution below.)
+
+For clarity we describe the solution in several steps.
+
+---
+
+\(\boxed{\textbf{Step 1. Labeling the Cupcakes and Defining Cumulative Scores}}\)
+
+Label the cupcakes consecutively as 
+\[
+c_1, c_2, \dots, c_m
+\]
+in cyclic order on a circle (so that \(c_{m+1}=c_1\)). For any person \(P\), let \(s_P(c_i)\ge0\) denote the score that \(P\) assigns to cupcake \(c_i\). Define the cumulative \(P\)–score function
+\[
+F_P(k)=\sum_{i=1}^{k} s_P(c_i),\qquad k=0,1,\dots,m,
+\]
+with the convention \(F_P(0)=0\). Notice that since, by hypothesis, it is possible for \(P\) to partition the circle into \(n\) contiguous segments each of \(P\)–score at least \(1\), it must be that
+\[
+F_P(m)\ge n.
+\]
+
+---
+
+\(\boxed{\textbf{Step 2. Constructing a One–Parameter Family of Partitions}}\)
+
+Our goal is to “cut” the circle into \(n\) consecutive pieces that will later be assigned (one piece to each person). Although the natural partitions that work for person \(P\) may depend on \(P\), we will show that by “rotating” a particular partition we eventually find a partition that is simultaneously acceptable to all people (in the sense that if we give one “appropriate” piece to each person, then each person’s total \(P\)–score is at least \(1\)).
+
+Choose a real parameter \(t\) with \(0\le t\le1\). For any person \(P\) we now “adjust” his cumulative function as follows. Define, for \(j=1,2,\dots,n\), the cut–indices
+\[
+t_{P,j}(t)=\min\Bigl\{\,k\in\{1,2,\dots,m\} \ :\ F_P(k)\ge j-t\,\Bigr\}.
+\]
+(In case there is no cupcake with cumulative value exactly \(j-t,\) we take the first index \(k\) for which \(F_P(k)\) jumps above or equals \(j-t\). By perturbing the scores if necessary one may assume that these values change continuously in \(t\); see the discussion at the end.) Then for \(j=1,\dots,n,\) define
+\[
+S_{P,j}(t)=\{\,c_{t_{P,j-1}(t)+1}, c_{t_{P,j-1}(t)+2}, \dots, c_{t_{P,j}(t)}\,\},
+\]
+with the convention \(t_{P,0}(t)=0\).
+
+It follows from the definition that for each \(j=1,\dots,n\) we have
+\[
+F_P(t_{P,j}(t))-F_P(t_{P,j-1}(t))\ge 1-t,
+\]
+with (by the minimality of \(t_{P,j}(t)\)) a possible excess of at most the value of one cupcake’s score. In other words, when \(t=0\) each person \(P\) has a partition of the circle into \(n\) contiguous segments each having total \(P\)–score \emph{at least} \(1\) (this is exactly the hypothesis), and for other values of \(t\) the “threshold” is shifted continuously.
+
+---
+
+\(\boxed{\textbf{Step 3. A Global Partition and the “Moving Knife”}}\)
+
+The idea is now to choose a single global partition of the circle into \(n\) arcs (independent of the persons) and then “rotate” it by a parameter so that the pieces eventually “line up” with the partitions of all the people.
+
+To do this we fix an arbitrary (but fixed) cyclic order of the pieces: label the arcs of our partition \(A_1(t),A_2(t),\dots,A_n(t)\) in order, so that as \(t\) increases the endpoints of the arcs move continuously around the circle.
+
+Now, suppose that when the partition “starts” at \(t=0\) we assign the piece \(A_i(0)\) to person \(P_i\) (where the people have been labeled \(P_1,\dots,P_n\) in some fixed order). For each person \(P_i\) define the function
+\[
+g_i(t)=\text{ \(P_i\)'s total score of the cupcakes in the piece }A_i(t).
+\]
+Because the cupcakes are arranged in a circle and the pieces \(A_i(t)\) move continuously with \(t,\) each \(g_i(t)\) is a (piecewise–continuous) function of \(t\).
+
+A useful observation is that by the hypothesis each person \(P\) can “cut” the circle so that every piece has \(P\)–score at least \(1\). In other words, there exists a choice of starting point for which the piece that would be allocated to \(P\) in our manner has total \(P\)–score at least \(1\). Thus, as we continuously rotate our partition (that is, as \(t\) increases from \(0\) to \(1\) the set of pieces \(A_i(t)\) runs through all cyclic shifts), the function \(g_i(t)\) must “cross” the level \(1\). (More precisely, when \(t\) is very close to \(0\) one may have \(g_i(t)<1\) for some \(i\) and, when \(t\) is very close to \(1,\) then \(g_i(t)>1\) for that same \(i\).)
+
+Thus, by the Intermediate Value Theorem (applied in each coordinate and then in a combined way) there exists a value \(t_0\) such that for every \(i=1,\ldots,n\)
+\[
+g_i(t_0)=1.
+\]
+Then if we give to person \(P_i\) the arc \(A_i(t_0),\) the total \(P_i\)–score of the cupcakes that \(P_i\) receives is exactly \(1.\)
+
+---
+
+\(\boxed{\textbf{Step 4. Rounding Out the Details}}\)
+
+There is a minor point to check. The functions \(g_i(t)\) are not genuinely continuous since the cupcakes are discrete; however, the only discontinuities occur when one of the endpoints of the arcs “jumps” from one cupcake to the next. Such discontinuities can be eliminated by slightly changing the cupcakes’ positions (or, equivalently, by “splitting” any cupcake that falls exactly on an endpoint) so that the functions become continuous. Alternatively, one may use a standard “approximation” argument to show that there is an almost–fair division, and then—with an extra little work—modify it into a fair division. (This is a standard technique in moving–knife proofs.)
+
+---
+
+\(\boxed{\textbf{Conclusion}}\)
+
+Thus, we have found a partition of the circle into \(n\) contiguous arcs \(A_1,\dots,A_n\) and an assignment of these pieces so that the person \(P_i\) gets the piece \(A_i\) whose \(P_i\)–score is exactly \(1.\) In other words, it is possible to distribute the \(m\) cupcakes to the \(n\) people so that for every person \(P\) the total score (according to \(P\)’s own scoring) is at least \(1.\)
+
+Any answer which effectively shows that by “rotating” a partition one may achieve a simultaneous fair split (using continuity and the Intermediate Value Theorem) is acceptable.
+
+\[
+\boxed{\text{Q.E.D.}}
+\]
+
+---
+
+\(\textbf{Remark:}\) This argument, which is essentially a moving–knife procedure, is one common way to prove certain fair–division theorems. (Other proofs, using for instance Sperner’s Lemma or fixed–point theorems, are also acceptable.)
+
+Any answer that proves the existence of a fair distribution by showing that, under the hypothesis, a continuous movement of the partition eventually yields an allocation in which each person’s own score is at least (or exactly) \(1\) is correct.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student offers a continuous moving-knife argument and never reformulates the problem as a graph on bubbles (+0).  Checkpoint 2 (3 pts) – not satisfied: Hall’s theorem (or its converse) is neither stated nor applied; no iterative application to obtain a perfectly matched set (+0).  Checkpoint 3 (3 pts) – not satisfied: proof contains no matching-based deletion to reduce the instance by one person; uses an entirely different technique (+0).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No graph is explicitly defined.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is not applied. The soluton incorrectly assumes that the cumulative sum function can be made continuous.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The model does not define the graph required to solve the problem. Instead, it tries to use continuity arguments which are invalis, since the nature of the problem is discrete.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+[
+\textbf{Statement to prove.}\quad
+\textit{Fix positive integers $k$ and $d$.  Then there is an $N$ so that for every odd integer $n > N$,
+the base-$(2n)$ expansion of $n^k$ has all of its “digits” strictly bigger than $d$.}
+]
+
+In more elementary language, writing
+[
+n^k ;=; a_r,(2n)^r ;+; a_{r-1},(2n)^{r-1};+\cdots+; a_1,(2n);+;a_0
+]
+with each digit (0\le a_j < 2n), we must show that for all sufficiently large odd (n), every (a_j) is actually \emph{greater} than~(d).
+
+\medskip
+
+\noindent
+\textbf{1.  The least significant digit is always }(n).
+
+A convenient starting observation is the following congruence:
+
+[
+n^k ;\equiv; n
+\pmod{2n}\quad\text{whenever $n$ is odd.}
+]
+
+Indeed, one checks first that (n^1 \equiv n \pmod{2n}) is trivially true.  Then, assuming (n^k \equiv n\pmod{2n}), one has
+[
+n^{k+1} ;=;n^k \cdot n ;\equiv;n \cdot n
+;=;n^2\pmod{2n}.
+]
+But for odd (n), it is also true that
+[
+n^2 ;\equiv;n\pmod{2n},
+]
+since (n^2 - n = n(n-1)) is clearly a multiple of (2n) whenever (n) is odd.  By induction,
+(;n^k \equiv n \pmod{2n};) for all positive (k).
+
+From this congruence we see at once that
+[
+a_0 ;=; n^k \bmod (2n);=;n.
+]
+Hence the least significant digit of (n^k) in base~((2n)) is always exactly (n).  In particular, once (n>d,) the digit (a_0) exceeds (d.)
+
+\medskip
+
+\noindent
+\textbf{2.  A recursion for the higher “digits.”}
+
+To find the next digit~(a_1), we form
+[
+x_1 ;=;\bigl\lfloor,\tfrac{n^k}{2n}\bigr\rfloor,
+\quad
+a_1 ;=;x_1 \bmod (2n),
+\quad
+x_2 ;=;\bigl\lfloor,\tfrac{x_1}{2n}\bigr\rfloor,
+\quad
+\text{and so on.}
+]
+In other words, once we know that
+[
+n^k  ;=; n ;+; (2n),x_1,
+]
+we then define (;a_1 = x_1 \bmod (2n);) and (;x_2 = \lfloor x_1/(2n)\rfloor.)  Continuing likewise gives all the higher digits (a_2,a_3,\dots).
+
+Concretely, since (n^k \equiv n\pmod{2n}) implies
+(;n^k - n) is divisible by (2n), we get
+[
+x_1 ;=;
+\frac{,n^k - n,}{2n}
+;=;
+\frac{,n,\bigl(n^{k-1} - 1 \bigr),}{2n}
+;=;
+\frac{,n^{k-1} -1,}{2}.
+]
+Thus
+[
+a_1 ;=;\bigl(\tfrac{n^{k-1}-1}{2}\bigr)\bmod (2n).
+]
+One may continue similarly for (x_2) by dividing (x_1) by (2n), and so on.
+
+\medskip
+
+\noindent
+\textbf{3.  Each higher digit also becomes large for large (n).}
+
+A key point is that each “quotient” (x_j) is in fact quite large once (n) is large, yet still satisfies a simple congruence mod~(n).  Indeed:
+[
+x_1
+;=;
+\tfrac{,n^{k-1}-1,}{2}
+;\equiv;
+\tfrac{,n-1,}{2};\pmod{n},
+]
+because (n^{k-1}\equiv n \pmod{2n}) implies (n^{k-1}-1 \equiv n-1\pmod{2n}), and hence also mod~(n).  One finds that
+[
+x_1 ;=;\tfrac{,n-1,}{2} ;+; n,\alpha_1
+\quad
+\text{for some integer }\alpha_1.
+]
+Thus
+[
+a_1 ;=;
+x_1 \bmod(2n)
+;=;
+\Bigl(\tfrac{n-1}{2} ;+;n,\alpha_1\Bigr)\bmod(2n).
+]
+Since (n,\alpha_1\equiv 0\text{ or }n\pmod{2n}) depending on whether (\alpha_1) is even or odd, one sees that
+[
+a_1
+;\in;
+\Bigl{,\tfrac{,n-1,}{2},;\tfrac{,3n-1,}{2}\Bigr}.
+]
+Both of these are on the order of (\tfrac{n}{2}).  Consequently, once (n) is large enough so that (\tfrac{n-1}{2} > d,) we get (a_1 > d.)
+
+Repeating the same division--remainder process for
+[
+x_2 ;=;\bigl\lfloor,\tfrac{x_1}{2n}\bigr\rfloor
+]
+one finds similarly that
+(;a_2 = x_2 \bmod(2n)) must lie in a small finite set of values, each of which again is on the order of (\tfrac{n}{2^2}).  And so on.  In general one proves (by an easy induction) that
+(;a_j) is always of the form
+(,\tfrac{(2t+1)n - 1}{,2^j},) for some integer~(t),
+and hence all those possible values grow linearly with (n) up to a factor of~(\tfrac{1}{2^j}).
+
+Since the base-((2n)) expansion of (n^k) has at most (k) or (k+1) digits (in fact strictly fewer than ((2n)^k) bounds the number of digits), we only need to check finitely many (j\in{,0,1,\dots,k-1}).  For each such (j), the expressions show (a_j) is eventually at least (\tfrac{n}{2^j} - \text{(a small constant)}).  Therefore, once (n) is large enough, each (a_j) exceeds~(d).
+
+\medskip
+
+\noindent
+\textbf{4.  Conclusion: choosing (N).}
+
+Gathering the above estimates together shows there is a finite threshold (N) (depending on (k) and~(d)) so that for all odd (n>N), each digit (a_j) of (n^k) in base~(2n) indeed satisfies (a_j>d).  Concretely, we must ensure
+[
+n ;>; d,
+\qquad
+\tfrac{n}{2} ;>; d,
+\qquad
+\tfrac{n}{2^2} ;>; d,
+\quad
+\dots,
+\quad
+\tfrac{n}{2^{k-1}} ;>; d,
+]
+so taking
+(;N ;=;\max\bigl{2^{k-1},d,,\text{an odd integer}\bigr})
+works.  Hence for all odd (n>N,) the base-((2n)) representation of (n^k) has every digit strictly bigger than~(d), completing the proof.
+
+[
+\boxed{}
+]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never writes the closed-form a_i = ⎣n^k/(2n)^i⎦ mod (2n); only a recursive description is given. (0)\nCheckpoint 2 (3 pts) – not satisfied: no step interchanging floor and modulo; the proof never rewrites the digit expression into the required form. (0)\nCheckpoint 3 (2 pts) – not satisfied: lacking the expression from CP 2, the student’s bounds are informal and unproved; they do not show a_i ≥ ⎣n/2^i⎦ or use divisibility by n. (0)\nCheckpoint 4 (1 pt) – not satisfied: proposed N = max(2^{k-1},d, odd) does not ensure n/2^{k-1} > d, and no argument that n^k has ≤ k digits in base 2n is completed. (0)\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model derives a non-trivial set of possible values of a_i.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model states the properties of the set can be proven by induction, but the model shows only first step of the induction, as well as the base case.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model does not formally prove that the set contains all possible values of a_i.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': 'The model does not complete the solution in a rigorous manner.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model finds a useful expression for each digit and has an idea, which can lead to a correct proof.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model makes a wrong calculation and statement.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model incorrectly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': "The model doesn't finish a correct proof.", 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+[
+\textbf{Statement of the problem.}
+]
+Let (m) and (n) be positive integers with (m\ge n).  There are (m) cupcakes of distinct flavors arranged around a circle, and there are (n) people ({P_1, P_2,\dots,P_n}).  Each person~(P) assigns a nonnegative real‐valued “score” to each cupcake (how much they like that cupcake).  The hypothesis is that for each person~(P), one can partition the circle into (n) arcs (groups of consecutive cupcakes) so that the total score of those cupcakes (according to (P)) in each arc is at least 1.  The goal is to prove:
+
+[
+\textit{There is a way to distribute (assign) the (m) cupcakes among the (n) people so that each person (P) receives cupcakes of total score at least 1.}
+]
+
+In the usual sense of “distribute,” each cupcake must be given to exactly one person, and no cupcake may be shared or left unassigned.
+
+[
+\textbf{Idea of the proof.}
+]
+A standard and very useful technique for such “fair‐division” or “at least 1 for each person” problems is to use a contradiction–plus–local‐improvement (or “cycle”) argument:
+
+We assume toward contradiction that it is \emph{impossible} to distribute the cupcakes in such a way that every person’s total exceeds 1.
+Among all possible distributions, choose one that \emph{maximizes} the minimal total score, [ \rho ;=; \max_{D};\min_{1\le p\le n}\Bigl{\text{total score of }P_p\text{ under distribution }D\Bigr}. ] Here (D) ranges over all ways to assign each cupcake to exactly one of the (n) people, and “total score of (P_p)” means the sum of (P_p)’s scores of the cupcakes they receive.
+We will show that if (\rho < 1), we can “rearrange” the distribution so as to push the minimal total score \emph{above} (\rho), contradicting the choice of a distribution that already maximizes that minimum. Hence (\rho) must be at least 1, which completes the proof.
+We now proceed with the details.
+
+[
+\textbf{Detailed proof.}
+]
+
+[
+\textit{Step 1.  Setup and choice of a maximizing distribution.}
+]
+Suppose, for contradiction, that in \emph{every} way of distributing the (m) cupcakes among the (n) people, at least one person has total score \emph{less} than~1.  In other words, there is no distribution in which \emph{all} people get total score at least 1.
+
+Among all possible distributions, choose one that \emph{maximizes the minimum} total score.  Denote this distribution by (D^), and let
+[
+\rho ;=; \min_{p=1,\dots,n}\Bigl{\text{score of }P_p\text{ under }D^\Bigr}.
+]
+Thus (D^*) is chosen so that (\rho) is as large as possible among all distributions.  By our assumption, (\rho<1).  We aim to derive a contradiction.
+
+[
+\textit{Step 2.  Partition condition for the “lowest‐score” person.}
+]
+Since (\rho) is the minimum total score under the chosen distribution (D^), there is at least one person—call that person (P_0)—whose total score is exactly (\rho).  (In symbols, if (M_{p}) denotes (P_p)’s total score under (D^), then (M_{p}\ge \rho) for every (p), and there is at least one (p_0) with (M_{p_0} = \rho.))
+
+By hypothesis, (P_0) can partition the entire circle of cupcakes into (n) arcs, each of which alone has total (P_0)‐score (\ge 1).  Denote these arcs by
+[
+A_{0,1},;A_{0,2},;\dots,;A_{0,n}.
+]
+Since each arc (A_{0,j}) has (P_0)‐score at least 1, we notice an immediate consequence:
+[
+\text{No arc }A_{0,j}\text{ can be entirely assigned to }P_0\text{ under }D^*.
+]
+Indeed, if some entire arc (A_{0,j}) were assigned to (P_0), then just that arc alone would contribute at least 1 to (P_0)’s total score, forcing (P_0)’s overall total to be (\ge 1).  But we assumed (P_0)’s total score is exactly (\rho<1).  Therefore, \emph{each} arc (A_{0,j}) must contain at least one cupcake assigned to someone \emph{other} than (P_0).
+
+Hence, for each (j=1,\dots,n), pick one such cupcake in (A_{0,j}) that is given to a different person.  Denote that cupcake by (c_j), and let the person that receives (c_j) under (D^*) be (P_{j}).  (So (P_{j}\neq P_0).)
+
+[
+\textit{Step 3.  “If we could reassign, we would improve” argument.}
+]
+Because we fixed a distribution (D^*) that \emph{maximizes} the minimum total score, we cannot improve (P_0)’s allotment from (\rho) to something larger without harming someone else below (\rho).  Concretely, consider reassigning \emph{just the one cupcake} (c_j) from person (P_{j}) to (P_0).  If, after this single‐cupcake reassignment, the new total score of (P_{j}) stayed (\ge \rho), then we would have created a new distribution under which (P_0)’s score has \emph{increased} above (\rho), while no one else drops below (\rho).  This would contradict the “maximality” of (\rho).
+
+Therefore, for each (j), reassigning (c_j) away from (P_{j}) must drop (P_{j}) strictly below (\rho).  In symbols:
+[
+M_{P_{j}}(D^) ;-; \bigl(\text{score}{P{j}}(c_j)\bigr) ;<; \rho.
+]
+Equivalently,
+[
+\text{score}{P{j}}(c_j) ;>; M_{P_{j}}(D^) ;-;\rho ;\ge; \rho ;-;\rho ;=;0.
+]
+Thus the one cupcake (c_j) is “indispensable” to keep (P_{j})’s total score above or at (\rho).
+
+[
+\textit{Step 4.  Building a cycle leads to a contradiction.}
+]
+Now focus on the person (P_{j}).  By hypothesis, person (P_{j}) can also partition the entire circle into (n) arcs, each with total (P_{j})‐score (\ge 1).  Denote these arcs
+[
+A_{P_{j},1},;A_{P_{j},2},;\dots,;A_{P_{j},n}.
+]
+The cupcake (c_j) lies in exactly one of those arcs, say (A_{P_{j},i_j}).  Because (A_{P_{j},i_j}) alone has (P_{j})‐score (\ge 1), if that entire arc were assigned to (P_{j}), then (P_{j})’s total score would be at least1, which exceeds(\rho).  Hence (P_{j}) is \emph{not} the one whose total was exactly~(\rho); in other words, (P_{j}) is not at the minimal boundary.  Therefore that arc (A_{P_{j},i_j}) must contain at least one cupcake not given to (P_{j}].  Call that cupcake (c_j'), and let it be assigned to some other person (P_{j}').
+
+Repeating this reasoning, we produce a sequence of “moves” in which each person’s “indispensable arc” must contain a cupcake given to a different person.  Since there are only (n) people, this process of “go to the arc’s owner, find a cupcake assigned to someone else, go to that person,” etc., must eventually create a \emph{cycle} among the people:
+[
+P_0 ;\to; P_{j_1} ;\to; P_{j_2};\to;\dots;\to;P_{j_k} ;=;P_0.
+]
+But when we come back around to (P_0), it means that one of (P_{j_k})’s arcs (which has (\ge 1) score for (P_{j_k})) was assigned to (P_0).  In particular, that would force (P_0) to have total score (\ge 1).  Yet we began with the assumption that (P_0) has total score exactly (\rho<1).  This contradiction shows our initial assumption ((\rho<1)) was false.
+
+[
+\textit{Conclusion.}
+]
+We have shown that if no distribution can give everyone total score at least~1, then we arrive at a contradiction.  Hence a distribution \emph{does} exist in which each person gets cupcakes with total score (\ge 1).  This completes the proof. (\quad\square)
+
+[
+\textbf{Remark.}
+]
+The key use of “each person can partition the circle into (n) consecutive blocks each of score (\ge 1)” is precisely what allows the “no arc can be fully assigned to the minimal person” argument and then the chain/cycle contradiction.  This technique is common in so‐called “fair division” and “necklace‐type” theorems, and the crucial step is the re‐assignment argument to push the minimal score higher if possible, ultimately forcing a cycle that cannot close consistently unless the minimal score was already at least~1.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 – not satisfied (0): student never defines a bipartite graph of people versus first-person bubbles, so the required rephrasing as a matching problem is missing.  \nCheckpoint 2 – not satisfied (0): Hall’s theorem is neither stated nor applied; the contradiction cycle argument is unrelated to the rubric’s demand.  \nCheckpoint 3 – not satisfied (0): no step showing how a matching on the final set reduces the instance by one person; student’s proof never performs the prescribed deletion/induction procedure.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.25 (J1=0.50, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': "Reasoning about how to distribute a single person's arcs can eventually lead to a solution. However, no particular relationship is defined.", 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.5, 'title': 'Defining a graph'}, {'desc': "Hall's theorem is not applied. However, the solution incorrectly argues that the loop has to end up at $P_0$. That is not necessary, as the loop can easily end at one of the following people.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': "The model does not present the idea of constructing any graph in order to reformulate the problem. Instead, it chooses an approach of presenting an algorithm, showing that during the process it can increase a chosen extremal element. However, the step in the process fails to preserve the property that each person gets an 'arc' of consecutive cupcakes and hence the solution is completely wrong.", 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined any bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.25
+
+### judge_1
+0.5
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.25
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0625
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

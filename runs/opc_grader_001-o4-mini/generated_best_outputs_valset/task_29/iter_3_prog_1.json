@@ -1,0 +1,9 @@
+{
+    "eval_response_text": "<score>1</score>\n<analysis>The proof correctly exploits the symmetry to reduce to cases, rigorously factors the differences to show $a=b=c$, handles the two-equal and zero/negative cases without gaps, and finds no other real roots. All steps are justified and cover every possibility.</analysis>",
+    "eval_response_json": {
+        "score": 1,
+        "analysis": "The proof correctly exploits the symmetry to reduce to cases, rigorously factors the differences to show $a=b=c$, handles the two-equal and zero/negative cases without gaps, and finds no other real roots. All steps are justified and cover every possibility."
+    },
+    "predicted_score": 1,
+    "gold_score": 1
+}

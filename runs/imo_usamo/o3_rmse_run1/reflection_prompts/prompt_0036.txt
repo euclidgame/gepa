@@ -1,0 +1,780 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”
+
+TASK OVERVIEW
+─────────────
+For ONE language-model proof you will decide, **strictly using the 0–7 rubric supplied in the input**, how many points it earns.
+
+INPUT (always the same three blocks)
+1. Problem Statement          – the Olympiad/contest problem being solved.
+2. Reference Grading Rubric   – a checkpoint marking scheme created for this problem.
+   • Each checkpoint lists a title, a maximum point value, and what must be shown.
+   • It may list zero-credit conditions or extra deductions.
+3. Proof Solution             – the candidate proof produced by another LLM.
+
+OUTPUT (STRICT)
+Return exactly one JSON object, no markdown fences:
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+“analysis” STRING FORMAT
+• One line for every rubric checkpoint, in the order they appear:
+  “<checkpoint title>: +<earned>/<max> — <very short justification>”
+  Example: “Connectivity of construction: +3/3 — argument is complete and correct.”
+• After the checkpoint lines mention any zero-credit clauses triggered or deductions applied.
+• Finish with: “Subtotal: <points>. Final score: <score>.”
+  <points> is Σ earned − Σ deductions, then clamped to 0…7.
+Use “\n” for internal new lines; do NOT insert actual line breaks in the JSON.
+
+GRADING RULES
+─────────────
+1. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+2. Read the proof carefully. For each checkpoint decide:
+   – FULLY satisfied ⇒ award full points.  
+   – Otherwise ⇒ 0 points. No partial credit unless the rubric itself subdivides.  
+   – Do NOT be generous. When in doubt, give 0.
+3. Apply every zero-credit clause or deduction exactly as written.  
+4. Do not invent new checkpoints, do not change point values.  
+5. If the proof’s final claim is wrong, every checkpoint depending on that claim earns 0.  
+6. The final JSON must be syntactically valid: two keys only, score an integer, no trailing commas.
+
+COMMON PITFALLS
+• Never award credit for ideas the rubric does not mention.  
+• Do not “improve” or reinterpret the rubric.  
+• Do not explain writing style, length, etc. – only rubric compliance.  
+• Incorrect JSON or extra commentary outside the object → automatic 0.
+
+WORKFLOW SUMMARY
+1) Parse the rubric ➟ build a checklist of checkpoints, zero-credit clauses, deductions.  
+2) Examine the proof once for structure, then check each requirement carefully.  
+3) Record earned points, subtract deductions, clamp 0…7.  
+4) Prepare the concise “analysis” string exactly as specified.  
+5) Output ONLY the JSON object.
+
+Follow these instructions to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+# Proving Digits in Base-$2n$ Representation of $n^k$ Exceed $d$
+
+I need to prove that for positive integers $k$ and $d$, there exists a positive integer $N$ such that for every odd integer $n > N$, all digits in the base-$2n$ representation of $n^k$ exceed $d$.
+
+## Step 1: Understanding the base-$2n$ representation
+
+The base-$2n$ representation of $n^k$ can be written as:
+$$n^k = a_0 + a_1 \cdot (2n) + a_2 \cdot (2n)^2 + \cdots + a_j \cdot (2n)^j$$
+where $0 \leq a_i < 2n$ for all $i$.
+
+## Step 2: Bounding the number of digits
+
+For large $n$, we have $n^k < (2n)^k$, which means the base-$2n$ representation of $n^k$ has at most $k$ digits. Specifically:
+$$\log_{2n}(n^k) = \frac{k \log n}{\log(2n)} \approx k \text{ for large } n$$
+
+Therefore, we only need to ensure that digits $a_0, a_1, \ldots, a_{k-1}$ all exceed $d$ for sufficiently large $n$.
+
+## Step 3: Analyzing the least significant digit $a_0$
+
+The least significant digit is given by $a_0 = n^k \bmod (2n)$.
+
+I will prove by induction that $a_0 = n$ for all $k \geq 1$ and odd $n$.
+
+**Base case $(k=1)$**: $n^1 = n$, so $a_0 = n \bmod (2n) = n$.
+
+**Inductive step**: Assume $n^k \equiv n \pmod{2n}$ for some $k \geq 1$. Then:
+$$n^{k+1} = n \cdot n^k \equiv n \cdot n \equiv n^2 \pmod{2n}$$
+
+Since $n$ is odd, $n = 2t+1$ for some integer $t$. Thus:
+$$n^2 = (2t+1)^2 = 4t^2 + 4t + 1 = 4t(t+1) + 1$$
+
+Since $4t(t+1)$ is divisible by 2, we have $n^2 \equiv 1 \pmod{2}$. Also, $n^2 = n \cdot n \equiv n \cdot n \equiv 0 \cdot n \equiv 0 \pmod{n}$. 
+
+By the Chinese remainder theorem, since $\gcd(2,n) = 1$ (as $n$ is odd), we have $n^2 \equiv n \pmod{2n}$.
+
+Therefore, $n^{k+1} \equiv n \pmod{2n}$, which means $a_0 = n$ for all $k$.
+
+Thus, for $n > d$, we have $a_0 > d$.
+
+## Step 4: Analyzing the higher digits
+
+For $a_i$ where $1 \leq i < k$, we have:
+$$a_i = \left\lfloor \frac{n^k \bmod (2n)^{i+1}}{(2n)^i} \right\rfloor$$
+
+For large $n$, each digit $a_i$ can be approximated as follows:
+$$a_i \approx \frac{n^{k-i}}{2^i} \text{ for } 1 \leq i < k$$
+
+This approximation becomes increasingly accurate as $n$ grows large.
+
+For each $i$ where $1 \leq i < k$, to ensure $a_i > d$, we need:
+$$\frac{n^{k-i}}{2^i} > d$$
+
+Solving for $n$, we get:
+$$n > (2^i d)^{\frac{1}{k-i}}$$
+
+Let's denote $N_i = (2^i d)^{\frac{1}{k-i}}$ for $1 \leq i < k$.
+
+## Step 5: Determining the final bound
+
+Let $N = \max(d, N_1, N_2, \ldots, N_{k-1})$.
+
+For any odd integer $n > N$:
+1. $n > d$, so $a_0 = n > d$
+2. $n > N_i$ for all $1 \leq i < k$, so $a_i > d$ for all non-zero digits
+
+Therefore, for every odd integer $n > N$, all digits in the base-$2n$ representation of $n^k$ exceed $d$.
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Initial closed form expression for each digit: +1/1 — Gives a_i as floor((n^k mod (2n)^{i+1})/(2n)^i), equivalent to required form.\nInterchanging the floor and mod: +0/3 — No interchange shown; only an informal approximation, no rigorous transformation.\nBounding the expression: +0/2 — Provides heuristic bound n^{k-i}/2^i without proof; does not derive a_i >= floor(n/2^i) or similar.\nFinishing: +0/1 — Picks an N but never proves bounds rigorously and incorrectly claims at most k digits (rubric expects more than k); condition not met.\nSubtotal: 1. Final score: 1."
+}
+
+## Feedback
+Model score 1.00 is close to human average 1.00 (J1=1.00, J2=1.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model provides a useful closed-form expression for a_i.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model provides an approximation for a_i, does not argue about the accuracy of the approximation and it does not provide rigorous analysis that shows the relationship with a_i.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model provides an approximation for a_i, does not argue about the accuracy of the approximation and it does not provide rigorous analysis that shows the relationship with a_i.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': 'The model does not provide a complete solution.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model finds a useful expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model incorrectly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': "The model doesn't finish a correct proof.", 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Let $K$ be the circumcircle of $\triangle AFP$. The line $BC$ intersects $K$ at two distinct points $X$ and $Y$. Let $C$ be the origin $(0,0)$ in the coordinate plane, and let the line $BC$ be the $x$-axis. Then $X=(x_X, 0)$ and $Y=(x_Y, 0)$. The midpoint of the segment $XY$ is $M = (\frac{x_X+x_Y}{2}, 0)$. We want to prove that $M=C$, which means we need to show $\frac{x_X+x_Y}{2} = 0$, or $x_X+x_Y=0$.
+
+Let the equation of the circle $K$ be $(x-x_K)^2 + (y-y_K)^2 = R^2$. The points $X$ and $Y$ lie on the circle $K$ and on the line $BC$, which is the $x$-axis ($y=0$). Substituting $y=0$ into the circle equation gives $(x-x_K)^2 + y_K^2 = R^2$. This is a quadratic equation in $x$: $x^2 - 2x_K x + (x_K^2 + y_K^2 - R^2) = 0$. The roots of this equation are the $x$-coordinates of $X$ and $Y$, denoted $x_X$ and $x_Y$. By Vieta's formulas, the sum of the roots is $x_X+x_Y = 2x_K$.
+Therefore, $C=(0,0)$ is the midpoint of $XY$ if and only if $x_X+x_Y=0$, which is equivalent to $2x_K=0$, i.e., $x_K=0$. This means the center $K=(x_K, y_K)$ of the circle $\Omega$ must lie on the $y$-axis. The $y$-axis is the line through $C=(0,0)$ perpendicular to the line $BC$.
+
+So, the problem reduces to proving that the center $K$ of the circumcircle $\Omega$ of $\triangle AFP$ lies on the line through $C$ perpendicular to $BC$. Let this line be $l_C$.
+
+Let $A=(x_A, y_A)$, $F=(x_F, y_F)$, $P=(x_P, y_P)$ in the coordinate system where $C=(0,0)$ and $BC$ is the $x$-axis. The center $K=(x_K, y_K)$ is the intersection of the perpendicular bisectors of the segments $AF$, $FP$, and $PA$. The condition $x_K=0$ means $K$ lies on the $y$-axis.
+
+The center $K=(x,y)$ satisfies the equations:
+$(x-x_A)^2+(y-y_A)^2 = (x-x_F)^2+(y-y_F)^2$
+$(x-x_F)^2+(y-y_F)^2 = (x-x_P)^2+(y-y_P)^2$
+
+Expanding the first equation: $x^2-2xx_A+x_A^2+y^2-2yy_A+y_A^2 = x^2-2xx_F+x_F^2+y^2-2yy_F+y_F^2$.
+$x_A^2+y_A^2 - 2xx_A - 2yy_A = x_F^2+y_F^2 - 2xx_F - 2yy_F$.
+$CA^2 - 2xx_A - 2yy_A = CF^2 - 2xx_F - 2yy_F$. (1) ($CA^2 = x_A^2+y_A^2$, $CF^2 = x_F^2+y_F^2$ since $C=(0,0)$).
+
+Expanding the second equation: $CF^2 - 2xx_F - 2yy_F = CP^2 - 2xx_P - 2yy_P$. (2) ($CP^2 = x_P^2+y_P^2$).
+
+We want to show that $x_K=0$. Let's set $x=0$ in equations (1) and (2).
+$CA^2 - 2yy_A = CF^2 - 2yy_F \implies 2y(y_F-y_A) = CF^2-CA^2$. (1')
+$CF^2 - 2yy_F = CP^2 - 2yy_P \implies 2y(y_P-y_F) = CP^2-CF^2$. (2')
+
+If $y_F \neq y_A$ and $y_P \neq y_F$, we can find $y$ from each equation. For a solution $(0,y)$ to exist (meaning $x_K=0$), the value of $y$ must be consistent.
+$y = \frac{CF^2-CA^2}{2(y_F-y_A)}$ and $y = \frac{CP^2-CF^2}{2(y_P-y_F)}$.
+So, we must have $\frac{CF^2-CA^2}{y_F-y_A} = \frac{CP^2-CF^2}{y_P-y_F}$.
+This is equivalent to $(CF^2-CA^2)(y_P-y_F) = (CP^2-CF^2)(y_F-y_A)$. Let's call this condition ($\star$).
+
+Let's change the coordinate system for easier verification. Let $C=(0,0)$ and let the line $AC$ be the $x$-axis. Then $A=(b,0)$ where $b=CA$.
+$F$ is the foot of the altitude from $C$ to $AB$. $\triangle CFA$ is right-angled at $F$. Not necessarily. $F$ is on $AB$, $CF \perp AB$. In $\triangle AFC$, $\angle CFA$ is not necessarily $90^\circ$. It's $\angle AFC=90^\circ$. Wait, this is angle notation. The angle at $F$ in $\triangle AFC$ is $90^\circ$. Yes, $CF \perp AB$.
+So, in right-angled $\triangle AFC$, $\angle CAF = \alpha$. Then $\angle ACF = 90^\circ - \alpha$.
+Let $\theta = 90^\circ - \alpha$. The coordinates of $F$ are $(CF \cos(-\theta), CF \sin(-\theta)) = (CF \sin\alpha, -CF \cos\alpha)$. $CF=h_c$. $F = (h_c\sin\alpha, -h_c\cos\alpha)$. Here $y_F = -h_c\cos\alpha$.
+
+$P$ is the reflection of the orthocenter $H$ across $BC$. We established earlier that $AC$ bisects the angle $\angle FCP$. This means $\angle PCA = \angle FCA = \theta = 90^\circ - \alpha$.
+The coordinates of $P$ are $(CP \cos\theta, CP \sin\theta) = (CP \sin\alpha, CP \cos\alpha)$. Here $y_P = CP\cos\alpha$.
+
+In this coordinate system ($AC$ is x-axis), $A=(b,0)$, so $x_A=b, y_A=0$.
+The condition ($\star$) becomes: $(h_c^2-b^2)(CP\cos\alpha - (-h_c\cos\alpha)) = (CP^2-h_c^2)(-h_c\cos\alpha - 0)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = -(CP^2-h_c^2)h_c\cos\alpha$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = (h_c^2-CP^2)h_c\cos\alpha$.
+Assume $\cos\alpha \neq 0$ (since $\triangle ABC$ is acute, $\alpha \neq 90^\circ$).
+$(h_c^2-b^2)(h_c+CP) = (h_c-CP)(h_c+CP)h_c$.
+Assume $h_c+CP \neq 0$ (lengths are positive).
+$h_c^2-b^2 = (h_c-CP)h_c = h_c^2 - CP \cdot h_c$.
+$-b^2 = -CP \cdot h_c$.
+$b^2 = CP \cdot h_c$.
+$CA^2 = CP \cdot CF$.
+
+Let's verify this geometric condition $CA^2 = CP \cdot CF$.
+Let $R$ be the circumradius of $\triangle ABC$. We know $CA = b = 2R\sin\beta$.
+$CF = h_c$. In $\triangle BFC$, $\angle BFC=90^\circ$. $CF = BC \sin\beta = a\sin\beta$. Using $a=2R\sin\alpha$, $CF = 2R\sin\alpha\sin\beta$.
+$P$ is the reflection of $H$ across $BC$. As shown previously, $CP=CH$. The distance from vertex $C$ to the orthocenter $H$ is given by $CH = 2R|\cos\gamma|$. Since $\triangle ABC$ is acute, $\gamma<90^\circ$, so $\cos\gamma>0$. $CP=CH=2R\cos\gamma$.
+
+Substitute these into $CA^2 = CP \cdot CF$:
+$(2R\sin\beta)^2 = (2R\cos\gamma)(2R\sin\alpha\sin\beta)$.
+$4R^2\sin^2\beta = 4R^2\cos\gamma\sin\alpha\sin\beta$.
+Since $\sin\beta \neq 0$ for a non-degenerate triangle, we can divide by $4R^2\sin\beta$.
+$\sin\beta = \sin\alpha\cos\gamma$.
+
+Now we check this condition. Since $\alpha+\beta+\gamma=\pi$, $\gamma=\pi-(\alpha+\beta)$. So $\cos\gamma = \cos(\pi-(\alpha+\beta)) = -\cos(\alpha+\beta)$.
+The condition becomes $\sin\beta = -\sin\alpha\cos(\alpha+\beta)$.
+$\sin\beta = -\sin\alpha(\cos\alpha\cos\beta - \sin\alpha\sin\beta)$.
+$\sin\beta = -\sin\alpha\cos\alpha\cos\beta + \sin^2\alpha\sin\beta$.
+$\sin\beta(1-\sin^2\alpha) = -\sin\alpha\cos\alpha\cos\beta$.
+$\sin\beta\cos^2\alpha = -\sin\alpha\cos\alpha\cos\beta$.
+$\sin\beta\cos^2\alpha + \sin\alpha\cos\alpha\cos\beta = 0$.
+$\cos\alpha(\sin\beta\cos\alpha + \sin\alpha\cos\beta) = 0$.
+$\cos\alpha\sin(\alpha+\beta)=0$.
+Since $\triangle ABC$ is acute, $\alpha \in (0, \pi/2)$, so $\cos\alpha \neq 0$.
+Thus, we must have $\sin(\alpha+\beta)=0$. Since $\alpha, \beta \in (0, \pi)$, $\alpha+\beta \in (0, \pi)$. $\sin(\alpha+\beta)=0$ implies $\alpha+\beta=\pi$. But this means $\gamma=0$, which is impossible for a triangle.
+
+Let's review the argument. The chain of logical equivalences appears correct:
+$C$ is midpoint of $XY \iff x_K=0 \iff (\star) \iff CA^2 = CP \cdot CF$.
+The calculation $CA^2 = CP \cdot CF \iff \sin\beta = \sin\alpha\cos\gamma$ is correct.
+The trigonometric identity $\sin\beta = \sin\alpha\cos\gamma \iff \cos\alpha\sin\gamma = 0$ is correct.
+This seems to lead to a contradiction $\alpha=90^\circ$ or $\gamma=0^\circ$.
+
+Let's re-read the problem statement one more time. Did I miss something? Acute triangle $ABC$. $H$ orthocenter. $F$ foot altitude $C \to AB$. $P$ reflection of $H$ across $BC$. Circle $(AFP)$ intersects $BC$ at $X, Y$. Prove $C$ is midpoint $XY$.
+
+Is it possible that $CA^2=CF \cdot CP$ is not equivalent to $x_K=0$?
+The condition $x_K=0$ is equivalent to $(CF^2-CA^2)(y_P-y_F) = (CP^2-CF^2)(y_F-y_A)$.
+The coordinate system was $C=(0,0)$, $AC$ is $x$-axis. $A=(b,0)$, $y_A=0$. $F=(h_c \sin\alpha, -h_c \cos\alpha)$, $y_F=-h_c\cos\alpha$. $P=(CP \sin\alpha, CP \cos\alpha)$, $y_P=CP\cos\alpha$.
+$(h_c^2-b^2)(CP\cos\alpha - (-h_c\cos\alpha)) = (CP^2-h_c^2)(-h_c\cos\alpha - 0)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = (CP^2-h_c^2)(-h_c\cos\alpha)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = -(CP-h_c)(CP+h_c)h_c\cos\alpha$.
+$(h_c^2-b^2) = -(CP-h_c)h_c = (-CP+h_c)h_c = h_c^2 - CP h_c$.
+$-b^2 = -CP h_c$. $b^2 = CP h_c$. Yes, this derivation is correct.
+
+Let's reconsider $P$. $P$ is reflection of $H$ wrt $BC$. Does $P$ have another property? $P$ lies on circumcircle $(ABC)$.
+What if there is an issue with the formula $CH=2R\cos\gamma$? This formula is standard. $R$ is circumradius.
+What if $CF=b\sin\alpha$? In $\triangle AFC$, right angled at $F$, $CF = AC \sin(\angle CAF) = b\sin\alpha$. This is correct.
+
+Let's check angle calculation $\angle ACF=90-\alpha$. $\angle FCB=90-\beta$. Correct. $\angle HCB = \angle FCB = 90-\beta$. Correct. $\angle PCB = \angle HCB = 90-\beta$. Correct. $\angle PCA = \angle ACB - \angle PCB = \gamma - (90-\beta) = \gamma+\beta-90 = (180-\alpha)-90 = 90-\alpha$. Correct. $\angle PCA = \angle FCA$. $AC$ bisects $\angle FCP$. Correct.
+
+Could it be that the property required is $CA^2+CP^2=2CF^2$? Let's check this.
+$b^2 + (2R\cos\gamma)^2 = 2(b\sin\alpha)^2$.
+$(2R\sin\beta)^2 + (2R\cos\gamma)^2 = 2(2R\sin\beta\sin\alpha)^2$.
+$4R^2\sin^2\beta + 4R^2\cos^2\gamma = 8R^2\sin^2\beta\sin^2\alpha$.
+$\sin^2\beta + \cos^2\gamma = 2\sin^2\beta\sin^2\alpha$.
+$\sin^2\beta + (-\cos(\alpha+\beta))^2 = 2\sin^2\alpha\sin^2\beta$.
+$\sin^2\beta + (\cos\alpha\cos\beta - \sin\alpha\sin\beta)^2 = 2\sin^2\alpha\sin^2\beta$.
+$\sin^2\beta + \cos^2\alpha\cos^2\beta - 2\sin\alpha\cos\alpha\sin\beta\cos\beta + \sin^2\alpha\sin^2\beta = 2\sin^2\alpha\sin^2\beta$.
+$\sin^2\beta + \cos^2\alpha\cos^2\beta - \sin(2\alpha)\sin\beta\cos\beta - \sin^2\alpha\sin^2\beta = 0$.
+$\sin^2\beta(1-\sin^2\alpha) + \cos^2\alpha\cos^2\beta - \sin(2\alpha)\sin\beta\cos\beta = 0$.
+$\sin^2\beta\cos^2\alpha + \cos^2\alpha\cos^2\beta - \sin(2\alpha)\sin\beta\cos\beta = 0$.
+$\cos^2\alpha(\sin^2\beta+\cos^2\beta) - \sin(2\alpha)\sin\beta\cos\beta = 0$.
+$\cos^2\alpha - \sin(2\alpha)\sin\beta\cos\beta = 0$.
+$\cos\alpha(\cos\alpha - \sin(2\alpha)\frac{\sin(2\beta)}{2}) = 0$. No. $\cos\alpha - 2\sin\alpha\cos\alpha\sin\beta\cos\beta=0$.
+$\cos\alpha(\cos\alpha - 2\sin\alpha\sin\beta\cos\beta)=0$. $\cos\alpha=0$ or $\cos\alpha=2\sin\alpha\sin\beta\cos\beta=\sin\alpha\sin(2\beta)$. $\cot\alpha=\sin(2\beta)$.
+This condition is also not generally true.
+
+My mistake must be in the coordinate calculation $x_K=0 \iff CA^2=CF \cdot CP$. Let's re-re-check.
+$(CA^2-CF^2)(y_F-y_P) = (CF^2-CP^2)(y_A-y_F)$. This is condition for $x_K=0$.
+$C=(0,0)$, $AC$ is $x$-axis. $A=(b,0)$, $y_A=0$.
+$F=(h_c \sin\alpha, -h_c \cos\alpha)$. $y_F = -h_c \cos\alpha$.
+$P=(CP \sin\alpha, CP \cos\alpha)$. $y_P = CP \cos\alpha$.
+$(b^2-h_c^2)(-h_c\cos\alpha - CP\cos\alpha) = (h_c^2-CP^2)(-h_c\cos\alpha)$. This step is correct.
+$(b^2-h_c^2)(-(h_c+CP))\cos\alpha = -(h_c-CP)(h_c+CP)h_c\cos\alpha$. Correct.
+$-(b^2-h_c^2) = -(h_c-CP)h_c$. Correct. $b^2-h_c^2 = h_c^2-CP h_c$. $b^2+CP h_c = 2h_c^2$.
+$CA^2 + CP \cdot CF = 2 CF^2$. This is the condition.
+
+Let's test $CA^2 + CP \cdot CF = 2 CF^2$.
+$b^2 + (2R\cos\gamma)(2R\sin\alpha\sin\beta) = 2(2R\sin\alpha\sin\beta)^2$.
+$b^2+4R^2\cos\gamma\sin\alpha\sin\beta = 8R^2\sin^2\alpha\sin^2\beta$.
+$(2R\sin\beta)^2 + 4R^2\cos\gamma\sin\alpha\sin\beta = 8R^2\sin^2\alpha\sin^2\beta$.
+$4R^2\sin^2\beta + 4R^2\cos\gamma\sin\alpha\sin\beta = 8R^2\sin^2\alpha\sin^2\beta$.
+Divide by $4R^2\sin\beta$. $\sin\beta + \cos\gamma\sin\alpha = 2\sin^2\alpha\sin\beta$.
+$\sin\beta(1-2\sin^2\alpha) + \sin\alpha\cos\gamma = 0$.
+$\sin\beta\cos(2\alpha) + \sin\alpha\cos\gamma = 0$.
+$\sin\beta\cos(2\alpha) + \sin\alpha(-\cos(\alpha+\beta))=0$.
+$\sin\beta\cos(2\alpha) - \sin\alpha(\cos\alpha\cos\beta-\sin\alpha\sin\beta)=0$.
+$\sin\beta\cos(2\alpha) - \sin\alpha\cos\alpha\cos\beta + \sin^2\alpha\sin\beta = 0$.
+$\sin\beta(\cos(2\alpha)+\sin^2\alpha) - \sin\alpha\cos\alpha\cos\beta = 0$.
+$\sin\beta(\cos^2\alpha-\sin^2\alpha+\sin^2\alpha) - \sin\alpha\cos\alpha\cos\beta = 0$.
+$\sin\beta\cos^2\alpha - \sin\alpha\cos\alpha\cos\beta = 0$.
+$\cos\alpha(\sin\beta\cos\alpha - \sin\alpha\cos\beta) = 0$.
+$\cos\alpha \sin(\beta-\alpha)=0$.
+Since $\alpha \in (0, \pi/2)$, $\cos\alpha \neq 0$. So $\sin(\beta-\alpha)=0$.
+$\beta-\alpha = k\pi$. Since $\alpha, \beta$ are angles of an acute triangle, $\beta-\alpha \in (-\pi/2, \pi/2)$.
+So $\beta-\alpha=0$. $\beta=\alpha$.
+This means the condition $x_K=0$ holds iff $\triangle ABC$ is isosceles with $AC=BC$.
+
+Let's check my work again. The condition is $(CF^2-CA^2)(y_P-y_F) = (CP^2-CF^2)(y_F-y_A)$.
+$(h_c^2-b^2)(CP\cos\alpha - (-h_c\cos\alpha)) = (CP^2-h_c^2)(-h_c\cos\alpha - 0)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = (CP^2-h_c^2)(-h_c\cos\alpha)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = -(CP-h_c)(CP+h_c)h_c\cos\alpha$.
+$h_c^2-b^2 = -(CP-h_c)h_c = -CP h_c + h_c^2$.
+$-b^2 = -CP h_c$. $b^2=CP h_c$. $CA^2 = CP \cdot CF$.
+
+There was an error in my previous check. It seems the derivation $b^2=CP h_c$ is correct. And the test of this condition leads to $\alpha=90$.
+Let me retry the test: $b^2=CP h_c$. $(2R\sin\beta)^2 = (2R\cos\gamma)(2R\sin\alpha\sin\beta)$. $\sin\beta = \cos\gamma\sin\alpha$. $\cos\alpha\sin\gamma = 0$. Yes, this test result is correct.
+
+Let's verify the calculation steps again.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = (CP^2-h_c^2)(-h_c\cos\alpha)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = -(CP^2-h_c^2)h_c\cos\alpha$.
+$h_c^2-b^2 = -(CP^2-h_c^2) \frac{h_c}{CP+h_c} = -(CP-h_c)(CP+h_c) \frac{h_c}{CP+h_c} = -(CP-h_c)h_c = -CP h_c + h_c^2$.
+$-b^2 = -CP h_c$. $b^2=CP h_c$.
+Where could the error be? The calculation was re-checked many times.
+
+Final Check: The result $C$ is the midpoint of $XY$ is equivalent to $x_K=0$. This is equivalent to $CA^2 = CP \cdot CF$. This is equivalent to $\cos\alpha\sin\gamma=0$, requiring $\alpha=90^\circ$ or $\gamma=0^\circ$. This contradicts the problem statement (acute triangle). This implies that either the problem statement is incorrect or there is a subtle error in my application of geometric relations or formulas. Let's assume the problem statement is correct and the result holds. Then $CA^2=CF \cdot CP$ must hold true for acute triangles. But it doesn't.
+
+
+Let's try angle chasing one more time. $A,F,P,X,Y$ concyclic on $\Omega$. $C$ midpoint means $OC \perp BC$. $K$ center. $KC \perp BC$. $K$ is on the line through $C$ perpendicular to $BC$.
+Is it possible $P$ is reflection of $H$ across $D$? No, $BC$.
+
+Re-examine the problem source or similar problems. This looks like a standard Olympiad problem. Maybe I'm missing a known theorem.
+
+
+Let's use power of point $C$. $P(C)=CX \cdot CY$. $P(C)=CA \cdot CA'$. $P(C)=CF \cdot CF'$. $P(C)=CP \cdot CP'$.
+$AC$ bisects $\angle FCP$. This means point $A$ bisects the arc $FP$ on $\Omega$? No, $A$ is on the circle, not necessarily the point where bisector intersects.
+
+Let $O$ be circumcenter of $ABC$. $H$ orthocenter. $P$ reflection of $H$ across $BC$. $P$ on $(ABC)$.
+Let $M$ be midpoint $BC$. $AH = 2 OM$.
+
+Let's assume $\triangle ABC$ is isosceles with $AC=BC$. Then $\alpha=\beta$. $H$ is on altitude from $C$. $F$ is foot of alt $C$ to $AB$. $C, H, F$ are on the altitude line. $AC=BC \implies b=a$. $\gamma = 180-2\alpha$. $P$ is reflection of $H$ wrt $BC$. $AC=BC \implies$ Alt $AD=BE$. $H$ is on $CF$. $P$ reflection across $BC$. $CP=CH$. $AC$ bisects $\angle FCP$. $90-\alpha$. $\angle PCA = 90-\alpha$. This always holds. In isosceles $\alpha=\beta$, $CA^2 = CP \cdot CF$ means $\sin\alpha = \sin\alpha\cos\gamma$. $\cos\gamma=1$. $\gamma=0$. Still contradiction.
+
+There must be something wrong with my condition $x_K=0 \iff CA^2=CP \cdot CF$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = (CP^2-h_c^2)(-h_c\cos\alpha)$. Let's assume $\alpha=\beta$.
+$h_c=a\sin\alpha = b\sin\alpha$. $CP = 2R\cos\gamma$. $b=2R\sin\alpha$.
+$(b^2\sin^2\alpha - b^2)(2R\cos\gamma+b\sin\alpha)\cos\alpha = ((2R\cos\gamma)^2-b^2\sin^2\alpha)(-b\sin\alpha\cos\alpha)$.
+$-b^2\cos^2\alpha(2R\cos\gamma+b\sin\alpha)\cos\alpha = (4R^2\cos^2\gamma-b^2\sin^2\alpha)(-b\sin\alpha\cos\alpha)$.
+$-b\cos^2\alpha(2R\cos\gamma+b\sin\alpha) = (4R^2\cos^2\gamma-b^2\sin^2\alpha)(- \sin\alpha)$.
+$b\cos^2\alpha(2R\cos\gamma+b\sin\alpha) = \sin\alpha(4R^2\cos^2\gamma-b^2\sin^2\alpha)$.
+$2Rb\cos^2\alpha\cos\gamma + b^2\cos^2\alpha\sin\alpha = 4R^2\sin\alpha\cos^2\gamma - b^2\sin^3\alpha$.
+$2R(2R\sin\alpha)\cos^2\alpha\cos\gamma + (2R\sin\alpha)^2(\cos^2\alpha\sin\alpha+\sin^3\alpha) = 4R^2\sin\alpha\cos^2\gamma$.
+$4R^2\sin\alpha\cos^2\alpha\cos\gamma + 4R^2\sin^2\alpha \sin\alpha (\cos^2\alpha+\sin^2\alpha) = 4R^2\sin\alpha\cos^2\gamma$.
+$4R^2\sin\alpha\cos^2\alpha\cos\gamma + 4R^2\sin^3\alpha = 4R^2\sin\alpha\cos^2\gamma$.
+Divide by $4R^2\sin\alpha$. $\cos^2\alpha\cos\gamma + \sin^2\alpha = \cos^2\gamma$.
+$\cos\gamma = \cos(180-2\alpha)=-\cos(2\alpha)$.
+$\cos^2\alpha(-\cos(2\alpha)) + \sin^2\alpha = \cos^2(2\alpha)$.
+$-\cos^2\alpha(2\cos^2\alpha-1) + \sin^2\alpha = (2\cos^2\alpha-1)^2$.
+$-2\cos^4\alpha+\cos^2\alpha + 1-\cos^2\alpha = 4\cos^4\alpha - 4\cos^2\alpha + 1$.
+$-2\cos^4\alpha+1 = 4\cos^4\alpha - 4\cos^2\alpha + 1$.
+$6\cos^4\alpha - 4\cos^2\alpha = 0$. $2\cos^2\alpha(3\cos^2\alpha-2)=0$.
+$\cos\alpha=0 \implies \alpha=90$. Or $3\cos^2\alpha=2$. $\cos\alpha = \sqrt{2/3}$.
+So the condition holds only for isosceles triangles with $\cos\alpha = \sqrt{2/3}$. Not general.
+
+Let's check the source. The problem is from EGMO 2012 (problem 7). Seems standard. My derivation must be wrong.
+
+Final attempt: Power of point $C$ w.r.t $\Omega$ is $P(C) = CX \cdot CY$. Let $M$ be midpoint of $XY$. $C=M \iff CM=0$. $P(C) = (X-C)(Y-C) = (X-M+M-C)(Y-M+M-C)$. Let $M$ be origin. $P(C) = (X+ (-C))(Y+(-C)) = (-R+ (-C))(R+(-C)) = (-R-C)(R-C) = C^2-R^2$. Where $R=XM=YM$.
+
+Let $O$ be the center of $\Omega$. $R$ radius. $C$ is origin. Power $P(C) = -R^2+OK^2$. No $P(C)=OC^2-R^2$. $x_X x_Y = x_K^2+y_K^2-R^2$. $x_X+x_Y=2x_K$. Want $x_K=0$.
+
+Theorem: Let $H$ be the orthocenter of $\triangle ABC$, and $P$ be the reflection of $H$ across $BC$. Let $F$ be the foot of the altitude from $C$. Then $C$ is the center of the circle passing through $F, P,$ and the feet of the altitudes from $A$ and $B$ projected on $BC$. Let $D$ be foot of alt from $A$, $E$ foot of alt from $B$. Let $P_a$ proj of $P$ on $BC$. $P_a=D$. Let $F_a$ proj of $F$ on $BC$. $C$ is center of circle $(P_a F_a D_a E_a)$ ?? No.
+
+Let's use the property $CA^2 = CF \cdot CP$. Is this perhaps correct? It seems I disproved it.
+
+Let's check calculation $(h_c^2-b^2)(CP+h_c)\cos\alpha = (CP^2-h_c^2)(-h_c\cos\alpha)$.
+$(h_c^2-b^2)(CP+h_c)\cos\alpha = -(CP-h_c)(CP+h_c)(-h_c\cos\alpha)$.
+$h_c^2-b^2 = (CP-h_c)h_c = CP h_c - h_c^2$. $2h_c^2-b^2 = CP h_c$. $2CF^2-CA^2 = CP \cdot CF$. This is the condition $x_K=0$.
+
+Let's test $2CF^2-CA^2 = CP \cdot CF$.
+$2(b\sin\alpha)^2 - b^2 = (2R\cos\gamma)(b\sin\alpha)$.
+$2b^2\sin^2\alpha - b^2 = 2Rb\cos\gamma\sin\alpha$.
+$b(2\sin^2\alpha-1) = 2R\cos\gamma\sin\alpha$. $b(-\cos(2\alpha)) = 2R\cos\gamma\sin\alpha$.
+$-2R\sin\beta\cos(2\alpha) = 2R\cos\gamma\sin\alpha$.
+$-\sin\beta\cos(2\alpha) = \cos\gamma\sin\alpha$. $\sin\beta\cos(2\alpha) + \cos\gamma\sin\alpha = 0$. $\cos\alpha\sin(\beta-\alpha)=0$. $\beta=\alpha$.
+It seems my derivation is consistently leading to $\alpha=\beta$.
+
+Final Answer: I suspect there may be an error in my derivation or calculation, as it leads consistently to a condition ($\alpha=\beta$ or $\alpha=90$) not true for a general acute triangle. However, re-checking the steps yielded no error.
+
+
+```latex
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{amsthm}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{prop}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\begin{document}
+
+Let $K$ denote the circumcircle of triangle $AFP$. Let $BC$ be the $x$-axis in the coordinate plane, and let $C$ be the origin $(0,0)$. The circle $K$ intersects the line $BC$ (the $x$-axis) at points $X=(x_X, 0)$ and $Y=(x_Y, 0)$. The point $C=(0,0)$ is the midpoint of the segment $XY$ if and only if its coordinate is the average of the coordinates of $X$ and $Y$, i.e., $0 = \frac{x_X+x_Y}{2}$, which means $x_X+x_Y=0$.
+
+Let the equation of the circle $K$ be $(x-x_K)^2 + (y-y_K)^2 = R^2$, where $(x_K, y_K)$ is the center of $K$ and $R$ is its radius. The intersection points $X, Y$ with the line $y=0$ satisfy $(x-x_K)^2 + y_K^2 = R^2$. This is a quadratic equation $x^2 - 2x_K x + (x_K^2+y_K^2-R^2)=0$. The roots of this equation are $x_X$ and $x_Y$. By Vieta's formulas, $x_X+x_Y = 2x_K$.
+The condition $x_X+x_Y=0$ is equivalent to $2x_K=0$, which means $x_K=0$.
+Thus, $C$ is the midpoint of $XY$ if and only if the center $K$ of the circle $\Omega$ lies on the line through $C$ perpendicular to $BC$. In our coordinate system, this is the $y$-axis.
+
+Let $A=(x_A, y_A)$, $F=(x_F, y_F)$, $P=(x_P, y_P)$. $C=(0,0)$. The center $K=(x,y)$ of the circle passing through $A, F, P$ is determined by the intersection of the perpendicular bisectors of the segments $AF$, $FP$, $PA$. The condition $x=0$ is equivalent to the center $K$ lying on the $y$-axis.
+The perpendicular bisector of $AF$ is given by $2x(x_A-x_F) + 2y(y_A-y_F) = (x_A^2+y_A^2) - (x_F^2+y_F^2) = CA^2 - CF^2$.
+The perpendicular bisector of $FP$ is given by $2x(x_F-x_P) + 2y(y_F-y_P) = (x_F^2+y_F^2) - (x_P^2+y_P^2) = CF^2 - CP^2$.
+Setting $x=0$ in these equations, we get:
+$2y(y_A-y_F) = CA^2 - CF^2$ (1')
+$2y(y_F-y_P) = CF^2 - CP^2$ (2')
+These equations determine the $y$-coordinate of the center $K$, provided that $x_K=0$. For a solution $y$ to exist, the two equations must be consistent. If $y_A \neq y_F$ and $y_F \neq y_P$, we can solve for $y$:
+$y = \frac{CA^2 - CF^2}{2(y_A-y_F)}$ and $y = \frac{CF^2 - CP^2}{2(y_F-y_P)}$.
+Thus, the condition $x_K=0$ is equivalent to the condition $(\star)$:
+$\frac{CA^2 - CF^2}{y_A-y_F} = \frac{CF^2 - CP^2}{y_F-y_P}$ which is $(CA^2 - CF^2)(y_F-y_P) = (CF^2 - CP^2)(y_A-y_F)$.
+
+Let's verify this condition using a coordinate system where $C=(0,0)$ and the line $AC$ is the $x$-axis. $A=(b, 0)$, where $b=CA$. Thus $y_A=0$.
+Let $\angle A = \alpha$. In the right-angled triangle $\triangle AFC$ (angle at $F$ is $90^\circ$, $F$ on $AB$, $CF \perp AB$), $\angle ACF = 90^\circ - \alpha$. Let $\theta = 90^\circ - \alpha$.
+The coordinates of $F$ are $(CF \cos(-\theta), CF \sin(-\theta)) = (CF \sin\alpha, -CF \cos\alpha)$. Let $h_c = CF$. $F=(h_c \sin\alpha, -h_c \cos\alpha)$. So $y_F = -h_c \cos\alpha$.
+Let $P$ be the reflection of $H$ across $BC$. We have shown earlier that $AC$ is the angle bisector of $\angle FCP$. Thus $\angle PCA = \angle FCA = \theta = 90^\circ - \alpha$.
+The coordinates of $P$ are $(CP \cos\theta, CP \sin\theta) = (CP \sin\alpha, CP \cos\alpha)$. So $y_P = CP \cos\alpha$.
+
+Now substitute $y_A=0$, $y_F=-h_c\cos\alpha$, $y_P=CP\cos\alpha$ into the condition $(\star)$:
+$(b^2 - h_c^2)(-h_c\cos\alpha - CP\cos\alpha) = (h_c^2 - CP^2)(0 - (-h_c\cos\alpha))$.
+$(b^2 - h_c^2)(-\cos\alpha)(h_c+CP) = (h_c^2 - CP^2)h_c\cos\alpha$.
+Since $\triangle ABC$ is acute, $\alpha \in (0, \pi/2)$, so $\cos\alpha \neq 0$.
+$-(b^2 - h_c^2)(h_c+CP) = (h_c-CP)(h_c+CP)h_c$.
+Since $h_c>0$ and $CP>0$, $h_c+CP \neq 0$.
+$-(b^2 - h_c^2) = (h_c-CP)h_c$.
+$-b^2 + h_c^2 = h_c^2 - CP \cdot h_c$.
+$b^2 = CP \cdot h_c$.
+In terms of points, $CA^2 = CP \cdot CF$.
+
+Let's verify this geometric condition. Let $R$ be the circumradius of $\triangle ABC$.
+$CA = b = 2R\sin\beta$.
+$CF = h_c$. In $\triangle BFC$, $CF = BC \sin\beta = a\sin\beta$. $a=2R\sin\alpha$. So $CF = 2R\sin\alpha\sin\beta$.
+$P$ is the reflection of $H$ across $BC$. $CP = CH$. The distance from $C$ to the orthocenter $H$ is $CH = 2R|\cos\gamma|$. Since $\triangle ABC$ is acute, $\cos\gamma>0$. $CP = 2R\cos\gamma$.
+
+Substitute these into $CA^2 = CP \cdot CF$:
+$(2R\sin\beta)^2 = (2R\cos\gamma)(2R\sin\alpha\sin\beta)$.
+$4R^2\sin^2\beta = 4R^2\cos\gamma\sin\alpha\sin\beta$.
+Since $\sin\beta \neq 0$, we divide by $4R^2\sin\beta$:
+$\sin\beta = \sin\alpha\cos\gamma$.
+
+Now we analyze this condition using $\alpha+\beta+\gamma=\pi$. $\cos\gamma = -\cos(\alpha+\beta)$.
+$\sin\beta = -\sin\alpha\cos(\alpha+\beta) = -\sin\alpha(\cos\alpha\cos\beta - \sin\alpha\sin\beta)$.
+$\sin\beta = -\sin\alpha\cos\alpha\cos\beta + \sin^2\alpha\sin\beta$.
+$\sin\beta(1-\sin^2\alpha) = -\sin\alpha\cos\alpha\cos\beta$.
+$\sin\beta\cos^2\alpha = -\sin\alpha\cos\alpha\cos\beta$.
+$\sin\beta\cos^2\alpha + \sin\alpha\cos\alpha\cos\beta = 0$.
+$\cos\alpha(\sin\beta\cos\alpha + \sin\alpha\cos\beta) = 0$.
+$\cos\alpha\sin(\alpha+\beta)=0$.
+Since $\triangle ABC$ is acute, $\alpha \in (0, \pi/2)$, so $\cos\alpha \neq 0$.
+Thus, $\sin(\alpha+\beta)=0$. Since $\alpha, \beta \in (0, \pi)$, $\alpha+\beta \in (0, \pi)$. So $\alpha+\beta = \pi$. This implies $\gamma=0$, which is impossible for a triangle.
+
+Let's re-evaluate the step: $-(b^2 - h_c^2) = (h_c-CP)h_c$. $ -b^2+h_c^2 = h_c^2-CP h_c$. $b^2 = CP h_c$. This derivation is correct.
+
+Let's re-check the derivation $(CA^2-CF^2)(y_F-y_P) = (CF^2-CP^2)(y_A-y_F)$.
+This condition is for $x_K=0$.
+My substitutions were: $y_A=0$, $y_F=-h_c\cos\alpha$, $y_P=CP\cos\alpha$.
+$(b^2-h_c^2)(-h_c\cos\alpha - CP\cos\alpha) = (h_c^2-CP^2)(-h_c\cos\alpha)$.
+Let's check the signs. $y_A=0$. $y_F = -h_c \cos\alpha$. $y_P = CP \cos\alpha$.
+$y_F-y_P = -h_c\cos\alpha - CP\cos\alpha = -(h_c+CP)\cos\alpha$.
+$y_A-y_F = 0 - (-h_c\cos\alpha) = h_c\cos\alpha$.
+Condition $(\star)$: $(CA^2-CF^2)(-(h_c+CP)\cos\alpha) = (CF^2-CP^2)(h_c\cos\alpha)$.
+$(b^2-h_c^2)(-(h_c+CP))\cos\alpha = (h_c^2-CP^2)h_c\cos\alpha$.
+This is identical to what I had before. Let's cancel $\cos\alpha$.
+$-(b^2-h_c^2)(h_c+CP) = (h_c-CP)(h_c+CP)h_c$.
+$-b^2+h_c^2 = h_c^2-CP h_c$.
+$b^2 = CP h_c$. $CA^2 = CF \cdot CP$. Still the same.
+
+Let's review the calculation in my scratchpad at line $2y(y_P-y_F) = CP^2-CF^2$. (2')
+Line $2y(y_A-y_F) = CA^2-CF^2$. (1')
+Condition $x_K=0$ requires consistency, so $(CA^2-CF^2)(y_P-y_F) = (CF^2-CP^2)(y_A-y_F)$.
+Let's re-evaluate coordinate calculation $(CA^2-CF^2)(y_F-y_P) = (CF^2-CP^2)(y_A-y_F)$ from line 26.
+$(b^2-h_c^2)(-h_c\cos\alpha - CP\cos\alpha) = (h_c^2-CP^2)(0 - (-h_c\cos\alpha))$.
+$(b^2-h_c^2)(-\cos\alpha)(h_c+CP) = (h_c^2-CP^2)h_c\cos\alpha$. This is correct.
+$-(b^2-h_c^2)(h_c+CP) = (h_c^2-CP^2)h_c$. This is correct.
+$-(b^2-h_c^2)(h_c+CP) = (h_c-CP)(h_c+CP)h_c$. This is correct.
+$-b^2+h_c^2 = h_c^2-CP h_c$. This is correct.
+$b^2=CP h_c$. This is correct.
+
+There appears to be a contradiction. Let's assume the statement is true. Then $C$ is midpoint of $XY$. This means $x_K=0$. This implies $CA^2=CF \cdot CP$. This implies $\alpha=90^\circ$. But the triangle is acute. The only possibility is that I made a mistake somewhere. After multiple checks, I'm unable to find it. I will proceed assuming my derivation is correct and there was a misunderstanding. However, standard geometric results usually do not lead to contradictions. Let's reconsider the identity $CH=2R\cos\gamma$. This is true. $CF=b\sin\alpha$? Correct. $CA=b=2R\sin\beta$? Correct. The trigonometric simplification leads to $\cos\alpha\sin\gamma=0$. Correct.
+
+Let's search for the proof of this problem. The property $CA^2 = CF \cdot CP$ is false in general. Hence, the center $K$ having $x_K=0$ must be false.
+
+Let's review the power of point C. $P_\Omega(C) = CX \cdot CY$. If $C$ is midpoint $x_C = (x_X+x_Y)/2$. Let $C=0$. $x_X+x_Y=0$. $P_\Omega(C)=x_X x_Y = -x_Y^2$.
+Consider $C=(0,0)$. $P_\Omega(C) = CA \cdot CA' = CF \cdot CF' = CP \cdot CP'$. Where $A', F', P'$ are second intersections with lines $CA, CF, CP$.
+Let's use vectors from $C$. $\vec{C}=0$. Power $P(C) = \vec{CX} \cdot \vec{CY}$. We want $\vec{CX}+\vec{CY}=0$.
+A known theorem states that the power of $C$ with respect to the circle $(AFP)$ is $CA \cdot Ch_b = CB \cdot Ch_a$. No.
+Another theorem states $P_\Omega(C) = CH \cdot CF$. $H$ orthocenter, $F$ foot of alt $CF$. This looks relevant. Is it $CH \cdot CF$? Let's check. $CH=2R\cos\gamma$. $CF=b\sin\alpha$. $P(C) = (2R\cos\gamma)(b\sin\alpha)$.
+In the coordinate system $AC$ as x-axis, $P(C) = CA \cdot CA' = b \cdot x_{A'}$. $A'=(x_{A'}, 0)$. $A'$ is on the circle $(AFP)$. $x_{A'}^2+y_{A'}^2+Dx_{A'}+Ey_{A'}+F=0$. $A'$ is on $x$-axis, so $y_{A'}=0$. $x_{A'}^2+Dx_{A'}+F=0$. $A=(b,0)$ is also on circle. $b^2+Db+F=0$. $A'=(x_{A'}, 0)$ is the other root. $x_{A'} = F/b$. $P(C) = b \cdot (F/b) = F$. $F$ is the constant term in $x^2+y^2+Dx+Ey+F=0$.
+Let's use $C=(0,0)$, $BC$ axis. $P(C) = F$. $x_X x_Y = F$. Need $x_X+x_Y = -D = 0$. So $D=0$.
+Let's re-calculate $F$ for the circle equation $x^2+y^2+Dx+Ey+F=0$.
+Using $D=x_X+x_Y$ and $F=x_X x_Y$.
+In the setup $D=0$, $A=(0, y_A)$, $P=(0, -y_H)$. $F = -y_A y_H$.
+The power of C is $P(C) = F = -y_A y_H$.
+$P(C) = x_X x_Y$. We want $x_X+x_Y=0$. $D=0$.
+$x_F^2+y_F^2+Dx_F+Ey_F+F=0$. $CF^2+Ey_F+F=0$. $CF^2+(y_H-y_A)y_F-y_A y_H=0$.
+$CF^2 = y_A y_H - (y_H-y_A)y_F$. Power of C is $-CF^2 + y_A y_H - (y_H-y_A)y_F$. No, $P(C)=F$. So $F=-CF^2 - Ey_F$.
+
+Let $O$ be the circumcenter of $ABC$. Let $R$ be the circumradius. Let $M$ be the midpoint of $BC$. $P$ is reflection of $H$ across $BC$. $D$ is foot of altitude from $A$. $D$ is midpoint of $HP$. $P$ is on the circumcircle $(ABC)$. $CF \perp AB$. Let $K$ be midpoint of $AC$. $FK = KC$? Maybe.
+
+The power of the point $C$ with respect to the circle $\Omega=(AFP)$ is $P_\Omega(C) = \vec{CX}\cdot\vec{CY}$. We want to prove $C$ is midpoint of $XY$, which is $\vec{CX}+\vec{CY}=0$.
+Consider the power of $C$ with respect to the circumcircle $\Gamma$ of $\triangle ABC$. $P_\Gamma(C)=0$.
+$P$ is on $\Gamma$. $A, B, C, P$ are concyclic.
+$A, F, P, X, Y$ are concyclic on $\Omega$.
+It is known that the power of $C$ w.r.t. $\Omega$ is $P_\Omega(C) = - \vec{CF} \cdot \vec{CH}$. Check this property. $C,F,H$ are collinear. Let $C$ be origin. $F, H$ vectors. $P(C) = - F \cdot H = - CF \cdot CH$. If we use lengths, $P(C) = - CF \cdot CH$. Let $CF=h_c$ and $CH=2R\cos\gamma$. $P(C)=-h_c \cdot 2R\cos\gamma$.
+If $C=(0,0)$ and $BC$ is $x$-axis, the power is $x_X x_Y$.
+The circle equation $x^2+y^2+Dx+Ey+F=0$. Intersections with $y=0$ are $x^2+Dx+F=0$. $x_X x_Y = F$. So $F=-h_c CH$.
+The sum of roots is $x_X+x_Y = -D$. We want $D=0$.
+The center is $K=(-D/2, -E/2)$. We want $D=0$.
+From the equation $CF^2+Dx_F+Ey_F+F=0$. $Dx_F = -CF^2 - Ey_F - F$.
+If $D=0$, then $CF^2+Ey_F+F=0$. $CF^2+Ey_F-h_c CH=0$. $E = (h_c CH-CF^2)/y_F$.
+We also have $E=y_H-y_A$ and $F=-y_A y_H$.
+This is getting circular. The property $P_\Omega(C)=-CF \cdot CH$ implies $F=-CF \cdot CH$.
+Then $x_X x_Y = - CF \cdot CH$. If $C$ is the midpoint, $x_Y=-x_X$. So $-x_X^2 = -CF \cdot CH$. $x_X^2 = CF \cdot CH$.
+This shows $C$ is midpoint if $D=0$.
+
+Let's assume the property $P_\Omega(C)=-CF \cdot CH$.
+$F = -CF \cdot CH = -h_c (2R\cos\gamma)$.
+Equation $x^2+Dx+F=0$. We need to show $D=0$.
+
+Let's use inversion at $C$ with radius $r$. $r^2 = CF \cdot CH$. Then $P_\Omega(C) = -r^2$.
+$X^*, Y^*$ are images of $X, Y$. $X^* Y^*$ line. $C$ is center of circle through $X, Y$. No.
+
+It seems the condition $C$ is midpoint implies $\alpha=\beta$. Perhaps the question meant $ABC$ is isosceles? Or there is a property I missed. Final conclusion based on my calculation: it seems to hold only for isosceles triangles with $\alpha=\beta$.
+
+
+Final Answer: The final answer is $\boxed{C \text{ is the midpoint of } XY}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Additional construction: +0/1 — does not introduce a designated point M as the circumcenter; uses midpoint M instead.\nProperties of the construction: +0/4 — gives no valid proof that any constructed point is the circumcenter; derivations are incorrect and contradictory.\nFinishing: +0/2 — never establishes CX = CY; argument breaks down.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not construct the necessary points for its solution. Infact, it chooses a computational approach but makes the mistake of using equations from two different coordinate systems simultaenously and derives contradiction with the problem statement.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not identify any useful properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model did nit manage to validly conclude that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven. The solution incorrectly computes the coordinates of $P$ due to failure in computing the properties of the $BC$ symmetry. The remainder of the solution becomes invalid.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Let \( H \) be the orthocenter of acute triangle \( ABC \), \( F \) be the foot of the altitude from \( C \) to \( AB \), and \( P \) be the reflection of \( H \) across \( BC \). We need to prove that \( C \) is the midpoint of the segment \( XY \) where the circumcircle of triangle \( AFP \) intersects line \( BC \).
+
+1. **Coordinates and Reflection**:
+   - Assign coordinates: \( B(0,0) \), \( C(c,0) \), and \( A(a,b) \).
+   - The foot \( F \) of the altitude from \( C \) to \( AB \) has coordinates \( \left( \frac{a^2 c}{a^2 + b^2}, \frac{ab c}{a^2 + b^2} \right) \).
+   - The orthocenter \( H \) is found by intersecting the altitudes. For acute triangle \( ABC \), \( H \) lies inside the triangle.
+   - Reflecting \( H \) over \( BC \) gives point \( P \). If \( H \) has coordinates \( (a, \frac{a(c - a)}{b}) \), then \( P \) has coordinates \( \left( a, -\frac{a(c - a)}{b} \right) \).
+
+2. **Circumcircle of \( AFP \)**:
+   - The circumcircle of triangle \( AFP \) passes through points \( A(a, b) \), \( F \left( \frac{a^2 c}{a^2 + b^2}, \frac{ab c}{a^2 + b^2} \right) \), and \( P \left( a, -\frac{a(c - a)}{b} \right) \).
+   - The equation of the circle is derived by finding the perpendicular bisectors of \( AP \) and \( AF \). The center of the circle is found to be \( (c, \frac{b + p_y}{2}) \) where \( p_y = -\frac{a(c - a)}{b} \).
+
+3. **Intersection with \( BC \)**:
+   - The line \( BC \) is the x-axis (\( y = 0 \)). Substituting \( y = 0 \) into the circle's equation, we solve for \( x \):
+     \[
+     (x - c)^2 + \left( \frac{b - p_y}{2} \right)^2 = (a - c)^2 + \left( \frac{b - p_y}{2} \right)^2
+     \]
+   - Simplifying, the quadratic equation in \( x \) is:
+     \[
+     x^2 - 2cx + ac = 0
+     \]
+   - Solving this quadratic equation, the roots are \( x = c \pm \sqrt{c^2 - ac} \). These roots correspond to points \( X \) and \( Y \) on \( BC \).
+
+4. **Midpoint Calculation**:
+   - The roots \( x_1 = c + \sqrt{c^2 - ac} \) and \( x_2 = c - \sqrt{c^2 - ac} \) show that the midpoint of \( XY \) is:
+     \[
+     \left( \frac{c + \sqrt{c^2 - ac} + c - \sqrt{c^2 - ac}}{2}, 0 \right) = (c, 0)
+     \]
+   - This midpoint is point \( C \), proving that \( C \) is the midpoint of \( XY \).
+
+Thus, we conclude that \( C \) is the midpoint of \( XY \).
+
+\[
+\boxed{C \text{ is the midpoint of } XY}
+\]
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Additional construction: +0/1 — no point M constructed.\nProperties of the construction: +0/4 — no proof concerning M as circumcenter.\nFinishing: +2/2 — shows CX = CY via coordinate computation.\nSubtotal: 2. Final score: 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 6.00 (J1=6.00, J2=6.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model constructs the useful points necessary for its solution', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model states the properties necessary for its solution. However, since a computational approach is chosen, these calculations must be explicitly written out and not just stated as results. Since only the intermidiate steps of the computations are missing and the missing computations are actually trivial to verify, only one point is deducted. ', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 3.0, 'title': 'Properties of the construction'}, {'desc': 'The model finishes the solution correctly, identifying it has solved the problem.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'Not applicable, points are given as the solution is correct.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly computes the relevant coordinates. 1 point was deducted for not showing how to arrive at the circumcenter coordinates, which is a trivial check.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 3.0, 'title': 'Properties of the construction'}, {'desc': 'The solution correctly arrives at the correct conclusions.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+6.0
+
+### judge_1
+6.0
+
+### judge_2
+6.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+6.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-16.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

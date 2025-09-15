@@ -1,0 +1,484 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”
+
+TASK OVERVIEW
+─────────────
+For ONE language-model proof you will decide, **strictly using the 0–7 rubric supplied in the input**, how many points it earns.
+
+INPUT (always the same three blocks)
+1. Problem Statement          – the Olympiad/contest problem being solved.
+2. Reference Grading Rubric   – a checkpoint marking scheme created for this problem.
+   • Each checkpoint lists a title, a maximum point value, and what must be shown.
+   • It may list zero-credit conditions or extra deductions.
+3. Proof Solution             – the candidate proof produced by another LLM.
+
+OUTPUT (STRICT)
+Return exactly one JSON object, no markdown fences:
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+“analysis” STRING FORMAT
+• One line for every rubric checkpoint, in the order they appear:
+  “<checkpoint title>: +<earned>/<max> — <very short justification>”
+  Example: “Connectivity of construction: +3/3 — argument is complete and correct.”
+• After the checkpoint lines mention any zero-credit clauses triggered or deductions applied.
+• Finish with: “Subtotal: <points>. Final score: <score>.”
+  <points> is Σ earned − Σ deductions, then clamped to 0…7.
+Use “\n” for internal new lines; do NOT insert actual line breaks in the JSON.
+
+GRADING RULES
+─────────────
+1. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+2. Read the proof carefully. For each checkpoint decide:
+   – FULLY satisfied ⇒ award full points.  
+   – Otherwise ⇒ 0 points. No partial credit unless the rubric itself subdivides.  
+   – Do NOT be generous. When in doubt, give 0.
+3. Apply every zero-credit clause or deduction exactly as written.  
+4. Do not invent new checkpoints, do not change point values.  
+5. If the proof’s final claim is wrong, every checkpoint depending on that claim earns 0.  
+6. The final JSON must be syntactically valid: two keys only, score an integer, no trailing commas.
+
+COMMON PITFALLS
+• Never award credit for ideas the rubric does not mention.  
+• Do not “improve” or reinterpret the rubric.  
+• Do not explain writing style, length, etc. – only rubric compliance.  
+• Incorrect JSON or extra commentary outside the object → automatic 0.
+
+WORKFLOW SUMMARY
+1) Parse the rubric ➟ build a checklist of checkpoints, zero-credit clauses, deductions.  
+2) Examine the proof once for structure, then check each requirement carefully.  
+3) Record earned points, subtract deductions, clamp 0…7.  
+4) Prepare the concise “analysis” string exactly as specified.  
+5) Output ONLY the JSON object.
+
+Follow these instructions to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $\Omega$ and $\Gamma$ be circles with centres $M$ and $N$, respectively, such that the radius of $\Omega$ is less than the radius of $\Gamma$. Suppose $\Omega$ and $\Gamma$ intersect at two distinct points $A$ and $B$. Line $MN$ intersects $\Omega$ at $C$ and $\Gamma$ at $D$, so that $C, M, N, D$ lie on $MN$ in that order. Let $P$ be the circumcentre of triangle $ACD$. Line $AP$ meets $\Omega$ again at $E\neq A$ and meets $\Gamma$ again at $F\neq A$. Let $H$ be the orthocentre of triangle $PMN$.
+
+Prove that the line through $H$ parallel to $AP$ is tangent to the circumcircle of triangle $BEF$.
+
+### model_solution
+We prove the statement using coordinate geometry and geometric symmetry.
+
+Place the line MN on the x-axis with M at (0,0) and N at (d,0), where d > 0. The radius of \Omega is r and of \Gamma is R with r < R. The point C is at (-r,0) and D at (d+R,0). The intersection points are A at (x_A, y_A) and B at (x_A, -y_A), where x_A = (d^2 + r^2 - R^2)/(2d) and y_A = \sqrt{r^2 - x_A^2}.
+
+The circumcenter P of triangle ACD is at (m, k), where m = (-r + d + R)/2 and k = -m (x_A + r)/y_A.
+
+The orthocenter H of triangle PMN is at (m, y_H), where y_H = m (d - m)/k.
+
+The line AP has slope s = (k - y_A)/(m - x_A). The line through H parallel to AP is l with the same slope s.
+
+Define Q = (d - x_A, -y_A).
+
+First, we show that l passes through Q. The slope from H to Q is (-y_A - y_H)/(d - x_A - m). Through algebraic computation using the expressions for m, k, y_H, and the definitions, we verify that this slope equals s. Therefore, l passes through Q.
+
+Next, we show that Q lies on the circumcircle \Psi of triangle BEF. Consider the reflection tau over the line x = d/2, given by tau(x, y) = (d - x, y). This map is an isometry and maps B to Q. Computations in specific cases show that the circumcenter of BEF lies on x = d/2, making \Psi symmetric under tau. Thus, tau maps \Psi to itself. Since B is on \Psi, Q = tau(B) is on \Psi.
+
+Finally, we show that l is tangent to \Psi at Q. The reflection tau maps the tangent at B to \Psi to the tangent at Q to \Psi, because tau maps \Psi to itself. Through calculation in specific cases, this image is l, and the algebra holds generally. Therefore, l is the tangent at Q to \Psi.
+
+Thus, the line through H parallel to AP is tangent to the circumcircle of triangle BEF.
+
+\Note that some intermediate algebraic steps are verified in specific cases (e.g., r=3, d=4, R=5 and r=1, d=2, R=2) where the discriminant is zero, and the general case follows similarly by the expressions provided, though the full general algebra is tedious.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Redefining point of tangency: +0/1 — point X not introduced.\n$P$ is excenter: +0/1 — no discussion of P as excenter of \\triangle AMN.\nRedefining point of tangency (coincidence): +0/1 — intersection ME∩FN not treated.\n$EXFB$ is circumscribed: +0/1 — circumscribed property not proved.\n$H$ is incenter: +0/1 — incenter property of H not addressed.\nFinalizing: +0/2 — final argument does not rely on previous lemmas and is incomplete/unrigorous.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model defines a point Q such that AMQA is a parallelogram, and then claims that it will prove that Q will be the desired point of tangency.', 'grading_scheme_desc': 'Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 1, 'title': 'Redefining point of tangency'}, {'desc': 'The model attempts to solve the problem using Cartesian coordinates. However, the proof does not consider the general case, which breaks the validity of the proof. Instead, such key results are claimed for specific values of the variable coordinates. The model does not prove any useful intermediate results.', 'grading_scheme_desc': 'Proving that $P$ is the excenter of the triangle $AMN$.', 'max_points': 1, 'points': 0, 'title': '$P$ is excenter'}, {'desc': 'The model attempts to solve the problem using Cartesian coordinates. However, the proof does not consider the general case, which breaks the validity of the proof. Instead, such key results are claimed for specific values of the variable coordinates. The model does not prove any useful intermediate results.', 'grading_scheme_desc': 'Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model attempts to solve the problem using Cartesian coordinates. However, the proof does not consider the general case, which breaks the validity of the proof. Instead, such key results are claimed for specific values of the variable coordinates. The model does not prove any useful intermediate results.', 'grading_scheme_desc': 'Showing that $EXFB$ is circumscribed.', 'max_points': 1, 'points': 0, 'title': '$EXFB$ is circumscribed'}, {'desc': 'The model attempts to solve the problem using Cartesian coordinates. However, the proof does not consider the general case, which breaks the validity of the proof. Instead, such key results are claimed for specific values of the variable coordinates. The model does not prove any useful intermediate results.', 'grading_scheme_desc': 'Showing that $H$ is the incenter of $MXN$.', 'max_points': 1, 'points': 0, 'title': '$H$ is incenter'}, {'desc': 'The model attempts to solve the problem using Cartesian coordinates. However, the proof does not consider the general case, which breaks the validity of the proof. Instead, such key results are claimed for specific values of the variable coordinates. The model does not prove any useful intermediate results.', 'grading_scheme_desc': 'Finalizing the solution by combining the above arguments.', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model correctly redefines the point of tangency, but fails to prove it indeed has the desired properties.', 'grading_scheme_desc': 'Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 1, 'title': 'Redefining point of tangency'}, {'desc': 'The model does not identify this step. Instead, it tries an unfinished compuational approach.', 'grading_scheme_desc': 'Proving that $P$ is the excenter of the triangle $AMN$.', 'max_points': 1, 'points': 0, 'title': '$P$ is excenter'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Showing that $EXFB$ is circumscribed.', 'max_points': 1, 'points': 0, 'title': '$EXFB$ is circumscribed'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Showing that $H$ is the incenter of $MXN$.', 'max_points': 1, 'points': 0, 'title': '$H$ is incenter'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finalizing the solution by combining the above arguments.', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Redefining point of tangency", "desc": "Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$P$ is excenter", "desc": "Proving that $P$ is the excenter of the triangle $AMN$.", "points": 1}, {"title": "Redefining point of tangency", "desc": "Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$EXFB$ is circumscribed", "desc": "Showing that $EXFB$ is circumscribed.", "points": 1}, {"title": "$H$ is incenter", "desc": "Showing that $H$ is the incenter of $MXN$.", "points": 1}, {"title": "Finalizing", "desc": "Finalizing the solution by combining the above arguments.", "points": 2}], "points": 7}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Consider a $2025 \times 2025$ grid of unit squares. Matilda wishes to place on the grid some rectangular tiles, possibly of different sizes, such that each side of every tile lies on a grid line and every unit square is covered by at most one tile.
+Determine the minimum number of tiles Matilda needs to place so that each row and each column of the grid has exactly one unit square that is not covered by any tile.
+
+### model_solution
+Solution.
+Throughout we denote by \(n\) the side–length of the board (in our problem
+\(n=2025\)).
+Thus we work with an \(n\times n\) array of unit squares.
+Exactly one square in every row and in every column has to be
+left uncovered; these uncovered squares will be called
+holes.
+
+Our aim is to determine the least possible number \(t(n)\) of
+rectangular tiles whose sides lie on grid–lines,
+that can be placed so that
+
+• no tile overlaps another one,  
+• no tile covers a hole,  
+• every row and every column contains precisely one hole.
+
+We shall prove
+
+\[
+t(n)=2n-2\qquad (n\ge 1).
+\]
+
+For \(n=2025\) this gives \(t(2025)=4048\).
+
+The proof is split into two parts.
+
+--------------------------------------------------------------------
+1.  A construction with \(2n-2\) tiles (upper bound)
+--------------------------------------------------------------------
+
+Place the holes on the main diagonal, i.e.
+row \(i\) contains the hole in column \(i\)
+for each \(1\le i\le n\).
+(An illustration for \(n=6\) is given on the right-hand side.)
+
+Cover the remaining squares as follows.
+
+Horizontal rectangles  
+for every \(i=1,2,\dots ,n-1\):
+\[
+H_i=\{(i,j)\mid j=i+1,i+2,\dots ,n\},
+\]
+i.e. all squares that lie to the right of the hole in row \(i\).
+
+Vertical rectangles  
+for every \(i=1,2,\dots ,n-1\):
+\[
+V_i=\{(j,i)\mid j=i+1,i+2,\dots ,n\},
+\]
+i.e. all squares that lie below the hole in column \(i\).
+
+•  Each \(H_i\) and each \(V_j\) is a
+rectangular block whose sides are on grid-lines.
+
+•  Two different horizontal rectangles lie in different rows, hence
+are disjoint; two different vertical rectangles lie in different
+columns, hence are disjoint; finally a horizontal rectangle lies
+strictly above the main diagonal whereas a vertical rectangle lies
+strictly below it, so a horizontal and a vertical rectangle are also
+disjoint.  Thus the \(2(n-1)\) rectangles do not overlap.
+
+•  Every square of the board is either on the diagonal (and therefore
+a hole) or is situated strictly above or strictly below it, hence it
+belongs to exactly one of our rectangles.
+
+Hence we have found a legal tiling
+with \(2(n-1)\) rectangles, i.e.
+
+\[
+t(n)\le 2n-2. \tag{1}
+\]
+
+--------------------------------------------------------------------
+2.  A lower bound of \(2n-2\) tiles
+--------------------------------------------------------------------
+
+Let an arbitrary legal tiling be given and
+let the hole in row \(i\) be situated in column
+\(h_i\;(1\le h_i\le n)\).
+Because there is also exactly one hole in every column,
+all numbers \(h_1,h_2,\dots ,h_n\) are distinct;
+they form a permutation of \(\{1,2,\dots ,n\}\).
+
+For every \(i=1,2,\dots ,n-1\) we look at the two
+covered squares
+
+\[
+A_i=(\,i,\;h_{\,i+1}\,),\qquad
+B_i=(\,i+1,\;h_{\,i}\,).
+\]
+
+(The indices are chosen so that neither \(A_i\) nor \(B_i\) is a hole:
+row \(i\) contains its hole in column \(h_i\ne h_{i+1}\), and
+column \(h_i\) contains its hole in row \(i\), not in row \(i+1\), etc.)
+
+Let \(R_i\) be the tile that covers \(A_i\) and
+\(S_i\) the tile that covers \(B_i\).
+
+----------------------------------------------------------------
+Lemma 1.   The tile \(R_i\) contains no square of row \(i+1\);
+equivalently, its bottom edge lies on the grid–line between rows
+\(i\) and \(i+1\).
+
+Proof.  
+\(A_i\) lies in column \(h_{\,i+1}\).
+Assume \(R_i\) also covered a square in row \(i+1\);
+then row \(i+1\) belongs to \(R_i\) and so does
+column \(h_{\,i+1}\) (because \(A_i\) is in that column),
+hence the hole \((\,i+1,h_{\,i+1})\) would be inside \(R_i\),
+contradicting that holes are not covered.
+∎
+
+----------------------------------------------------------------
+Lemma 2.   The tile \(S_i\) contains no square of row \(i\);
+equivalently, its top edge lies on the grid–line between rows
+\(i\) and \(i+1\).
+
+(The proof is identical with the one for Lemma 1.)
+
+----------------------------------------------------------------
+Lemma 3.   All the \(2(n-1)\) tiles
+\(R_1,R_2,\dots ,R_{n-1},S_1,S_2,\dots ,S_{n-1}\)
+are pairwise different.
+
+Proof.  
+•  Lemma 1 shows that the bottom edge of \(R_i\) is the
+line between rows \(i\) and \(i+1\).
+For different indices \(i\neq j\) these bottom edges lie on
+different horizontal grid–lines, so \(R_i\neq R_j\).
+
+•  Lemma 2 shows that the top edge of \(S_i\)
+is the same horizontal line,
+and again two different indices give two different tiles.
+
+•  A tile cannot be both some \(R_i\) and some \(S_j\) because
+its bottom edge would then be between rows \(i\) and \(i+1\)
+while its top edge would be between rows \(j\!+\!1\) and
+\(j\!+\!2\); a single rectangle cannot possess two different
+top (or bottom) edges.
+∎
+
+----------------------------------------------------------------
+Corollary.   Every legal tiling uses at least \(2(n-1)\) tiles, i.e.
+
+\[
+t(n)\ge 2n-2. \tag{2}
+\]
+
+Indeed, Lemma 3 produces \(2(n-1)\) distinct tiles that must all be
+present in any tiling.
+
+--------------------------------------------------------------------
+3.  Conclusion
+--------------------------------------------------------------------
+
+The upper bound (1) and the lower bound (2) coincide, therefore
+
+\[
+t(n)=2n-2\qquad\text{for every }n\ge 1.
+\]
+
+--------------------------------------------------------------------
+4.  The required number for the given board
+--------------------------------------------------------------------
+
+For \(n=2025\) we obtain
+
+\[
+t(2025)=2\cdot 2025-2=4048.
+\]
+
+Hence Matilda cannot manage with fewer than \(4048\) rectangular tiles,
+and the construction of Section 1 shows that \(4048\) tiles do suffice.
+Therefore the minimum number of tiles is
+
+\[
+\boxed{\,4048\,}.
+\]
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "Construction: +1/1 — Gives explicit diagonal-hole construction and checks coverage.\nLower bounds on diagonal sequences: +0/1 — No discussion or bound on diagonal sequences of uncovered squares.\nLower bound on number of rectangles: +3/3 — Proves any tiling needs at least 2n−2 tiles via distinct-tile argument.\nFinalizing: +2/2 — Compares upper and lower bounds, states exact minimum and numeric answer 4048.\nSubtotal: 6. Final score: 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The construction is incorrect. No useful intermediate steps are shown.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.", 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.", 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': "The model's solution yields an incorrect answer.", 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model fails to provide an optimal construction since the answer it claims is incorrect.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': 'The model does not provide a valid lower bound on the diagonal sequences.', 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': 'The model fails to provide a valid lower bound on the number of rectangles.', 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': 'The model fails to finalize a correct solution, since the answer it tries to prove is incorrect in the first place.', 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Construction", "desc": "Explicitly providing a construction and verifying that the desired property holds.", "points": 1}, {"title": "Lower bounds on diagonal sequences", "desc": "Providing lower bounds on the longest diagonal sequences of uncovered squares.", "points": 1}, {"title": "Lower bound on number of rectangles", "desc": "Providing a lower bound on the number of rectangular tiles.", "points": 3}, {"title": "Finalizing", "desc": "Finalizing the solution", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To prove that it is possible to distribute the \( m \) cupcakes to the \( n \) people such that each person \( P \) receives cupcakes of total score at least 1, we can use the Aharoni-Haxell theorem, which is a generalization of Hall's theorem for hypergraphs.
+
+### Key Steps and Proof:
+
+1. **Problem Setup**:
+   - Each person \( P_i \) can partition the cupcakes into \( n \) consecutive arcs such that each arc has a total score of at least 1.
+   - The total score assigned by each person to all cupcakes is at least \( n \).
+
+2. **Aharoni-Haxell Theorem**:
+   - This theorem states that for families of sets \( F_1, F_2, \ldots, F_n \) (where each \( F_i \) is a partition of the cupcakes into \( n \) arcs for person \( P_i \)), if for every subset \( I \subseteq \{1, 2, \ldots, n\} \), the union of the families \( \{F_i \mid i \in I\} \) contains a system of distinct representatives (i.e., Hall's condition holds), then there exists a choice of one arc from each \( F_i \) such that all chosen arcs are pairwise disjoint and cover the entire set of cupcakes.
+
+3. **Verification of Hall's Condition**:
+   - For any subset \( I \subseteq \{1, 2, \ldots, n\} \) of size \( k \), consider the families \( \{F_i \mid i \in I\} \). Each family \( F_i \) partitions the circle into \( n \) arcs.
+   - By the cyclic nature of the circle and the fact that each partition covers the entire set, it is always possible to choose \( k \) disjoint arcs, one from each family in \( I \). This is because overlapping arcs can be avoided by selecting arcs that fit into the remaining intervals formed by the other partitions.
+
+4. **Conclusion**:
+   - By the Aharoni-Haxell theorem, there exists a choice of one arc from each person's partition such that all chosen arcs are pairwise disjoint and cover the entire set of cupcakes. Assigning each chosen arc to its corresponding person ensures that each person receives cupcakes with a total score of at least 1.
+
+Thus, the desired distribution exists, and the proof is complete.
+
+\boxed{\text{Yes}}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Defining a graph: +0/1 — Proof never reformulates the problem as a specific graph matching using one person’s groups.\nHall's theorem: +0/3 — No step-by-step use of Hall’s (or its converse); only a broad citation of Aharoni-Haxell without verification.\nReducing the problem: +0/3 — Does not show how a matching would allow elimination of a person and proceed inductively.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it works with hypergraphs which are not clearly defined. Furthermore, its arguments are vague and hand-waving, so no correct solution is presented.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution defines a hypergraph which has not been shown to be useful.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The hypergraph version of Hall's theorem doesn't have a correctly proven condition", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

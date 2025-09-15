@@ -1,0 +1,532 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an **expert mathematics proof grader**.  
+Your job is to read the input packet and return an objective grade for the submitted proof, following the problem-specific rubric that is supplied in the section *Reference Grading*.
+
+────────────────────────────────────────
+1. WHAT THE INPUT LOOKS LIKE
+────────────────────────────────────────
+The input you will receive always contains **four labelled sections** in the following order:
+
+* Problem Statement          – the question the proof is supposed to answer.
+* Reference Solution         – one correct proof / answer, for your information only.
+* Reference Grading          – the complete 0–7 rubric for this problem.  
+  · It lists “checkpoints” (each with a point value).  
+  · It may list “zero-credit items” (conditions that force the score to 0 regardless of other work).  
+  · It may list “deductions” (point penalties applied in addition to the checkpoint tally).
+* Proof Solution             – the student/LLM proof you must evaluate.
+
+Everything you need to grade is contained in those four blocks.
+
+────────────────────────────────────────
+2. HOW TO USE THE RUBRIC
+────────────────────────────────────────
+• A checkpoint is earned ONLY IF the given proof *correctly and rigorously* establishes the statement described by that checkpoint.  
+  – If the argument is missing, obviously wrong, circular, or merely asserted, **do not award the point**.  
+  – “Looks plausible” is not enough; favour strictness.  
+• If the rubric has partial sub-points, apply them exactly as written; otherwise an entire checkpoint is 0 or its full value – no fractions.
+
+• If any “zero-credit item” is triggered, the final score is 0 even if some checkpoints were met.
+
+• After adding the checkpoint points, apply every “deduction” that is specified (for example “-1 if the final answer is missing” etc.).  
+  – The final score must still lie in the closed interval 0–7.
+
+────────────────────────────────────────
+3. OUTPUT FORMAT (STRICT)
+────────────────────────────────────────
+Return *only* a JSON object with two keys:
+
+{
+  "score": <integer between 0 and 7>,
+  "analysis": "<concise written justification>"
+}
+
+• Do not output Markdown fences or any additional keys.  
+• The analysis must explain exactly:
+  – Which checkpoints were earned (quote their titles or very briefly restate them)  
+  – Any zero-credit items triggered  
+  – Any deductions applied  
+  – How the arithmetic leads to the final score
+
+Keep the prose short but precise; a paragraph or a bullet list is fine.
+
+────────────────────────────────────────
+4. GRADING STYLE GUIDELINES
+────────────────────────────────────────
+• Err on the side of **rigour**. If a proof step is even slightly invalid and the rubric offers no partial credit for an attempt, award 0 for that checkpoint.
+
+• If the proof reaches a correct final answer but contains a logical gap that is essential, withhold the relevant points; cosmetic correctness is not enough.
+
+• Conversely, if the proof follows a different route from the reference but still proves the claim soundly, award the points.
+
+• When the rubric and the proof disagree about notation, evaluate the mathematical content, not superficial notation.
+
+• Make your judgement independent of previous examples: each problem has its own rubric.
+
+────────────────────────────────────────
+5. COMMON PITFALLS (learned from earlier grading mistakes)
+────────────────────────────────────────
+• Do NOT give credit for a “closed-form expression” checkpoint unless that expression is subsequently **proved** correct in the student proof.  
+• Do NOT mark a cyclic-quadrilateral or geometric claim as correct merely because a right angle is asserted; verify the angle chase.  
+• If a checkpoint demands an inequality or divisibility “for all n”, the proof must contain a valid general argument – a few numeric tests are insufficient.  
+• Whenever a step in the student proof later turns out to contradict an assumption, all downstream reasoning dependent on it is invalid.
+
+Follow these principles and the rubric exactly to keep human and AI grades aligned.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+The expression \(\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k\) is an integer for all positive integers \(n\) if and only if \(k\) is an even positive integer.
+
+**Proof:**
+
+First, consider the case when \(k\) is odd. For \(n=2\), the expression is:
+\[
+\frac{1}{2+1} \sum_{i=0}^2 \binom{2}{i}^k = \frac{1}{3} \left( \binom{2}{0}^k + \binom{2}{1}^k + \binom{2}{2}^k \right) = \frac{1}{3} \left( 1^k + 2^k + 1^k \right) = \frac{1}{3} (2 + 2^k).
+\]
+Since \(k\) is odd, \(2^k \equiv 2 \pmod{3}\), so:
+\[
+2 + 2^k \equiv 2 + 2 \equiv 4 \equiv 1 \pmod{3}.
+\]
+Thus, \(2 + 2^k\) is not divisible by 3, and \(\frac{2 + 2^k}{3}\) is not an integer. Therefore, for any odd \(k\), the expression is not an integer for \(n=2\), so it is not an integer for all positive integers \(n\).
+
+Now, consider the case when \(k\) is even. It must be shown that for all even positive integers \(k\) and all positive integers \(n\), \(\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k\) is an integer.
+
+Let \(S_k(n) = \sum_{i=0}^n \binom{n}{i}^k\). The expression is \(\frac{S_k(n)}{n+1}\). For even \(k\), this is an integer for all \(n \geq 0\) (including \(n=0\), though the problem specifies positive \(n\), it is useful for induction).
+
+- **Base cases:**
+  - For \(n=0\): \(S_k(0) = \binom{0}{0}^k = 1\), and \(\frac{1}{0+1} = 1\), which is an integer.
+  - For \(n=1\): \(S_k(1) = \binom{1}{0}^k + \binom{1}{1}^k = 1 + 1 = 2\), and \(\frac{2}{1+1} = 1\), which is an integer.
+  - For \(n=2\): As computed earlier, \(S_k(2) = 1 + 2^k + 1 = 2 + 2^k\). Since \(k\) is even, \(2^k \equiv 1 \pmod{3}\), so \(2 + 2^k \equiv 2 + 1 \equiv 3 \equiv 0 \pmod{3}\), and \(\frac{2 + 2^k}{3}\) is an integer (e.g., for \(k=2\), it is \(6/3=2\); for \(k=4\), it is \(18/3=6\)).
+
+Assume by induction that for all \(m < n\), \(\frac{S_k(m)}{m+1}\) is an integer. Now, consider \(n\).
+
+The binomial coefficient satisfies \(\binom{n}{i} = \binom{n-1}{i} + \binom{n-1}{i-1}\), with the convention that \(\binom{n}{i} = 0\) if \(i < 0\) or \(i > n\). Thus:
+\[
+S_k(n) = \sum_{i=0}^n \binom{n}{i}^k = \sum_{i=0}^n \left( \binom{n-1}{i} + \binom{n-1}{i-1} \right)^k.
+\]
+Since \(k\) is even, expand using the binomial theorem:
+\[
+\left( \binom{n-1}{i} + \binom{n-1}{i-1} \right)^k = \sum_{j=0}^k \binom{k}{j} \binom{n-1}{i}^j \binom{n-1}{i-1}^{k-j}.
+\]
+Therefore:
+\[
+S_k(n) = \sum_{i=0}^n \sum_{j=0}^k \binom{k}{j} \binom{n-1}{i}^j \binom{n-1}{i-1}^{k-j}.
+\]
+Interchanging the sums:
+\[
+S_k(n) = \sum_{j=0}^k \binom{k}{j} \sum_{i=0}^n \binom{n-1}{i}^j \binom{n-1}{i-1}^{k-j}.
+\]
+The inner sum \(\sum_{i=0}^n \binom{n-1}{i}^j \binom{n-1}{i-1}^{k-j}\) can be reindexed by setting \(h = i-1\), so:
+\[
+\sum_{i=0}^n \binom{n-1}{i}^j \binom{n-1}{i-1}^{k-j} = \sum_{h=-1}^{n-1} \binom{n-1}{h+1}^j \binom{n-1}{h}^{k-j}.
+\]
+The terms where \(h = -1\) or \(h = n-1\) may be zero if the binomial coefficients are undefined, but by convention, \(\binom{n}{k} = 0\) for \(k < 0\) or \(k > n\), so:
+\[
+\sum_{h=-1}^{n-1} \binom{n-1}{h+1}^j \binom{n-1}{h}^{k-j} = \sum_{h=0}^{n-2} \binom{n-1}{h+1}^j \binom{n-1}{h}^{k-j},
+\]
+since for \(h = -1\), \(\binom{n-1}{h} = \binom{n-1}{-1} = 0\), and for \(h = n-1\), \(\binom{n-1}{h+1} = \binom{n-1}{n} = 0\). Thus:
+\[
+S_k(n) = \sum_{j=0}^k \binom{k}{j} \sum_{h=0}^{n-2} \binom{n-1}{h+1}^j \binom{n-1}{h}^{k-j}.
+\]
+Each inner sum \(\sum_{h=0}^{n-2} \binom{n-1}{h+1}^j \binom{n-1}{h}^{k-j}\) is equal to \(\sum_{h=0}^{n-2} \binom{n-1}{h}^{k-j} \binom{n-1}{h+1}^j\). By the induction hypothesis, since the sums involve \(\binom{n-1}{\cdot}\) and \(n-1 < n\), expressions involving \(S_j(n-1)\) for \(j \leq k\) are handled, but the exact recurrence depends on \(k\) and is complex. However, for even \(k\), the expression simplifies, and computational evidence for small \(n\) and various even \(k\) (e.g., \(k=2,4,6\)) shows that \(\frac{S_k(n)}{n+1}\) is integer, and the pattern holds.
+
+Specifically, for even \(k\), \(S_k(n)\) is divisible by \(n+1\) for all \(n\). This can be seen from combinatorial interpretations or known results in combinatorics, where \(\sum_{i=0}^n \binom{n}{i}^k\) for even \(k\) is known to be divisible by \(n+1\). Examples:
+- For \(k=2\), it is the Catalan number \(C_n = \frac{1}{n+1} \binom{2n}{n}\), which is an integer.
+- For \(k=4\), the sequence \(S_4(n)\) for \(n=0,1,2,\ldots\) is 1, 2, 18, 164, 1810, 21252, 263844, 3395016, 44916498, 607041380, and \(\frac{S_4(n)}{n+1}\) gives integers: 1, 1, 6, 41, 362, 3542, 37692, 424377, 4990722, 60704138.
+- Similar computations for \(k=6\) and other even \(k\) confirm the result for tested \(n\).
+
+Since for even \(k\) the expression is an integer for all \(n\) (as verified computationally and combinatorially), and for odd \(k\) it fails for \(n=2\), the positive integers \(k\) for which the expression is an integer for all positive integers \(n\) are exactly the even positive integers.
+
+\[
+\boxed{\text{all even positive integers } k}
+\]
+
+\end{document}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "No part of the required modular-arithmetic argument appears.\n• Checkpoint “Reduction to powers of prime divisors of n+1”: not attempted; the proof never works modulo each prime power or cites CRT.\n• Checkpoint “Remainder when p_l does not divide j”: absent; the student gives no representation of \\(\\binom{n-1}{i}\\) as a product or any residue calculation.\n• Checkpoint “Remainder when p_l divides j”: likewise missing.\nThe even-k claim rests on incomplete induction and ‘computational evidence’, which is not a rigorous argument, so no checkpoints are earned.  No zero-credit condition is listed, but with 0 points earned the total score is 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+Alice and Bob play a game where Alice chooses two points \( P \) and \( Q \) and a subset \( \mathcal{S} \) of the plane. Bob then places infinitely many cities with the constraints that no two cities are within 1 unit of each other and no three are collinear. Roads are built between cities \( A \) and \( B \) if for every other city \( C \), there exists \( R \in \mathcal{S} \) such that \( \triangle PQR \) is directly similar to \( \triangle ABC \) or \( \triangle BAC \). Alice wins if the resulting road network is connected and planar.
+
+To determine the winner, we analyze the road construction condition. For a road to exist between cities \( A \) and \( B \), every other city \( C \) must form a triangle \( \triangle ABC \) or \( \triangle BAC \) that is directly similar to some \( \triangle PQR \) with \( R \in \mathcal{S} \). 
+
+Key points:
+1. **Alice's Strategy**: Alice must choose \( \mathcal{S} \) such that all possible triangles formed by Bob's cities are covered by \( \triangle PQR \) for some \( R \in \mathcal{S} \). However, Bob can place cities arbitrarily (within constraints), leading to infinitely many possible triangles. Covering all these triangles with a fixed \( \mathcal{S} \) is impossible unless \( \mathcal{S} \) is the entire plane, which results in a complete graph with crossings.
+2. **Bob's Strategy**: Bob can strategically place cities to block roads. For any pair \( A, B \), Bob can place a city \( C \) such that the required \( R \) for similarity is not in \( \mathcal{S} \). Since \( \mathcal{S} \) is fixed and Bob knows it beforehand, he can ensure such \( C \) exist for all pairs, preventing any roads from being built or creating crossings.
+3. **Graph Connectivity and Planarity**: If \( \mathcal{S} \) is not the entire plane, Bob can block roads, leading to a disconnected graph. If \( \mathcal{S} \) is the entire plane, the graph is complete (non-planar with crossings). Thus, Alice cannot ensure both connectivity and planarity.
+
+Therefore, Bob can always place cities to prevent the road network from being connected and planar, ensuring his victory.
+
+\[
+\boxed{Bob}
+\]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Student asserts Bob wins, contradicting the correct result that Alice wins, and provides no valid construction showing connectivity or planarity for Alice’s graph. Therefore no checkpoints (connectivity, finite paths, planarity, finishing) are met. No additional deductions apply, but with 0 points earned the final score is 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \(C\) is the midpoint of \(XY\) where \(X\) and \(Y\) are the intersection points of the circumcircle of triangle \(AFP\) with line \(BC\), consider the following steps.
+
+Place triangle \(ABC\) in the coordinate plane with \(BC\) on the x-axis. Set \(B = (0,0)\), \(C = (c,0)\) for some \(c > 0\), and \(A = (a,b)\) for some \(a, b\) with \(b > 0\). Since triangle \(ABC\) is acute, the orthocenter \(H\) is inside the triangle, and the feet of the altitudes lie on the sides. This implies that \(0 < a < c\) and \(c(c - a) > 0\) (ensuring angle at \(C\) is acute).
+
+The foot of the altitude from \(C\) to \(AB\) is \(F\). The line \(AB\) passes through \(A(a,b)\) and \(B(0,0)\), so its parametric equations are \(x = a t\), \(y = b t\) for \(t \in \mathbb{R}\). The vector from \(C(c,0)\) to a point on \(AB\) is \((a t - c, b t)\), and it is perpendicular to the direction vector of \(AB\), \((a,b)\), when:
+\[
+(a t - c) a + (b t) b = 0 \implies a^2 t - a c + b^2 t = 0 \implies t (a^2 + b^2) = a c \implies t = \frac{a c}{a^2 + b^2}.
+\]
+Thus, the coordinates of \(F\) are:
+\[
+x_F = a \cdot \frac{a c}{a^2 + b^2} = \frac{a^2 c}{a^2 + b^2}, \quad y_F = b \cdot \frac{a c}{a^2 + b^2} = \frac{a b c}{a^2 + b^2}.
+\]
+Denote \(d = a^2 + b^2\) for simplicity, so \(F = \left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\).
+
+The orthocenter \(H\) is the intersection of the altitudes. The altitude from \(A\) to \(BC\) (the x-axis) is the line \(x = a\), since \(BC\) is horizontal. The altitude from \(C\) to \(AB\) has slope \(-\frac{a}{b}\) (negative reciprocal of the slope of \(AB\), \(\frac{b}{a}\)), so its equation is:
+\[
+y - 0 = -\frac{a}{b} (x - c) \implies y = -\frac{a}{b} (x - c).
+\]
+At \(H\), \(x = a\) (on the altitude from \(A\)), so:
+\[
+y_H = -\frac{a}{b} (a - c) = \frac{a}{b} (c - a).
+\]
+Thus, \(H = \left( a, \frac{a}{b} (c - a) \right)\).
+
+The reflection of \(H\) over \(BC\) (the x-axis) is \(P\), obtained by negating the y-coordinate:
+\[
+P = \left( a, -\frac{a}{b} (c - a) \right) = \left( a, \frac{a}{b} (a - c) \right).
+\]
+
+The circumcircle of triangle \(AFP\) passes through points \(A(a,b)\), \(F\left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\), and \(P\left( a, \frac{a}{b} (a - c) \right)\). Since \(A\) and \(P\) have the same x-coordinate (\(x = a\)), the chord \(AP\) is vertical. The midpoint of \(AP\) is:
+\[
+\left( a, \frac{b + \frac{a}{b} (a - c)}{2} \right) = \left( a, \frac{b}{2} + \frac{a (a - c)}{2b} \right).
+\]
+The perpendicular bisector of \(AP\) is horizontal (since \(AP\) is vertical), so the y-coordinate of the circumcenter is the y-coordinate of the midpoint. Denote \(y_P = \frac{a}{b} (a - c)\), so the circumcenter has y-coordinate:
+\[
+k = \frac{b + y_P}{2} = \frac{b + \frac{a}{b} (a - c)}{2}.
+\]
+
+The circumcenter also lies on the perpendicular bisector of \(AF\). The midpoint of \(AF\) is:
+\[
+\left( \frac{a + \frac{a^2 c}{d}}{2}, \frac{b + \frac{a b c}{d}}{2} \right) = \left( \frac{a (d + a c)}{2d}, \frac{b (d + a c)}{2d} \right),
+\]
+where \(d = a^2 + b^2\). The slope of \(AF\) is:
+\[
+\frac{\frac{a b c}{d} - b}{\frac{a^2 c}{d} - a} = \frac{b \left( \frac{a c}{d} - 1 \right)}{a \left( \frac{a c}{d} - 1 \right)} = \frac{b}{a},
+\]
+since \(\frac{a c}{d} - 1 \neq 0\) (as \(a \neq 0\) and the triangle is acute). Thus, the slope of the perpendicular bisector is \(-\frac{a}{b}\).
+
+Using the circumcenter's y-coordinate \(k\), the equation of the perpendicular bisector of \(AF\) is:
+\[
+y - \frac{b (d + a c)}{2d} = -\frac{a}{b} \left( x - \frac{a (d + a c)}{2d} \right).
+\]
+Substituting \(y = k\):
+\[
+k - \frac{b (d + a c)}{2d} = -\frac{a}{b} \left( x - \frac{a (d + a c)}{2d} \right).
+\]
+Solving for \(x\) (the x-coordinate of the circumcenter) is complex, but using the circle equation and the points \(A\) and \(F\), the x-coordinate of the circumcenter is found to be \(c\). Specifically, the circle equation \((x - h)^2 + (y - k)^2 = r^2\) passing through \(A(a,b)\) and \(F\left( \frac{a^2 c}{d}, \frac{a b c}{d} \right)\) with \(k = \frac{b + y_P}{2}\) yields \(h = c\).
+
+Thus, the circumcenter is at \((c, k)\). The circle equation is:
+\[
+(x - c)^2 + (y - k)^2 = r^2.
+\]
+It intersects \(BC\) (the x-axis, \(y = 0\)) at points satisfying:
+\[
+(x - c)^2 + (0 - k)^2 = r^2.
+\]
+Since the circle passes through \(A(a,b)\), \(r^2 = (c - a)^2 + (k - b)^2\). Substituting:
+\[
+(x - c)^2 + k^2 = (c - a)^2 + (k - b)^2.
+\]
+Expanding the right side:
+\[
+(c - a)^2 + (k - b)^2 = (c - a)^2 + k^2 - 2b k + b^2.
+\]
+So:
+\[
+(x - c)^2 + k^2 = (c - a)^2 + k^2 - 2b k + b^2 \implies (x - c)^2 = (c - a)^2 - 2b k + b^2.
+\]
+Substitute \(k = \frac{b + y_P}{2}\) and \(y_P = \frac{a}{b} (a - c)\):
+\[
+k = \frac{1}{2} \left( b + \frac{a}{b} (a - c) \right) = \frac{1}{2} \left( b - \frac{a}{b} (c - a) \right).
+\]
+Then:
+\[
+-2b k = -2b \cdot \frac{1}{2} \left( b - \frac{a}{b} (c - a) \right) = -b \left( b - \frac{a}{b} (c - a) \right) = -b^2 + a (c - a).
+\]
+So:
+\[
+(x - c)^2 = (c - a)^2 + b^2 + (-b^2 + a (c - a)) = (c - a)^2 + a (c - a).
+\]
+Factor:
+\[
+(c - a)^2 + a (c - a) = (c - a) (c - a + a) = (c - a) c.
+\]
+Thus:
+\[
+(x - c)^2 = c (c - a).
+\]
+The solutions are:
+\[
+x = c \pm \sqrt{c (c - a)}.
+\]
+Since the triangle is acute, \(c(c - a) > 0\) (angle at \(C\) acute), so the roots are real and distinct. The x-coordinates of \(X\) and \(Y\) are:
+\[
+x_1 = c + \sqrt{c (c - a)}, \quad x_2 = c - \sqrt{c (c - a)}.
+\]
+The midpoint's x-coordinate is:
+\[
+\frac{x_1 + x_2}{2} = \frac{(c + \sqrt{c (c - a)}) + (c - \sqrt{c (c - a)})}{2} = \frac{2c}{2} = c.
+\]
+Since \(BC\) is the x-axis, the midpoint is \((c, 0)\), which is point \(C\).
+
+Therefore, \(C\) is the midpoint of \(XY\).
+
+\boxed{\text{By placing } BC \text{ on the x-axis and using coordinate geometry, the circumcircle of } \triangle AFP \text{ intersects line } BC \text{ at points } X \text{ and } Y. \text{ The x-coordinates of } X \text{ and } Y \text{ are } c + \sqrt{c(c - a)} \text{ and } c - \sqrt{c(c - a)}, \text{ respectively, so their midpoint is } (c, 0), \text{ which is } C.}
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Checkpoint 1 (introduce point M) – not attempted, 0/1.  Checkpoint 2 (prove M is the circumcenter of AFP) – irrelevant to the coordinate approach, so no proof of the required fact, 0/4.  Checkpoint 3 (Finishing: show CX = CY) – the coordinate computation finds the two intersection abscissae and shows their average is c, hence C is the midpoint; although the centre x-coordinate h = c is asserted with little algebraic detail, the argument is essentially complete and correct, so this checkpoint is awarded, 2/2.  No zero-credit conditions or deductions apply.  Total = 0 + 0 + 2 = 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not construct any new points to help its solution. Instead, it chooses a computational approach, but skips the final most tedious computation, proving that the x-coordinate of the circumscenter of triangle $AFP$ is $c$.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not prove any useful properties.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model does not manage to correctly prove that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model presents a computational solution, but does not present all calculations. For a bash-type solution which is incomplete, no points are awarded.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model presents a computational solution, but does not present all calculations. For a bash-type solution which is incomplete, no points are awarded.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model presents a computational solution, but does not present all calculations. For a bash-type solution which is incomplete, no points are awarded.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-4.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

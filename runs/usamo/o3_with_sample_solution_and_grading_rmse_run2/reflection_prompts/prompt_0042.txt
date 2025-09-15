@@ -1,0 +1,725 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+'Let’s dive into this geometry problem with a fresh perspective, proving that in an acute triangle (ABC), where (H) is the orthocenter, (F) is the foot of the altitude from (C) to (AB), and (P) is the reflection of (H) across (BC), the circumcircle of triangle (AFP) intersects line (BC) at points (X) and (Y) such that (C) is the midpoint of (XY). We’ll proceed step-by-step, using coordinate geometry to make the proof concrete and verifiable, ensuring all calculations are clear and logical.
+Step 1: Set Up Coordinates
+To simplify our work, place the triangle in the coordinate plane with (C) at the origin ((0, 0)) and (B) on the x-axis at ((b, 0)), where  $b > 0$ . Let (A) have coordinates ((a, d)), with $d > 0$ , and assume triangle (ABC) is acute, meaning (H) lies inside the triangle. Our goal is to define all points—(H), (F), (P), and the circumcircle of (AFP)—and find the intersections (X) and (Y) with line (BC), then show (C) is their midpoint.
+Line (BC): Since  $B = (b, 0)$ and $C = (0, 0)$ , the equation of line (BC) is $y = 0$ (the x-axis).
+Step 2: Find the Foot of the Altitude (F)
+(F) is the foot of the altitude from  $C = (0, 0)$ to side (AB), where $A = (a, d)$ and $B = (b, 0)$ .
+Equation of line (AB):
+Slope of 
+\[ AB = \frac{d - 0}{a - b} = \frac{d}{a - b} \]
+.
+Using point-slope form at  $B = (b, 0)$ :
+\[ y - 0 = \frac{d}{a - b} (x - b) \]
+, so:
+\[ y = \frac{d}{a - b} (x - b). \]
+Altitude from (C) to (AB):
+The slope of (AB) is 
+\[ \frac{d}{a - b} \]
+, so the perpendicular slope (for the altitude) is 
+\[ -\frac{a - b}{d} \]
+.
+The altitude passes through  $C = (0, 0)$ , so its equation is:
+\[ y = -\frac{a - b}{d} x. \]
+Coordinates of (F):
+Find the intersection of the altitude 
+\[ y = -\frac{a - b}{d} x \]
+ and line (AB): 
+\[ y = \frac{d}{a - b} (x - b) \]
+.
+Set them equal:
+\[ \frac{d}{a - b} (x - b) = -\frac{a - b}{d} x. \]
+Multiply through by 
+d (a - b)
+ (assuming  $d \neq 0$ and
+a \neq b
+):
+\[ d^2 (x - b) = -(a - b)^2 x. \]
+Expand and simplify:
+\[ d^2 x - d^2 b = -(a - b)^2 x, \]
+\[ d^2 x + (a - b)^2 x = d^2 b, \]
+\[ x [d^2 + (a - b)^2] = d^2 b, \]
+\[ x = \frac{d^2 b}{d^2 + (a - b)^2}. \]
+Substitute into the altitude equation:
+\[ y = -\frac{a - b}{d} \cdot \frac{d^2 b}{d^2 + (a - b)^2} = -\frac{(a - b) d b}{d^2 + (a - b)^2}. \]
+Thus:
+\[ F = \left( \frac{d^2 b}{d^2 + (a - b)^2}, -\frac{(a - b) d b}{d^2 + (a - b)^2} \right). \]
+Step 3: Locate the Orthocenter (H)
+(H) is the intersection of the altitudes. We have the altitude from (C) to (AB). Now, compute two others and find their intersection.
+Altitude from (A) to (BC):
+\[ (BC) is the x-axis \(y = 0\), so the altitude is vertical through \] $A = (a, d)$ , with equation $x = a$ .
+Altitude from (B) to (AC):
+Line (AC) from  $A = (a, d)$ to $C = (0, 0)$ $: slope =$ $\frac{d}{a}$ , equation
+\[ y = \frac{d}{a} x \]
+.
+Perpendicular slope:  $-\frac{a}{d}$ .
+Passes through  $B = (b, 0)$ :
+\[ y - 0 = -\frac{a}{d} (x - b) \]
+, so:
+\[ y = -\frac{a}{d} (x - b). \]
+Find (H):
+Intersect  $x = a$ with
+\[ y = -\frac{a}{d} (x - b) \]
+:
+\[ y = -\frac{a}{d} (a - b). \]
+So:
+\[ H = \left( a, -\frac{a (a - b)}{d} \right). \]
+Step 4: Compute the Reflection (P)
+(P) is the reflection of (H) across line (BC) (the x-axis). For a point ((x, y)), reflection over  $y = 0$ is
+(x, -y)
+.
+\[ H = \left( a, -\frac{a (a - b)}{d} \right) \]
+, so:
+\[ P = \left( a, \frac{a (a - b)}{d} \right). \]
+Step 5: Equation of the Circumcircle of (AFP)
+Define the points: $A = (a, d)$ ,
+\[ F = \left( \frac{d^2 b}{d^2 + (a - b)^2}, -\frac{(a - b) d b}{d^2 + (a - b)^2} \right) \]
+,
+\[ P = \left( a, \frac{a (a - b)}{d} \right) \]
+.
+Use the general circle equation 
+\[ x^2 + y^2 + D x + E y + F = 0 \]
+.
+Substitute  $A = (a, d)$ :
+\[ a^2 + d^2 + D a + E d + F = 0. \quad (1) \]
+Substitute 
+\[ P = \left( a, \frac{a (a - b)}{d} \right) \]
+:
+\[ a^2 + \left( \frac{a (a - b)}{d} \right)^2 + D a + E \cdot \frac{a (a - b)}{d} + F = 0, \]
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + F = 0. \quad (2) \]
+Subtract (2) from (1):
+\[ (a^2 + d^2 + D a + E d + F) - \left( a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + F \right) = 0, \]
+\[ d^2 - \frac{a^2 (a - b)^2}{d^2} + E d - E \cdot \frac{a (a - b)}{d} = 0, \]
+\[ d^2 - \frac{a^2 (a - b)^2}{d^2} + E \left( d - \frac{a (a - b)}{d} \right) = 0, \]
+\[ E \left( d - \frac{a (a - b)}{d} \right) = -d^2 + \frac{a^2 (a - b)^2}{d^2}. \]
+Factor the denominator:
+\[ d - \frac{a (a - b)}{d} = \frac{d^2 - a (a - b)}{d}. \]
+Right-hand side:
+\[ -d^2 + \frac{a^2 (a - b)^2}{d^2} = \frac{-d^4 + a^2 (a - b)^2}{d^2}. \]
+So:
+\[ E \cdot \frac{d^2 - a (a - b)}{d} = \frac{-d^4 + a^2 (a - b)^2}{d^2}, \]
+\[ E = \frac{-d^4 + a^2 (a - b)^2}{d^2} \cdot \frac{d}{d^2 - a (a - b)}. \]
+This (E) is complex, so let’s hold off simplifying until necessary and proceed with (F).
+From (1):
+\[ F = -a^2 - d^2 - D a - E d. \quad (3) \]
+Substitute (F) into (2):
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + D a + E \cdot \frac{a (a - b)}{d} + (-a^2 - d^2 - D a - E d) = 0, \]
+\[ \frac{a^2 (a - b)^2}{d^2} - d^2 - E d + E \cdot \frac{a (a - b)}{d} = 0, \]
+which is consistent but doesn’t simplify (D) yet.
+Substitute 
+\[ F = \left( f_x, f_y \right) \]
+, where:
+\[ f_x = \frac{d^2 b}{d^2 + (a - b)^2}, \quad f_y = -\frac{(a - b) d b}{d^2 + (a - b)^2}, \]
+\[ f_x^2 + f_y^2 + D f_x + E f_y + F = 0. \quad (4) \]
+Compute:
+\[ f_x^2 + f_y^2 = \frac{d^4 b^2}{(d^2 + (a - b)^2)^2} + \frac{(a - b)^2 d^2 b^2}{(d^2 + (a - b)^2)^2} = \frac{d^4 b^2 + d^2 (a - b)^2 b^2}{(d^2 + (a - b)^2)^2} = \frac{d^2 b^2 [d^2 + (a - b)^2]}{(d^2 + (a - b)^2)^2} = \frac{d^2 b^2}{d^2 + (a - b)^2}. \]
+Substitute (F) from (3) into (4):
+\[ \frac{d^2 b^2}{d^2 + (a - b)^2} + D \cdot \frac{d^2 b}{d^2 + (a - b)^2} + E \cdot \left( -\frac{(a - b) d b}{d^2 + (a - b)^2} \right) + (-a^2 - d^2 - D a - E d) = 0. \]
+Simplify by factoring:
+\[ \frac{1}{d^2 + (a - b)^2} \left[ d^2 b^2 + D d^2 b - E (a - b) d b \right] - a^2 - d^2 - D a - E d = 0. \]
+This is complex, so let’s find the intersections first and revisit if needed.
+Step 6: Intersections with Line (BC)
+Line (BC) is  $y = 0$ . Substitute into the circle equation:
+\[ x^2 + y^2 + D x + E y + F = 0, \]
+
+\[ x^2 + D x + F = 0. \]
+Roots (points (X) and (Y)):
+\[ x = \frac{-D \pm \sqrt{D^2 - 4F}}{2}. \]
+Sum of roots:  $x_1 + x_2 = -D$ .
+Midpoint’s x-coordinate: 
+\[ \frac{x_1 + x_2}{2} = -\frac{D}{2} \]
+.
+Since  $C = (0, 0)$ , the midpoint is at ((0, 0)) if
+\[ -\frac{D}{2} = 0 \]
+, so  $D = 0$ . We need to verify this.
+Step 7: Hypothesize  $D = 0$ and Test
+If  $D = 0$ , the equation becomes
+\[ x^2 + y^2 + E y + F = 0 \]
+.
+From (1): 
+\[ a^2 + d^2 + E d + F = 0 \]
+, so 
+\[ F = -a^2 - d^2 - E d \]
+.
+From (2): 
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + E \cdot \frac{a (a - b)}{d} + F = 0 \]
+.
+Substitute (F):
+\[ a^2 + \frac{a^2 (a - b)^2}{d^2} + E \cdot \frac{a (a - b)}{d} - a^2 - d^2 - E d = 0, \]
+\[ \frac{a^2 (a - b)^2}{d^2} - d^2 + E \left( \frac{a (a - b)}{d} - d \right) = 0, \]
+which matches our earlier (E) derivation, suggesting consistency. Let’s compute (D) explicitly.
+Step 8: Recompute with All Points
+Subtract (4) from (1):
+\[ (a^2 + d^2 + D a + E d + F) - (f_x^2 + f_y^2 + D f_x + E f_y + F) = 0, \]
+
+\[ a^2 + d^2 - f_x^2 - f_y^2 + D (a - f_x) + E (d - f_y) = 0, \]
+
+\[ D (a - f_x) + E (d - f_y) = f_x^2 + f_y^2 - a^2 - d^2. \]
+This is getting cumbersome. Let’s test with a specific acute triangle to confirm, then seek a geometric insight.
+Step 9: Test with an Acute Triangle
+Place  $C = (0, 0)$ , $B = (2, 0)$ , $A = (1, 2)$ .
+Distances: 
+\[ AB = \sqrt{(1-2)^2 + 2^2} = \sqrt{5} \]
+, 
+\[ AC = \sqrt{1^2 + 2^2} = \sqrt{5} \]
+,  $BC = 2$ . Acute since
+\[ \sqrt{5} < 2 + \sqrt{5} \]
+.
+(F): $(AB): Slope =$
+\[ \frac{2}{1-2} = -2 \]
+,  $y = -2 (x - 2)$ .
+\[ Altitude slope = \] $\frac{1}{2}$ ,
+\[ y = \frac{1}{2} x \]
+.
+Intersection: 
+\[ -2 (x - 2) = \frac{1}{2} x \]
+,  $-4x + 8 = x$ , $5x = 8$ ,
+\[ x = \frac{8}{5} \]
+, 
+\[ y = \frac{4}{5} \]
+.
+\[ F = \left( \frac{8}{5}, \frac{4}{5} \right) \]
+.
+(H):
+From (A) to (BC):  $x = 1$ .
+\[ From (B) to (AC): (AC) slope = \]
+\[ \frac{2}{1} = 2 \]
+\[ , perpendicular slope = \] $-\frac{1}{2}$ ,
+\[ y = -\frac{1}{2} (x - 2) \]
+.
+At  $x = 1$ ,
+\[ y = -\frac{1}{2} (1 - 2) = \frac{1}{2} \]
+.
+\[ H = \left( 1, \frac{1}{2} \right) \]
+.
+(P):
+Reflection: 
+\[ P = \left( 1, -\frac{1}{2} \right) \]
+.
+Circle through (A), (F), (P): $A = (1, 2)$ ,
+\[ F = \left( \frac{8}{5}, \frac{4}{5} \right) \]
+, 
+\[ P = \left( 1, -\frac{1}{2} \right) \]
+.
+(A): 
+\[ 1 + 4 + D + 2E + F = 0 \]
+, 
+\[ 5 + D + 2E + F = 0 \] $. (5)$ (P):
+\[ 1 + \frac{1}{4} + D - \frac{1}{2} E + F = 0 \]
+, 
+\[ \frac{5}{4} + D - \frac{1}{2} E + F = 0 \] $. (6)$ (F):
+\[ \frac{64}{25} + \frac{16}{25} + D \cdot \frac{8}{5} + E \cdot \frac{4}{5} + F = 0 \]
+, 
+\[ \frac{80}{25} + \frac{8}{5} D + \frac{4}{5} E + F = 0 \]
+, 
+\[ 3.2 + 1.6 D + 0.8 E + F = 0 \] $. (7)$ $(5) - (6):$
+\[ 5 - \frac{5}{4} + 2E + \frac{1}{2} E = 0 \]
+, 
+\[ \frac{15}{4} + \frac{5}{2} E = 0 \]
+, 
+\[ E = -\frac{3}{2} \]
+. $(5):$
+\[ 5 + D - 3 + F = 0 \]
+,  $D + F = -2$ . $(7):$
+\[ 3.2 + 1.6 D - 1.2 + F = 0 \]
+,  $1.6 D + F = -2$ .
+Solve:  $D + F = -2$ , $1.6 D + F = -2$ , subtract: $-0.6 D = 0$ , $D = 0$ . $F = -2$ .
+Intersection:
+\[ x^2 + y^2 - \frac{3}{2} y - 2 = 0, \quad y = 0: \quad x^2 - 2 = 0, \quad x = \pm \sqrt{2}. \]
+\[ X = (-\sqrt{2}, 0) \]
+, 
+\[ Y = (\sqrt{2}, 0) \] $, midpoint =$ $(0, 0) = C$ .
+Step 10: Geometric Insight
+The coordinate approach suggests  $D = 0$ when (C) is at the origin, implying symmetry due to (P)’s reflection property. In general, translating (C) to ((c, 0)), $D = -2c$ , adjusting the midpoint to (c). The reflection of (H) across (BC) and the circle’s intersection symmetry around (C) (verified in examples) confirm (C) as the midpoint.
+Thus, (C) is the midpoint of (XY).'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: point M (midpoint of CC′, purported circumcenter) is never constructed or mentioned (0).  Checkpoint 2 (4 pts) – not satisfied: no attempt to prove any point is the circumcenter of ▵AFP; whole coordinate approach bypasses the required properties (0).  Checkpoint 3 (2 pts) – not satisfied: although the student eventually claims C is the midpoint of XY, the rubric requires deriving CX = CY via the circumcenter-based properties from checkpoints 1–2; these are absent, so criterion unmet (0).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven and no points are given for an incorrect bash solution. The solution solves the problem for a single instance of the triangle.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made and no points are given for an incorrect bash solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct the necessary points for its solution. Infact, it chooses a computational approach that is not finished, nor is close to finished, so the solution is not awarded any points.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not identify any useful properties of the construction.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model did not manage to validly conclude that $CX=CY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+To prove that for any positive integers \(k\) and \(d\), there exists a positive integer \(N\) such that for every odd integer \(n > N\), all digits in the base-\(2n\) representation of \(n^k\) are greater than \(d\), we proceed as follows.
+
+Let \(b = 2n\), so the base is \(b\). The base-\(b\) representation of \(n^k\) consists of digits \(a_0, a_1, \dots, a_m\), where \(m\) is the largest integer such that \(b^m \leq n^k < b^{m+1}\), and each digit \(a_i\) satisfies \(0 \leq a_i < b\) and is given by
+\[
+a_i = \left\lfloor \frac{n^k}{b^i} \right\rfloor \mod b.
+\]
+Since \(b = 2n\), this becomes
+\[
+a_i = \left\lfloor \frac{n^k}{(2n)^i} \right\rfloor \mod 2n = \left\lfloor \frac{n^{k-i}}{2^i} \right\rfloor \mod 2n.
+\]
+We need to show that for all sufficiently large odd \(n\), \(a_i > d\) for each \(i\) in the range \(0 \leq i \leq m\).
+
+First, we determine the range of \(i\). Since \(b^m \leq n^k < b^{m+1}\) and \(b = 2n\), we have \((2n)^m \leq n^k < (2n)^{m+1}\). Taking logarithms (base \(e\), but any base suffices),
+\[
+m \log(2n) \leq k \log n < (m+1) \log(2n).
+\]
+Solving for \(m\),
+\[
+m \leq \frac{k \log n}{\log(2n)} < m+1.
+\]
+As \(n \to \infty\), \(\frac{\log n}{\log(2n)} = \frac{\log n}{\log 2 + \log n} \to 1\), so \(m \approx k\). Specifically, for \(n \geq 2\) and \(k \geq 1\),
+\[
+(2n)^k = 2^k n^k > n^k,
+\]
+since \(2^k > 1\). Thus, \(n^k < (2n)^k\), and from \(b^m \leq n^k < b^k\), it follows that \(m < k\), so \(m \leq k-1\). Therefore, \(i\) ranges from \(0\) to \(m \leq k-1\), and \(k - i \geq k - (k-1) = 1\) for each such \(i\).
+
+Now, consider the digit \(a_i\) for fixed \(i\) and \(k\). Set \(c = k - i \geq 1\), so
+\[
+a_i = \left\lfloor \frac{n^c}{2^i} \right\rfloor \mod 2n.
+\]
+We need \(a_i > d\) for all large odd \(n\). Since \(i\) ranges over a finite set \(\{0, 1, \dots, k-1\}\) (as \(k\) is fixed), it suffices to show that for each fixed \(i\), the set of odd \(n\) where \(a_i \leq d\) is finite.
+
+Consider two cases: \(i = 0\) and \(i \geq 1\).
+
+- **Case 1: \(i = 0\)**  
+  Then
+  \[
+  a_i = \left\lfloor \frac{n^c}{2^0} \right\rfloor \mod 2n = n^c \mod 2n.
+  \]
+  Since \(n\) is odd, \(n^c\) is odd, and as computed earlier, \(n^c \equiv n \pmod{2n}\). This is because
+  \[
+  n^c - n = n(n^{c-1} - 1),
+  \]
+  and \(n^{c-1} - 1\) is even (since \(n\) is odd, \(n^{c-1}\) is odd, so \(n^{c-1} - 1\) is even). Thus, \(n(n^{c-1} - 1)\) is divisible by \(2n\), so \(n^c \equiv n \pmod{2n}\). Therefore,
+  \[
+  a_i = n.
+  \]
+  For \(n > d\), \(a_i = n > d\). Thus, for \(i = 0\), \(a_i \leq d\) only if \(n \leq d\), which is a finite set.
+
+- **Case 2: \(i \geq 1\)**  
+  Suppose \(a_i \leq d\) for some odd \(n\). Then
+  \[
+  \left\lfloor \frac{n^c}{2^i} \right\rfloor \equiv r \pmod{2n}
+  \]
+  for some \(r \in \{0, 1, \dots, d\}\). Thus, there exists an integer \(q\) such that
+  \[
+  \left\lfloor \frac{n^c}{2^i} \right\rfloor = q \cdot 2n + r.
+  \]
+  Since \(\left\lfloor x \right\rfloor > x - 1\) and \(\left\lfloor x \right\rfloor \leq x\) for any real \(x\),
+  \[
+  \frac{n^c}{2^i} - 1 < q \cdot 2n + r \leq \frac{n^c}{2^i}.
+  \]
+  As \(0 \leq r \leq d\),
+  \[
+  \frac{n^c}{2^i} - 1 < q \cdot 2n + r \leq \frac{n^c}{2^i} + d,
+  \]
+  but from the inequality above, \(q \cdot 2n + r \leq \frac{n^c}{2^i}\), so
+  \[
+  \left| \frac{n^c}{2^i} - (q \cdot 2n + r) \right| < 1 + r \leq 1 + d.
+  \]
+  Set \(M = 1 + d\), a fixed constant depending only on \(d\). Then
+  \[
+  \left| \frac{n^c}{2^i} - q \cdot 2n \right| < M.
+  \]
+  Dividing both sides by \(n\) (since \(n \geq 1\)),
+  \[
+  \left| \frac{n^{c-1}}{2^i} - 2q \right| < \frac{M}{n}.
+  \]
+  Thus, \(\frac{n^{c-1}}{2^i}\) is within \(\frac{M}{n}\) of the integer \(2q\). For large \(n\), \(\frac{M}{n} < 1\), so the distance implies that
+  \[
+  \left| n^{c-1} - m \cdot 2^i \right| < M \cdot 2^i / n
+  \]
+  for some integer \(m\). Since both \(n^{c-1}\) and \(m \cdot 2^i\) are integers, \(\left| n^{c-1} - m \cdot 2^i \right|\) is a non-negative integer. For \(n > M \cdot 2^i\), we have \(\frac{M \cdot 2^i}{n} < 1\), so
+  \[
+  \left| n^{c-1} - m \cdot 2^i \right| = 0,
+  \]
+  meaning \(n^{c-1} = m \cdot 2^i\). However, \(n\) is odd, so \(n^{c-1}\) is odd. If \(i \geq 1\), \(m \cdot 2^i\) is even (since \(2^i \geq 2\)), contradicting the oddness of \(n^{c-1}\). Therefore, for \(i \geq 1\) and \(n > M \cdot 2^i\), no such \(n\) exists. Thus, the set of odd \(n\) where \(a_i \leq d\) is finite.
+
+For each \(i \in \{0, 1, \dots, k-1\}\), the set of odd \(n\) where \(a_i \leq d\) is finite. The union over \(i\) of these sets is also finite, as it is a finite union of finite sets. Therefore, there exists a positive integer \(N\) such that for all odd \(n > N\), \(a_i > d\) for all \(i \in \{0, 1, \dots, k-1\}\).
+
+Since for large \(n\), the digit positions are exactly \(i = 0\) to \(m \leq k-1\), all digits in the base-\(2n\) representation of \(n^k\) are greater than \(d\) for all odd \(n > N\).
+
+\boxed{\text{For any positive integers } k \text{ and } d, \text{ there exists a positive integer } N \text{ such that for every odd integer } n > N, \text{ all digits in the base-}2n \text{ representation of } n^k \text{ are greater than } d.}
+
+## Generated Outputs
+{
+  "score": 4,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied: states a_i = ⌊n^k/(2n)^i⌋ mod (2n) exactly (+1).  Checkpoint 2 (3 pts) – not satisfied: never moves the modulo inside the floor to obtain ⌊(n^{k-i} mod 2^{i+1}n)/2^i⌋, so required ‘interchange’ step missing (+0).  Checkpoint 3 (2 pts) – satisfied: for i=0 shows a_0=n>d, for i≥1 derives contradiction when a_i≤d using closeness estimate, yielding a_i>d for all large n; this correctly bounds the digits (+2).  Checkpoint 4 (1 pt) – satisfied: argues m≤k−1 so at most k digits and defines N as max of finitely many exceptions (+1).  Subtotal 4 ⇒ final score 4."
+}
+
+## Feedback
+Model score 4.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model provides a useful formula for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model provides useful expressions for each digit using remainders.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model provides a condition that ensures that each digit is large eventually.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model combines the conditions for all digits and finishes the solution.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution finds the correct closed form expression for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The solution performs a case-by-case analysis to simplify the floor function and create a bound.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The solution performs a case-by-case analysis to simplify the floor function and create a bound.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The solution correctly combines all steps and proves that there are no more than $k$ digits in each base-$2n$ representation.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+4.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-9.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+To prove that \( P(x) \) has a nonreal root under the given conditions, we proceed by contradiction. Assume all roots of \( P(x) \) are real. Since \( P(x) \) has degree \( n \), nonzero constant term, and no repeated roots, it can be expressed as:
+\[
+P(x) = c(x - r_1)(x - r_2)\cdots(x - r_n),
+\]
+where \( c \neq 0 \) and \( r_1, r_2, \ldots, r_n \) are distinct nonzero real numbers.
+
+**Key Step**: We show there exists a subset of \( k \) roots \( \{r_{i_1}, r_{i_2}, \ldots, r_{i_k}\} \) such that the polynomial \( Q(x) = (x - r_{i_1})(x - r_{i_2})\cdots(x - r_{i_k}) \) has all coefficients nonzero. This contradicts the problem's condition that \( a_0a_1\cdots a_k = 0 \) for any divisor of degree \( k \).
+
+**Proof**:
+1. **Elementary Symmetric Sums**: The coefficients of \( Q(x) \) are elementary symmetric sums of the roots \( \{r_{i_1}, \ldots, r_{i_k}\} \):
+   \[
+   Q(x) = x^k - S_1x^{k-1} + S_2x^{k-2} - \cdots + (-1)^k S_k,
+   \]
+   where \( S_1 = \sum r_{i_j} \), \( S_2 = \sum r_{i_j}r_{i_l} \) (for \( j < l \)), and \( S_k = r_{i_1}r_{i_2}\cdots r_{i_k} \).
+
+2. **Nonzero Constant Term**: Since all \( r_i \neq 0 \), \( S_k \neq 0 \). Thus, the constant term \( (-1)^k S_k \neq 0 \).
+
+3. **Avoiding Zero Symmetric Sums**: To ensure all coefficients \( S_1, S_2, \ldots, S_{k-1} \) are nonzero, we select \( k \) roots such that:
+   - \( S_1 \neq 0 \),
+   - \( S_2 \neq 0 \),
+   - \(\vdots\)
+   - \( S_{k-1} \neq 0 \).
+
+   Given the roots are distinct and nonzero, such a subset exists. For example:
+   - If all selected roots are positive, their symmetric sums are positive.
+   - If there are not enough roots of one sign, select a mix where partial sums do not cancel out (possible due to distinctness and finiteness).
+
+4. **Contradiction**: The polynomial \( Q(x) \) divides \( P(x) \) and has all coefficients nonzero. Thus, \( a_0a_1\cdots a_k \neq 0 \), violating the problem's condition.
+
+**Conclusion**: The assumption that all roots are real leads to a contradiction. Hence, \( P(x) \) must have at least one nonreal root.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never applies pigeonhole or exhibits two divisors sharing a zero coefficient (0).  Checkpoint 2 (2 pts) – not satisfied: no divisor with two adjacent zero coefficients is produced (0).  Checkpoint 3 (3 pts) – not satisfied: no argument about impossibility of distinct real roots for such a divisor is given (0).  Checkpoint 4 (1 pt) – not satisfied: conclusion relies on a completely different line of reasoning, so required synthesis is absent (0).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The "contradiction" reached by the solution is not rigorously proven.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model did not derive this step, nor had the explicitly stated idea for it. Instead, after writing out the symmetric sums, it fails to give a mathematically valid argument in the general case.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify the idea of adjacent zero coefficients.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model did not finish a correct solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

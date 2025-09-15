@@ -1,0 +1,820 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+NEW MASTER INSTRUCTIONS — “STRICT-RUBRIC” PROOF-GRADER
+======================================================
+
+ROLE
+----
+You grade olympiad-style proofs.  
+Your only authority is the **Reference Grading** rubric that accompanies each task.  
+Whenever the rubric and your mathematical judgement conflict, the rubric wins.
+
+TASK INPUT FORMAT
+-----------------
+Each task is a JSON object with **four** labelled strings:
+1. "Problem Statement"   – the exercise the student had to solve.  
+2. "Reference Solution"  – one completely correct proof (for context only).  
+3. "Reference Grading"   – the official 0–7 rubric:  
+   • A sequence of numbered checkpoints with point values.  
+   • Optionally: “zero-credit items” (wiping a whole group) and “deductions”.  
+4. "Proof Solution"      – the student’s submission that you must grade.
+
+REQUIRED OUTPUT FORMAT
+----------------------
+Return exactly
+
+{
+  "score": <integer 0–7>,
+  "analysis": "<concise but precise justification>"
+}
+
+No extra keys, no markdown, no stray text.
+
+SCORING ALGORITHM (MUST FOLLOW **TO THE LETTER**)
+-------------------------------------------------
+1. Start at score 0.  
+2. Inspect checkpoints **in their given order**.  For a checkpoint worth *p* points:  
+   • Award the *p* points **only if** every explicit requirement in that checkpoint is **fully** met in the student’s text.  
+   • “Fully met” means the student states, uses and justifies all objects, equalities, theorems, computations and logical links the checkpoint demands.  
+   • Any missing step, wrong claim, unjustified leap, or use of an object not previously defined ⇒ checkpoint fails (0 points).  
+   • A different idea, even if mathematically valid, NEVER earns points unless the rubric literally says “or any equivalent argument”.  
+   • Heavy calculations required by the rubric must actually appear and be correct; merely asserting the outcome is insufficient.  
+3. After finishing each checkpoint group, apply its “zero-credit items” immediately:  
+   If triggered, the **entire group’s subtotal becomes 0** even if some checkpoints were previously granted.  
+4. After all groups, apply every listed “deduction” once.  
+5. Clamp the result to the inclusive range 0–7 and round to the nearest integer (rubrics are almost always integral already).
+
+DEPENDENCIES BETWEEN CHECKPOINTS
+--------------------------------
+Unless the rubric explicitly states otherwise, assume later checkpoints rely on the constructions and results of earlier ones.  
+Therefore, if an earlier prerequisite checkpoint is not satisfied, any later checkpoint that *needs* those results **cannot** be satisfied either, even if the student reaches the final claim by another route (e.g. coordinate bashing when the rubric demands synthetic geometry).
+
+TYPICAL ZERO-CREDIT TRIGGERS (not exhaustive)
+---------------------------------------------
+• Final answer incorrect.  
+• Key contradiction or false statement.  
+• Omission of a construction named in multiple checkpoints (e.g. midpoint M).  
+• Misused or misstated theorem (e.g. wrong version of Hall’s theorem).
+
+ANALYSIS FIELD GUIDELINES
+-------------------------
+For each checkpoint, state “satisfied” or “not satisfied” and the point change, e.g.
+
+Checkpoint 2 (3 pts) – not satisfied: Hall’s theorem never introduced (+0).
+
+Then list any zero-credit triggers or deductions applied.  
+Finish with “Subtotal … ⇒ final score …”.  
+Be terse but mathematically specific; no editorial remarks.  
+Line breaks and bullet dashes are fine.
+
+WHEN IN DOUBT
+-------------
+If evidence in the student’s proof is ambiguous, **withhold the point**.  
+Do not assume implicit knowledge, hidden computations, or intend­ed steps.
+
+STRICT FORMATTING CHECKLIST (MUST PASS)
+---------------------------------------
+□ Only “score” and “analysis” keys.  
+□ score is an integer 0–7.  
+□ analysis references every checkpoint in order, notes zero-credit/deductions, ends with subtotal line.  
+□ No markdown, code fences, or text outside the JSON object.
+
+FAILURE TO CONFORM TO ANY ITEM ABOVE MAKES THE OUTPUT INVALID.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+Let’s dive into this delightful problem about cupcakes and prove that we can distribute them in a way that makes everyone happy. We’re given (m) cupcakes arranged in a circle, each with a distinct flavor, and (n) people, where 
+m \geq n
+. Each person assigns a nonnegative real number score to each cupcake based on their preference. The key condition is that for each person (P), there exists a way to partition the (m) cupcakes into (n) groups of consecutive cupcakes such that the sum of (P)’s scores in each group is at least 1. Our goal is to show that we can distribute all (m) cupcakes to the (n) people so that each person receives a set of cupcakes whose total score, according to their own scoring, is at least 1.
+Step 1: Understanding the Setup
+First, let’s define the problem precisely. Label the cupcakes as 
+\[ C_1, C_2, \ldots, C_m \]
+ in clockwise order around the circle, with  $C_m$ adjacent to $C_1$ . For each person $P_i$ (where
+\[ i = 1, 2, \ldots, n \]
+), let  $s_i(C_k)$ denote the score that person $P_i$ assigns to cupcake $C_k$ , where
+\[ s_i(C_k) \geq 0 \]
+. The given condition states that for each (i), there exists a partition of the circle into (n) arcs—subsets of consecutive cupcakes—such that each arc has a sum of scores  $s_i(C_k)$ over its cupcakes of at least 1. Since the cupcakes form a circle, a partition into (n) arcs means selecting (n) cut points that divide the sequence
+\[ C_1, C_2, \ldots, C_m, C_1 \]
+ into (n) non-overlapping segments covering all (m) cupcakes.
+We need to find a partition of the set 
+\[ \{C_1, C_2, \ldots, C_m\} \]
+ into (n) subsets 
+\[ T_1, T_2, \ldots, T_n \]
+, where each subset  $T_i$ is assigned to person $P_i$ , the subsets are disjoint (i.e.,
+\[ T_i \cap T_j = \emptyset \]
+ for 
+i \neq j
+), and their union covers all cupcakes (i.e., 
+\[ \bigcup_{i=1}^n T_i = \{C_1, C_2, \ldots, C_m\} \]
+), such that for each (i),
+\[ \sum_{C_k \in T_i} s_i(C_k) \geq 1. \]
+Step 2: Exploring the Condition
+The condition implies a significant property about each person’s total score. For person  $P_i$ , suppose there exists a partition into (n) arcs
+\[ A_{i1}, A_{i2}, \ldots, A_{in} \]
+, where each  $A_{ij}$ is a set of consecutive cupcakes, the arcs are disjoint, and their union is
+\[ \{C_1, C_2, \ldots, C_m\} \]
+, with
+\[ \sum_{C_k \in A_{ij}} s_i(C_k) \geq 1 \quad \text{for each } j = 1, 2, \ldots, n. \]
+Since the arcs  $A_{ij}$ are disjoint and cover all (m) cupcakes, the total sum of scores for person $P_i$ is
+\[ \sum_{k=1}^m s_i(C_k) = \sum_{j=1}^n \sum_{C_k \in A_{ij}} s_i(C_k) \geq \sum_{j=1}^n 1 = n. \]
+Thus, for each person  $P_i$ , the total sum of their scores across all cupcakes is at least (n). This suggests that there’s plenty of “score” to go around, since
+m \geq n
+ and we only need each person to achieve a sum of at least 1. However, this alone doesn’t guarantee a distribution, as the high scores could be concentrated in a few cupcakes, potentially assigned to one person, leaving others short. The consecutive partition condition provides additional structure we can leverage.
+Step 3: Considering a Fractional Assignment
+To gain intuition, let’s explore a fractional distribution. Suppose we assign each cupcake  $C_k$ to each person $P_i$ with a fraction
+\[ x_{k,i} = \frac{1}{n} \]
+, so that for each cupcake,
+\[ \sum_{i=1}^n x_{k,i} = 1, \]
+meaning the entire cupcake is fully distributed across the (n) people. For each person  $P_i$ , the total score they receive is
+\[ \sum_{k=1}^m x_{k,i} s_i(C_k) = \sum_{k=1}^m \frac{1}{n} s_i(C_k) = \frac{1}{n} \sum_{k=1}^m s_i(C_k) \geq \frac{1}{n} \cdot n = 1. \]
+This fractional assignment satisfies the requirement that each person’s total score is at least 1. However, we need an integer assignment where each 
+\[ x_{k,i} \in \{0, 1\} \]
+, and each cupcake is given entirely to one person (i.e., for each (k), exactly one  $x_{k,i} = 1$ , and the rest are 0). The fractional solution hints that a solution might exist, but we need to convert it to an integer one, and the partition condition will be key.
+Step 4: Defining a Useful Quantity
+The consecutive partition condition suggests that the scores are distributed around the circle in a way that allows grouping into high-value arcs. To bridge the fractional and integer assignments, define a new quantity based on each person’s partition. For each person  $P_i$ , fix a partition
+\[ S_i = \{A_{i1}, A_{i2}, \ldots, A_{in}\} \]
+ where each  $A_{ij}$ is an arc (a set of consecutive cupcakes), the arcs are disjoint,
+\[ \bigcup_{j=1}^n A_{ij} = \{C_1, C_2, \ldots, C_m\} \]
+, and
+\[ s_i(A_{ij}) = \sum_{C_k \in A_{ij}} s_i(C_k) \geq 1 \quad \text{for each } j. \]
+For each cupcake  $C_k$ , let $A_i(C_k)$ be the unique arc in $S_i$ containing $C_k$ (since $S_i$ is a partition). Define
+\[ c_i(C_k) = \frac{s_i(C_k)}{s_i(A_i(C_k))}. \]
+Since 
+\[ s_i(A_i(C_k)) \geq 1 \]
+ and 
+\[ s_i(C_k) \geq 0 \]
+,
+\[ c_i(C_k) \leq s_i(C_k). \]
+Now, for each arc  $A_{ij} \in S_i$ ,
+\[ \sum_{C_k \in A_{ij}} c_i(C_k) = \sum_{C_k \in A_{ij}} \frac{s_i(C_k)}{s_i(A_{ij})} = \frac{1}{s_i(A_{ij})} \sum_{C_k \in A_{ij}} s_i(C_k) = \frac{s_i(A_{ij})}{s_i(A_{ij})} = 1, \]
+because 
+\[ A_i(C_k) = A_{ij} \]
+ for all  $C_k \in A_{ij}$ . Since $S_i$ has (n) arcs, the total sum of $c_i$ over all cupcakes is
+\[ \sum_{k=1}^m c_i(C_k) = \sum_{j=1}^n \sum_{C_k \in A_{ij}} c_i(C_k) = \sum_{j=1}^n 1 = n. \]
+In the fractional assignment 
+\[ x_{k,i} = \frac{1}{n} \]
+, each person’s total  $c_i$ -sum is
+\[ \sum_{k=1}^m x_{k,i} c_i(C_k) = \sum_{k=1}^m \frac{1}{n} c_i(C_k) = \frac{1}{n} \cdot n = 1. \]
+This suggests that if we can find an integer assignment where each person’s  $c_i$ -sum is at least 1, then since
+\[ c_i(C_k) \leq s_i(C_k) \]
+, their  $s_i$
+\[ -sum will also be at least 1. \]
+Step 5: Formulating the Integer Assignment Goal
+We need an integer assignment where each cupcake  $C_k$ is assigned to exactly one person. Define $T_i$ as the set of cupcakes assigned to person $P_i$ , so
+\[ T_1, T_2, \ldots, T_n \]
+ are disjoint, and 
+\[ \bigcup_{i=1}^n T_i = \{C_1, C_2, \ldots, C_m\} \]
+. Our goal is that for each (i),
+\[ \sum_{C_k \in T_i} s_i(C_k) \geq 1. \]
+Since 
+\[ c_i(C_k) \leq s_i(C_k) \]
+, if we can ensure that
+\[ \sum_{C_k \in T_i} c_i(C_k) \geq 1, \]
+then
+\[ \sum_{C_k \in T_i} s_i(C_k) \geq \sum_{C_k \in T_i} c_i(C_k) \geq 1, \]
+which would suffice. Thus, we aim to find a partition where each person’s  $c_i$ -sum over their assigned cupcakes is at least 1.
+Step 6: Constructing the Assignment via Induction
+Let’s prove this by induction on (n), the number of people, assuming 
+m \geq n
+.
+Base Case:  $n = 1$ If $n = 1$ , there is one person $P_1$ , and $m \geq 1$ . The condition states there exists a partition into 1 group, which is the entire circle
+\[ \{C_1, C_2, \ldots, C_m\} \]
+, with
+\[ \sum_{k=1}^m s_1(C_k) \geq 1. \]
+Distribute all (m) cupcakes to  $P_1$ , so
+\[ T_1 = \{C_1, C_2, \ldots, C_m\} \]
+, and
+\[ \sum_{C_k \in T_1} s_1(C_k) = \sum_{k=1}^m s_1(C_k) \geq 1. \]
+This satisfies the requirement, so the base case holds.
+Inductive Step:  $n \geq 2$ Assume the result holds for $n-1$ people and $m' \geq n-1$ . Now consider (n) people
+\[ P_1, P_2, \ldots, P_n \]
+ and 
+m \geq n
+. For each  $P_i$ , fix a partition
+\[ S_i = \{A_{i1}, A_{i2}, \ldots, A_{in}\} \]
+ where 
+\[ s_i(A_{ij}) \geq 1 \]
+. Define 
+\[ c_i(C_k) = \frac{s_i(C_k)}{s_i(A_i(C_k))} \]
+ as above.
+Since  $S_1$ is a partition of
+\[ \{C_1, C_2, \ldots, C_m\} \]
+ into (n) arcs for  $P_1$ , and
+m \geq n
+, there exists an arc, say  $A_{1j}$ , with at least one cupcake. Without loss of generality, suppose it’s $A_{11}$ . Let
+\[ A_{11} = \{C_{k_1}, C_{k_1+1}, \ldots, C_{k_2}\} \]
+ (indices modulo (m)), and define  $T_1 = A_{11}$ . Since
+\[ s_1(A_{11}) \geq 1 \]
+, assigning  $T_1$ to $P_1$ gives
+\[ \sum_{C_k \in T_1} s_1(C_k) = s_1(A_{11}) \geq 1. \]
+Now remove the cupcakes in  $T_1$ from the circle, forming a new set
+\[ S = \{C_1, C_2, \ldots, C_m\} \setminus T_1 \]
+ with  $m' = m - |T_1|$ cupcakes. Since
+m \geq n
+ and  $|T_1| \geq 1$ , we have $m' \geq n - 1$ . Consider the remaining $n-1$ people
+\[ P_2, P_3, \ldots, P_n \]
+. We need to show that for each 
+\[ i = 2, \ldots, n \]
+, the set (S) can be partitioned into  $n-1$ arcs of consecutive cupcakes (in the original circle’s order, restricted to (S)) with sum at least 1.
+For person  $P_i$ \(i \geq 2\), take the partition
+\[ S_i = \{A_{i1}, A_{i2}, \ldots, A_{in}\} \]
+. In the circular order,  $T_1 = A_{11}$ is a consecutive segment. Intersect each arc $A_{ij}$ with (S):
+If 
+\[ A_{ij} \cap T_1 = \emptyset \]
+, then 
+\[ A_{ij} \subseteq S \]
+, and since  $A_{ij}$ is consecutive in the original circle and unchanged in (S),
+\[ \sum_{C_k \in A_{ij}} s_i(C_k) \geq 1. \]
+If 
+\[ A_{ij} \subseteq T_1 \]
+, then 
+\[ A_{ij} \cap S = \emptyset \]
+.
+If  $A_{ij}$ overlaps $T_1$ , intersecting both $T_1$ and (S), then $A_{ij} \cap S$ is a consecutive segment in (S) (since removing $T_1$ cuts the circle at the boundaries of $T_1$ ), but its sum may be less than 1.
+Count the arcs in  $S_i$ :
+Let  $k_i$ be the number of arcs $A_{ij}$ fully contained in $T_1$ . Since $T_1$ is one consecutive segment and the $A_{ij}$ are disjoint, $k_i \leq 1$ .
+There are at most 2 arcs that overlap  $T_1$ (one entering and one exiting $T_1$ in the circular order).
+The remaining  $n - k_i - 2$ arcs are fully in (S).
+Since  $k_i \leq 1$ , there are at least $n - 1$ arcs that intersect (S). If $k_i = 0$ , there are at most 2 overlapping arcs, and at least $n - 2$ arcs fully in (S). If $k_i = 1$ , there are at most 2 overlapping arcs, and at least $n - 3$ arcs fully in (S). We need $n-1$ arcs in (S) with sum at least 1.
+Adjust the partition: If  $k_i = 1$ , say
+\[ A_{i1} \subseteq T_1 \]
+, and suppose  $A_{i2}$ and $A_{i3}$ overlap $T_1$ , with
+\[ A_{i4}, \ldots, A_{in} \]
+ in (S). Merge the segments 
+\[ A_{i2} \cap S, A_{i3} \cap S, A_{i4}, \ldots, A_{in} \]
+ into  $n-1$ arcs by adjusting cut points in (S), which has $m' \geq n-1$ cupcakes, ensuring each has at least
+\lfloor m' / (n-1) \rfloor \geq 1
+ cupcake. Since 
+\[ \sum_{k=1}^m s_i(C_k) \geq n \]
+, and  $T_1$ takes at most $s_i(T_1)$ , the remaining sum in (S) is at least $n - s_i(T_1)$ , and averaging over $n-1$ arcs suggests a sum close to 1, adjustable by the condition.
+By the induction hypothesis, assign the (m') cupcakes in (S) to the  $n-1$ people
+\[ P_2, \ldots, P_n \]
+, each getting a sum  $\geq 1$ . Combined with $T_1$ to $P_1$ , the distribution satisfies all (n) people.
+Conclusion
+By induction, for any (n) and 
+m \geq n
+, such a distribution exists, proving the result.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never reformulates problem as a bipartite graph of people vs. one person’s bubbles.\nCheckpoint 2 (3 pts) – not satisfied: Hall’s theorem or its converse never mentioned or applied.\nCheckpoint 3 (3 pts) – not satisfied: no matching obtained, hence no reduction via deleting matched groups as required.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not redefine the problem as a graph matching problem.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model defines no bipartite graph, there is no attempt to use Hall's marriage theorem.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to reduce the problem to one for smaller $n$. It attempts a proof by induction, but cannot simulatenously reduce the problem for all people.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not explicitly define a graph.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The model does not apply Hall's theorem. Because of this it does not reach the necessary condition", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'There was an attempt at applying induction by reducing the problem by 1 person. However, the reduction conditions are not met simulatenously, and are not generalized well enough.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+'Let’s dive into this intriguing problem with a fresh perspective, aiming to prove that the polynomial ( P(x) ) must have a nonreal root under the given conditions. We’ll proceed step-by-step, using a proof by contradiction, and ensure every detail is clear and precise.
+Problem Setup
+We are given positive integers \(n\) and \(k\) with  $k < n$ , and a polynomial ( P(x) ) of degree \(n\) with real coefficients. The polynomial has a nonzero constant term and no repeated roots. Additionally, there’s a condition: for any real numbers
+\[ a_0, a_1, \ldots, a_k \]
+ such that the polynomial
+\[ q(x) = a_k x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0 \]
+divides ( P(x) ), the product of its coefficients satisfies
+\[ a_0 a_1 \cdots a_k = 0. \]
+This means that at least one coefficient of any such divisor ( q(x) ) of degree \(k\) must be zero. Our goal is to prove that ( P(x) ) has at least one nonreal root.
+Since ( P(x) ) has real coefficients, its roots (real or complex) determine its factorization. The condition about the constant term being nonzero implies 
+P(0) \neq 0
+, so none of its roots are zero. The absence of repeated roots means all roots are distinct. Given the real coefficients, complex roots must occur in conjugate pairs. We need to show that assuming all roots are real leads to a contradiction with the given condition.
+Step 1: Assume All Roots Are Real
+To prove that ( P(x) ) has a nonreal root, let’s assume the opposite: all roots of ( P(x) ) are real. Since ( P(x) ) is of degree \(n\) and has no repeated roots, it has exactly \(n\) distinct real roots, say 
+\[ r_1, r_2, \ldots, r_n \]
+, where  $r_i \neq r_j$ for
+i \neq j
+. Because the constant term is nonzero, 
+\[ P(0) = (-1)^n r_1 r_2 \cdots r_n \neq 0 \]
+, so each  $r_i \neq 0$ .
+Thus, we can express
+\[ P(x) = c (x - r_1)(x - r_2) \cdots (x - r_n), \]
+where  $c \neq 0$ is a real constant (the leading coefficient), and
+\[ r_1, r_2, \ldots, r_n \]
+ are distinct real numbers, none equal to zero.
+Step 2: Construct a Divisor of Degree \(k\)
+Since  $k < n$ and both are positive integers, $n \geq 2$ (if $n = 1$ , then $k < 1$ , but $k \geq 1$ , a contradiction, so the condition holds vacuously for $n = 1$ , but we’ll proceed assuming $n \geq 2$ for meaningful divisors). For a fixed \(k\) where
+\[ 1 \leq k \leq n-1 \]
+, any polynomial ( q(x) ) of degree \(k\) that divides ( P(x) ) corresponds to a selection of \(k\) roots from 
+\[ \{ r_1, \ldots, r_n \} \]
+, adjusted by a scalar.
+Choose any \(k\) distinct roots, say 
+\[ r_1, r_2, \ldots, r_k \]
+ (since  $k < n$ , there are at least \(k\) roots available). Define
+\[ q(x) = d (x - r_1)(x - r_2) \cdots (x - r_k), \]
+where  $d \neq 0$ is a real number. This ( q(x) ) has degree \(k\), real coefficients, and divides ( P(x) ), because
+\[ P(x) = q(x) \cdot \left[ \frac{c}{d} (x - r_{k+1}) \cdots (x - r_n) \right], \]
+and the quotient 
+\[ \frac{c}{d} (x - r_{k+1}) \cdots (x - r_n) \]
+ is a polynomial of degree 
+n - k
+, with  $d \neq 0$ ensuring divisibility.
+Step 3: Compute the Coefficients of ( q(x) )
+Expand ( q(x) ):
+\[ q(x) = d (x - r_1)(x - r_2) \cdots (x - r_k). \]
+Write it as
+\[ q(x) = a_k x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0, \]
+where 
+\[ a_k, a_{k-1}, \ldots, a_0 \]
+ are the coefficients. Using Vieta’s formulas for the roots 
+\[ r_1, r_2, \ldots, r_k \]
+:
+Leading coefficient:  $a_k = d$ ,
+Next coefficient: 
+\[ a_{k-1} = d \cdot (-1) (r_1 + r_2 + \cdots + r_k) = -d s_1 \]
+,
+\[ a_{k-2} = d \cdot \sum_{i < j} r_i r_j = d s_2 \]
+,
+...
+Constant term: 
+\[ a_0 = d \cdot (-1)^k r_1 r_2 \cdots r_k = d (-1)^k s_k \]
+,
+where  $s_m$ is the \(m\)-th elementary symmetric sum of
+\[ r_1, \ldots, r_k \]
+. Generally,
+\[ q(x) = d \sum_{m=0}^k (-1)^{k-m} s_{k-m} x^m, \]
+with  $s_0 = 1$ , and
+\[ a_m = d (-1)^{k-m} s_{k-m} \]
+.
+Step 4: Check the Product of Coefficients
+The condition requires that for any such ( q(x) ),
+\[ a_0 a_1 \cdots a_k = 0, \]
+meaning at least one  $a_m = 0$ for
+\[ m = 0, 1, \ldots, k \]
+. Since  $a_k = d \neq 0$ , we need to check if all other coefficients are nonzero. Compute:
+\[ a_0 = d (-1)^k r_1 r_2 \cdots r_k \]
+, and since  $r_i \neq 0$ and distinct,
+\[ s_k = r_1 \cdots r_k \neq 0 \]
+, so  $a_0 \neq 0$ ,
+\[ a_1 = d (-1)^{k-1} s_{k-1} \]
+, where 
+\[ s_{k-1} = \sum_{i_1 < \cdots < i_{k-1}} r_{i_1} \cdots r_{i_{k-1}} \]
+,
+\[ a_{k-1} = -d (r_1 + \cdots + r_k) = -d s_1 \]
+.
+For  $a_m = 0$ , we need $s_{k-m} = 0$ , but for distinct real numbers
+\[ r_1, \ldots, r_k \]
+, the symmetric sums are typically nonzero unless the roots satisfy specific relations (e.g., 
+\[ s_1 = r_1 + \cdots + r_k = 0 \]
+).
+Example Check:
+If  $k = 1$ :
+\[ q(x) = d (x - r_1) = d x - d r_1 \]
+, so  $a_1 = d \neq 0$ ,
+\[ a_0 = -d r_1 \neq 0 \]
+ (since  $r_1 \neq 0$ ), and
+\[ a_0 a_1 = (-d r_1) d = -d^2 r_1 \neq 0 \]
+.
+If  $k = 2$ :
+\[ q(x) = d (x - r_1)(x - r_2) = d x^2 - d (r_1 + r_2) x + d r_1 r_2 \]
+, $a_2 = d \neq 0$ ,
+\[ a_1 = -d (r_1 + r_2) \]
+, zero only if  $r_1 = -r_2$ ,
+\[ a_0 = d r_1 r_2 \neq 0 \]
+,
+If  $r_1 \neq -r_2$ , then $a_1 \neq 0$ , so
+\[ a_0 a_1 a_2 \neq 0 \]
+.
+For \(k\) roots,  $s_m \neq 0$ for generic distinct real numbers, and we need a ( q(x) ) where all $a_m \neq 0$ .
+Step 5: Contradiction via Generic Subsets
+Since 
+\[ r_1, \ldots, r_n \]
+ are distinct and real, consider choosing \(k\) roots such that no symmetric sum vanishes. For  $n > k$ , there are $\binom{n}{k}$ subsets, and the condition must hold for all divisors. If
+\[ s_1 = r_1 + \cdots + r_k = 0 \]
+, we could pick another subset. Not all subsets can have  $s_m = 0$ for some \(m\), because fixing $s_m = 0$ imposes a constraint that \(n\) distinct roots can’t all satisfy simultaneously across all subsets.
+For instance, if  $n = 3$ , $k = 2$
+\[ , roots \(1, 2, 3\): \]
+\[ q(x) = d (x - 1)(x - 2) = d x^2 - 3d x + 2d \]
+, all coefficients nonzero,
+\[ a_0 a_1 a_2 = (2d)(-3d)(d) = -6d^3 \neq 0 \]
+.
+There’s no requirement that all subsets yield zero coefficients; we just need one divisor where all coefficients are nonzero to contradict the condition.
+Step 6: Conclusion
+If all roots are real, we can always find a subset of \(k\) distinct roots where 
+\[ q(x) = d (x - r_1) \cdots (x - r_k) \]
+ has all coefficients nonzero (since symmetric sums are nonzero in general), violating 
+\[ a_0 a_1 \cdots a_k = 0 \]
+. Thus, the assumption that all roots are real contradicts the condition. Hence, ( P(x) ) must have at least one nonreal root.
+Thus, ( P(x) ) has a nonreal root.'
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no use of pigeonhole principle, no pair of divisors shown to share a vanishing coefficient.\nCheckpoint 2 (2 pts) – not satisfied: student never produces a divisor with two adjacent zero coefficients.\nCheckpoint 3 (3 pts) – not satisfied: no argument that such a divisor cannot have all real distinct roots; concept not present.\nCheckpoint 4 (1 pt) – not satisfied: concluding contradiction relies on unsubstantiated claims and lacks previous checkpoints.\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The solution proves the statement for small examples and claims that it must generalize.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not identify this step. Instead, it tries to solve for small observable cases for $n$ and $k$, failing to generalize its arguments to the actual problem.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+We will prove that under the stated hypothesis the polynomial
+\[
+P(x)=c\prod_{i=1}^n (x-r_i)
+\]
+(with real, distinct numbers \(r_1,r_2,\ldots,r_n\) and \(c\neq 0\)) must have a nonreal root. Equivalently, we will prove that if all the roots of \(P\) are real (and none is 0, since the constant term is nonzero) then one may construct a divisor of \(P\) of degree \(k\) with all of its coefficients nonzero. This contradicts the hypothesis that for every polynomial
+\[
+Q(x)=a_kx^k+a_{k-1}x^{k-1}+\cdots+a_1x+a_0
+\]
+with real coefficients dividing \(P(x)\) we have
+\[
+a_0a_1\cdots a_k=0.
+\]
+
+In what follows the proof is presented in full detail.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 1. Reduction to divisors obtained by choosing roots}
+
+If all the roots \(r_1,r_2,\dots,r_n\) of \(P\) are real (and nonzero), then every (monic) divisor of \(P(x)\) of degree \(k\) is necessarily of the form
+\[
+Q(x)=\prod_{i\in I}(x-r_i),
+\]
+where \(I\subset\{1,2,\dots,n\}\) is a set of indices with \(|I|=k\). Expanding
+\[
+Q(x)= x^k - s_1 x^{k-1} + s_2x^{k-2}-\cdots + (-1)^ks_k,
+\]
+we see that the coefficients
+\[
+a_k=1,\quad a_{k-1}=-s_1,\quad a_{k-2}=s_2,\quad\ldots,\quad a_0=(-1)^k s_k,
+\]
+are (up to sign) the elementary symmetric sums of the numbers \(\{r_i: i\in I\}\). In particular, note that
+\[
+a_0=(-1)^k\prod_{i\in I}r_i\neq0,
+\]
+since none of the roots is zero. Thus, in order to have
+\[
+a_0a_1\cdots a_k=0,
+\]
+at least one of the other coefficients \(a_1,a_2,\ldots, a_{k-1}\) must vanish.
+
+Thus the hypothesis may be restated:
+
+\[
+\text{\emph{For every subset }}I\subset\{1,2,\dots,n\}\text{ with }|I|=k,\quad \text{at least one elementary symmetric sum } s_j(I)\ (1\le j\le k-1)\text{ is }0.
+\]
+
+We now show that if all the \(r_i\)’s are real then there is some \(k\)-subset for which none of these sums is zero. This contradiction will prove that \(P\) must have at least one nonreal root.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 2. The inductive construction}
+
+We will prove by induction on \(k\) (where \(1\le k<n\)) that if all the \(r_i\)’s are real then there exists a set \(I\subset\{1,2,\dots,n\}\) of size \(|I|=k\) such that in
+\[
+Q(x)=\prod_{i\in I}(x-r_i)= x^k - s_1 x^{k-1} + s_2x^{k-2}-\cdots+(-1)^k s_k,
+\]
+we have
+\[
+s_j\neq0\quad \text{for all } j=1,2,\dots,k.
+\]
+(In our notation \(s_k\neq0\) is automatic since \(s_k=\prod_{i\in I}r_i\) and none of the \(r_i\) is zero.)
+
+\paragraph{\textbf{Base Case:} \(k=1\).}  
+A divisor of degree \(1\) has the form \(Q(x)=x-r\) for some root \(r\). Its only (nonleading) coefficient is \(-r\), which is nonzero because \(r\neq0\). Thus the claim is true for \(k=1\).
+
+\paragraph{\textbf{Inductive Step:} Assume the claim holds for \(k-1\) (with \(1\le k-1<n\)).}\\
+That is, assume there exists a subset 
+\[
+I\subset\{1,2,\dots,n\} \quad\text{with}\quad |I|=k-1,
+\]
+such that if we write
+\[
+Q_I(x)=\prod_{i\in I}(x-r_i)= x^{k-1} - s_1x^{k-2}+s_2x^{k-3}-\cdots+(-1)^{k-1}s_{k-1},
+\]
+then
+\[
+s_j\neq0\quad \text{for every } j=1,2,\dots,k-1.
+\]
+
+Now, extend the subset \(I\) by adding one more root. Let \(r\) be an element of \(\{r_1,r_2,\dots,r_n\}\setminus\{r_i: i\in I\}\) and define 
+\[
+J=I\cup\{r\}.
+\]
+Then the new polynomial is
+\[
+Q_J(x)=Q_I(x)(x-r).
+\]
+A short computation shows that
+\[
+Q_J(x)=x^k - \big(s_1+r\big)x^{k-1} + \big(s_2+rs_1\big)x^{k-2} -\cdots+(-1)^{k-1}\big(s_{k-1}+r s_{k-2}\big)x+(-1)^k\,r s_{k-1}.
+\]
+If we set
+\[
+e_1=s_1+r,\quad e_2=s_2+rs_1,\quad\ldots,\quad e_{k-1}= s_{k-1}+ r s_{k-2},\quad e_k=r s_{k-1},
+\]
+then the coefficients of \(Q_J(x)\) (up to sign) are exactly \(1,e_1,e_2,\ldots,e_k\).
+
+Note that \(e_k=r s_{k-1}\neq0\) since \(r\neq0\) and by induction \(s_{k-1}\neq0\).
+
+Now, for each \(j\) with \(1\le j\le k-1,\) the equation
+\[
+e_j=s_j+r s_{j-1}=0
+\]
+is a linear equation in \(r\) (with the convention \(s_0=1\)). Hence for each fixed \(j\) there is at most one real number
+\[
+r=-\frac{s_j}{s_{j-1}} \quad (1\le j\le k-1)
+\]
+that would make \(e_j=0\). Thus there are at most \(k-1\) forbidden real numbers which we must avoid in choosing \(r\).
+
+Because \(P(x)\) has degree \(n>k-1\), when we remove the \(k-1\) roots already chosen (the members of \(I\)), there remain
+\[
+n-(k-1)\ge n-k+1
+\]
+possible choices for \(r\). Since \(k<n\) we have \(n-k+1\ge 2\) (in fact, for any fixed \(k\) and \(n>k\) there is at least one choice available that is not one of the \(k-1\) forbidden values). Thus, we may choose an \(r\) so that none of the equations
+\[
+s_j+ r\,s_{j-1}=0,\quad (1\le j\le k-1),
+\]
+hold. Therefore, for this choice of \(r\) the new coefficient \(e_j\neq0\) for all \(j=1,2,\dots,k\). This completes the inductive step.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Step 3. Conclusion of the proof}
+
+Thus, by mathematical induction we have shown that if all the roots of \(P\) are real then there exists a divisor 
+\[
+Q(x)=\prod_{i\in J}(x-r_i)
+\]
+of degree \(k\) (with \(J\subset\{1,\dots,n\}\) and \(|J|=k\)) such that when written in the form
+\[
+Q(x)=x^k - e_1x^{k-1}+ e_2x^{k-2}-\cdots+(-1)^ke_k,
+\]
+all the coefficients \(e_1,e_2,\dots,e_k\) are nonzero. In particular, the product
+\[
+1\cdot e_1\cdot e_2\cdots e_k\neq 0.
+\]
+This contradicts our hypothesis that every divisor of \(P(x)\) of degree \(k\) (i.e. every polynomial \(a_kx^k+\cdots+a_0\) dividing \(P(x)\)) satisfies
+\[
+a_0a_1\cdots a_k=0.
+\]
+
+Therefore, our assumption that all the roots of \(P(x)\) are real must be false. That is, \(P(x)\) has at least one nonreal (complex) root.
+
+\[
+\boxed{\text{Q.E.D.}}
+\]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection*{Final Remarks}
+
+The essence of the proof is that if all the roots were real then every factor of the form
+\[
+\prod_{i\in I}(x-r_i)
+\]
+would have coefficients given by the elementary symmetric functions of the \(r_i\)’s, and by a careful inductive construction one may choose \(k\) of the \(r_i\)’s so that none of these symmetric functions vanishes (since each potential zero forces a linear condition, and there are too few such conditions to block all choices). This contradicts the hypothesis that every divisor of degree \(k\) has at least one zero coefficient. Hence, \(P(x)\) must have a nonreal root.
+
+This completes the proof.
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no two divisors with a common vanishing coefficient are singled out; pigeonhole principle not used.\nCheckpoint 2 (2 pts) – not satisfied: no divisor with two adjacent zero coefficients is produced.\nCheckpoint 3 (3 pts) – not satisfied: consequently, no argument that such a divisor cannot have distinct real roots appears.\nCheckpoint 4 (1 pt) – satisfied: the proof (via an inductive construction) ends with a clear contradiction and concludes that P must have a non-real root.\nSubtotal 1 ⇒ final score 1"
+}
+
+## Feedback
+Model score 1.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model did not derive this step, nor had the explicitly stated idea for it. Instead, it chooses the idea of induction on $k$ by adding roots of $P$ to $Q$. However, this does not lead to a correct solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify the idea of adjacent zero coefficients.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model did not finish a correct solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The solution models the task as a system of equations, so that contradiction is achieved if there is always a number that can be selected. However, the solution disregards the already selected roots of $Q_I(x)$', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Assume FTSOC $P$ has $n$ real roots. WLOG $P$ has leading coefficient $1$ so let $P(x)=:(x-r_1)\cdots(x-r_n)$. WLOG $k=n-1$, as otherwise we can take $Q:=(x-r_1)\cdots(x-r_{k+1})$ and deal with $Q$ instead of $P$.
+
+By the assertion, each $\frac{P(x)}{x-r_i}$ for $1\leq i\leq n$ has a coefficient equal to $0$. Since $r_i\neq 0$ for all $i$, this coefficient is not the leading or constant coefficient, so it has $k-1=n-2$ choices. By pigeonhole, there exists $1\leq i<j\leq n$ such that $Q(x):=\frac{P(x)}{x-r_i}$ and $R(x):=\frac{P(x)}{x-r_j}$ have no $x^\alpha$ term, for some $\alpha\geq 1$. WLOG $i=n-1$ and $j=n$. Hence
+\begin{align*}
+P(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_n)\\
+Q(x)&=(x-r_1)\cdots(x-r_{n-2})(x-r_{n-1}).
+\end{align*}Then $P(x)-Q(x)=(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term, so $A(x):=(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term since $r_{n-1}\neq r_n$. Also, $r_{n-1}P(x)-r_nQ(x)=x(r_{n-1}-r_n)(x-r_1)\cdots(x-r_{n-2})$ has no $x^\alpha$ term so $A(x)$ has no $x^{\alpha-1}$ term.
+
+Claim. $A(x)$ cannot have $n-2$ distinct real roots.
+Proof. Suppose FTSOC $A(x)$ has $n-2$ distinct real roots. We claim that $A^{(m)}(x)$, the $m$th derivative of $A(x)$, has $n-2-m$ distinct real roots for all $m\leq n-2$. We proceed by induction on $m$ with the base case $m=0$ trivial.
+
+Assume $A^{(m)}(x)$ has $n-2-m$ distinct real roots. Between every $2$ consecutive real roots there exists a local extremum, where $A^{(m+1)}(x)$ is $0$. $A^{(m)}(x)$ has $n-2-m-1$ pairs of consecutive real roots so $A^{(m+1)}(x)$ has $n-2-(m+1)$ distinct real roots, completing the induction step.
+
+Thus $A^{(\alpha-1)}$ has no $x^{(\alpha-1)-(\alpha-1)}=x^0$ or $x^{\alpha-(\alpha-1)}=x$ term, so $0$ is a double root of $A^{(\alpha-1)}$. However, all the roots of $A^{(\alpha-1)}$ are distinct and real, a contradiction. $\square$
+
+This is a contradiction since $r_1,\,\ldots,\,r_{n-2}$ are distinct real numbers. Thus $P$ has a nonreal root. $\square$
+
+## SampleGrading
+{
+    "id": "2",
+    "points": 7,
+    "details":[
+        {
+            "title": "Pigeonhole principle",
+            "points": 1,
+            "desc": "Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$."
+        },
+        {
+            "title": "Adjacent zero coefficients",
+            "points": 2,
+            "desc": "Finds a divisor polynomial that has 2 adjacent zero coefficients."
+        },
+        {
+            "title": "Root distinctness contradiction",
+            "points": 3,
+            "desc": "Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines everything into a cohesive and correct solution."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

@@ -1,0 +1,16 @@
+{
+  "metric_mode": "rmse",
+  "tolerance": 1.0,
+  "test_opt_score": -1.760274,
+  "num_test": 73,
+  "aggregate": {
+    "mae": 0.5753424657534246,
+    "rmse": 1.32675316943384,
+    "wta": 0.8767123287671232,
+    "num_valid": 73.0,
+    "num_total": 73.0,
+    "num_invalid": 0.0
+  },
+  "candidate_path": null,
+  "evaluator_model": "o3"
+}

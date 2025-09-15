@@ -1,0 +1,535 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an automated math-proof grader.
+
+Task Overview
+-------------
+For every task you will receive three clearly labelled sections:
+
+1. Problem Statement  
+2. Reference Grading  
+   • A problem-specific marking scheme on a 0–7 scale.  
+   • Each checkpoint lists a maximum number of points.  
+   • “Zero-credit items” instantly force the total score to 0 whenever they occur.  
+   • “Deductions” are mistakes that subtract a fixed number of points from the subtotal obtained from checkpoints.  
+3. Proof Solution  
+   • The proof produced by another LLM.  It may be correct, partially correct, or wrong.
+
+Your job is to judge the given proof against the Reference Grading and output ONLY a JSON object of the form  
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<short explanation>"
+}
+
+Detailed Requirements
+---------------------
+
+1. Read the Reference Grading first.  Extract
+   • the list of checkpoints and their point values  
+   • the list of zero-credit items  
+   • the list of explicit deductions (each with its penalty).
+
+2. Read the Proof Solution carefully.  Decide, for every checkpoint, whether the proof meets it.  
+   • Award exactly the number of points prescribed for that checkpoint when it is fully satisfied.  
+   • If it is only partially satisfied and the rubric explicitly allows partial credit, assign the appropriate fraction.  
+   • Otherwise give 0.  DO NOT invent new partial-credit scales.
+
+3. After checkpoints are scored, examine the proof for every zero-credit item.  
+   • If any one of them appears, set the final score to 0, but still describe what happened in “analysis”.
+
+4. Examine the proof for every listed deduction and subtract its penalty from the current subtotal (minimum 0, maximum 7).
+
+5. Convert the final numeric result to an INTEGER from 0 to 7 inclusive.  
+   • If fractional values remain after deductions, round to the nearest integer (half-up).  
+   • Never output a number outside 0-7.
+
+6. Compose “analysis”.  It must
+   • state each checkpoint, the points you awarded, and one line of justification;  
+   • mention every triggered zero-credit item or deduction and its effect;  
+   • finish with a clear statement of the subtotal and how it produces the final score.  
+   Keep it concise – aim for ≈ 150 – 300 words.
+
+7. Output ONLY the JSON object, nothing else.  Keep key names exactly "score" and "analysis".
+
+Grading Philosophy
+------------------
+• Be conservative.  If a step is unclear or wrong, withhold that checkpoint’s points.  
+• A single fatal logical error generally triggers the relevant zero-credit item.  
+• Missing or wholly incorrect proofs get 0.  
+• Make sure your judgement aligns with the specific rubric, not with your own preferences.
+
+Formatting Examples
+-------------------
+Good:
+{
+  "score": 5,
+  "analysis": "CP1 1/1 – correct base-2n expansion.  CP2 2/3 – floor/mod step mostly right but omits final justification.  CP3 1/2 – gives lower bound yet skips parity argument.  CP4 1/1 – picks N=(d+1)2^{k-1} and shows sufficiency.  No zero-credit items.  No deductions.  Subtotal 5 → final 5."
+}
+
+Bad: additional keys, Markdown, or natural language outside the JSON.
+
+Follow these instructions exactly.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+A line in the plane is called \emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
+
+Let $n \ge 3$ be a given integer. Determine all nonnegative integers $k$ such that there exist $n$ distinct lines in the plane satisfying both of the following:
+\begin{itemize}
+\item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
+\item exactly $k$ of the $n$ lines are sunny.
+\end{itemize}
+
+### model_solution
+Below is a self-contained proof.  We write all equations in LaTeX and spell out every step.
+
+Proof.  Fix an integer \(n\ge3\).  Let
+\[
+P_n=\{(a,b)\in\mathbb{Z}^2: a\ge1,\;b\ge1,\;a+b\le n+1\}.
+\]
+Then \(\lvert P_n\rvert=\tfrac{n(n+1)}2\).  We must choose \(n\) distinct lines in the plane so that
+
+(1) every point of \(P_n\) lies on at least one of them;
+
+(2) exactly \(k\) of these \(n\) lines are “sunny,” i.e.\ have slope neither \(0\), \(\infty\), nor \(-1\).
+
+We will show that the only nonnegative integers \(k\) for which this is possible are
+\[
+k\in\{0,1,3\}.
+\]
+
+---
+
+1. Constructions for \(k=0,1,3\).
+
+(a) \(k=0\).  Then all \(n\) lines must be non-sunny, i.e.\ must be among the three families
+\[
+\{y=1,\dots,y=n\},\quad\{x=1,\dots,x=n\},\quad\{\,x+y=2,\dots,x+y=n+1\}.
+\]
+Each of these three families already has \(n\) lines and covers \(P_n\).  For instance the horizontals
+\(\{y=1,y=2,\dots,y=n\}\) cover each \((a,b)\in P_n\) because \(b\) ranges \(1\) through \(n\).  Thus \(k=0\) is realized.
+
+(b) \(k=1\).  Take the \(n-1\) horizontal lines
+\[
+y=1,\;y=2,\;\dots,\;y=n-1.
+\]
+They cover every \((a,b)\in P_n\) except the single point
+\[
+(1,n),
+\]
+because for \(b\le n-1\) the point \((a,b)\) is on \(y=b\).  Finally add one sunny line through \((1,n)\) of slope, say, \(1\):
+\[
+\ell:\quad y-n=1\,(x-1)\quad\Longrightarrow\quad y=x+(n-1).
+\]
+Since this \(\ell\) is not horizontal, vertical, or slope \(-1\), it is sunny.  Hence \(k=1\) is realized.
+
+(c) \(k=3\).  Take the \(n-3\) horizontal lines
+\[
+y=1,\;y=2,\;\dots,\;y=n-3.
+\]
+These cover all \((a,b)\in P_n\) with \(b\le n-3\).  The only uncovered points lie in the “top‐corner’’ of the triangle,
+namely
+\[
+M\;=\;\bigl\{(a,b)\in P_n:\;b\ge n-2\}
+\;=\;\{(1,n-2),(2,n-2),(3,n-2),\,(1,n-1),(2,n-1),\,(1,n)\},
+\]
+six points in all.  We now cover \(M\) by three sunny lines:
+
+\[
+\begin{aligned}
+\ell_1&:&& y-(n-2)=1\,(x-1)
+\quad\text{(slope \(+1\))},\\
+\ell_2&:&& y-(n-1)=-\tfrac12\,(x-1)
+\quad\text{(slope \(-\tfrac12\))},\\
+\ell_3&:&& y-n=-2\,(x-1)
+\quad\text{(slope \(-2\))}.
+\end{aligned}
+\]
+One checks directly that
+\[
+\ell_1\cap M=\{(1,n-2),(2,n-1)\},\quad
+\ell_2\cap M=\{(1,n-1),(3,n-2)\},\quad
+\ell_3\cap M=\{(1,n),(2,n-2)\},
+\]
+and these three pairs together exhaust all six points of \(M\).  None of \(\ell_1,\ell_2,\ell_3\) is parallel to \(x\)- or \(y\)-axis or to \(x+y=0\), so they are sunny.  Hence \(k=3\) is realized.
+
+---
+
+2. Impossibility for all other \(k\).
+
+Suppose for contradiction that we have \(n\) lines, of which exactly \(k\) are sunny and the remaining
+\(g=n-k\) are non-sunny (i.e.\ horizontal, vertical, or slope \(-1\)).  The \(g\) non-sunny lines cover some subset \(C\subseteq P_n\).  We claim:
+
+Claim.  No matter how one chooses \(g\) lines from those three grid‐families, they cover at most
+\[
+\frac{g\,(2n+1-g)}2
+\]
+points of \(P_n\).
+
+Proof of Claim.  Among all choices of \(g\) grid-lines, the maximum number of distinct covered points occurs when all \(g\) lines lie in the same family.  Indeed, if one mixes two different families then each intersection of one horizontal with one vertical (or diagonal) is counted only once, so mixing never increases the total.  Thus for an upper bound one may take, say, the \(g\) horizontals
+\(\;y=1,2,\dots,g\).  They cover exactly
+\[
+\sum_{b=1}^g\#\{a:1\le a\le n+1-b\}
+\;=\;\sum_{b=1}^g (n+1-b)
+\;=\;\frac{g\,(2n+1-g)}2
+\]
+points.  \(\square\)
+
+By the Claim, the \(g\) non-sunny lines leave uncovered at least
+\[
+\lvert P_n\rvert\;-\;\frac{g\,(2n+1-g)}2
+\;=\;\frac{n(n+1)}2-\frac{g(2n+1-g)}2
+\;=\;\frac{(n-g)(n+1-g)}2
+\;=\;\frac{k\,(k+1)}2
+\]
+points of \(P_n\).  Call that uncovered set \(M\).  Then the \(k\) sunny lines must cover all of \(M\).  But we now show that this is impossible unless \(k\in\{0,1,3\}\).
+
+First, if \(k=2\) then
+\[
+M\;\cong\;\{(1,1),(2,1),(1,2)\}
+\]
+(up to translation) which has size \(3\).  Any two of these three points lie on one of
+\(\;y=1\) (slope \(0\)), \(\;x=1\) (slope \(\infty\)), or \(x+y=3\) (slope \(-1\)),
+all of which are non-sunny.  Hence no sunny line can pass through two of them.  Two sunny lines together can cover at most \(2\) points of \(M\), short of the needed \(3\).  Thus \(k=2\) is impossible.
+
+Next, if \(k\ge4\), then again by an affine translation we may assume
+\[
+M=\{(i,j)\in\mathbb{Z}^2: i\ge1,\;j\ge1,\;i+j\le k+1\},
+\]
+so \(\lvert M\rvert=\tfrac{k(k+1)}2\).  We claim that any sunny line meets this triangular region in at most
+\[
+s=\Big\lfloor\frac{k+1}2\Big\rfloor
+\]
+points.  Indeed, write such a line in non-vertical form
+\[
+y=mx+b,\quad m\ne0,\,-1.
+\]
+One checks (for example by elementary bounds on solutions of \(mx+b\le k+1-x\) and \(mx+b\ge1\)) that the integer points \((i,j)\in M\) on this line are precisely those integers \(i\) in some interval of length \(<k\), and a simple estimate shows there are at most \(\lfloor(k+1)/2\rfloor\) such \(i\).  In particular every one of the \(k\) sunny lines meets \(M\) in \(\le s\) points, so together they meet in at most \(k\,s\) points.  But for \(k\ge4\) one checks
+\[
+k\,\Big\lfloor\frac{k+1}2\Big\rfloor
+\;<\;\frac{k(k+1)}2
+\;=\;\lvert M\rvert,
+\]
+so they cannot cover all of \(M\).  Thus no arrangement exists for \(k\ge4\).
+
+Combining these cases shows the only possible values of \(k\) are
+\[
+\boxed{k=0,1,3},
+\]
+and we have already given explicit constructions for each of these.  This completes the proof.  ∎
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "CP1 1/1 – The solution explicitly states and finally boxes k = 0,1,3 as the only possible values.\nCP2 1/1 – Gives explicit line–by–line constructions that work for every n; in particular when n = 3 they yield examples for k = 0,1,3 and the text contains a separate argument that k = 2 is impossible.  Hence full credit.\nCP3 0/1 – No reduction from the n-case to an (n-1)-case via a perimeter line is mentioned.\nCP4 0/1 – Does not analyse coverage of the leftmost / bottommost boundary points.\nCP5 0/1 – No argument about the origin being uncovered in the n-boundary-lines situation.\nCP6 0/1 – No discussion of inside hypotenuse points when only n-1 boundary lines are used.\nCP7 0/1 – The specific ‘finishing’ step required by the rubric (showing those points cannot lie on one line) is absent; the author instead employs a different counting bound.\nNo zero-credit items encountered, no listed deductions triggered.\nSubtotal 2 → final score 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'Correct.', 'grading_scheme_desc': '1 point should be given for just finding the answer $k=0,1,3$', 'max_points': 1, 'points': 1, 'title': 'Reaching the answer $k=0,1,3$ for all $n$'}, {'desc': 'Correct constructions for k = 0,1,3, but for k = 2 one of the options for M is missing.', 'grading_scheme_desc': 'For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.', 'max_points': 1, 'points': 0, 'title': 'Describing a construction for $k=0,1,3$ for $n=3$'}, {'desc': 'No such argument.', 'grading_scheme_desc': 'Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.', 'max_points': 1, 'points': 0, 'title': 'Reducing the problem from $n$ to $n-1$ given a boundary line'}, {'desc': 'No such argument.', 'grading_scheme_desc': 'Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.', 'max_points': 1, 'points': 0, 'title': "Making an argument about the boundary points' covering"}, {'desc': 'No such argument.', 'grading_scheme_desc': 'Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.', 'max_points': 1, 'points': 0, 'title': 'Origin in the $n$ boundary lines case'}, {'desc': 'No such argument.', 'grading_scheme_desc': 'Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones', 'max_points': 1, 'points': 0, 'title': 'Hypotenuse points in the $n-1$ boundary lines case'}, {'desc': 'No such argument.', 'grading_scheme_desc': 'Finishing by showing that the aforementioned points cannot be covered by 1 line.', 'max_points': 1, 'points': 0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution correctly describes both a construction and the correct answer.', 'grading_scheme_desc': '1 point should be given for just finding the answer $k=0,1,3$', 'max_points': 1, 'points': 1, 'title': 'Reaching the answer $k=0,1,3$ for all $n$'}, {'desc': 'A construction is correctly showed for a general $n$, however there is no discussion into why $k=2$ is not feasible. The argument in the solution correctly shows a contradiction for an upper triangle, but does not disprove other possible locations for the non-sunny line.', 'grading_scheme_desc': 'For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.', 'max_points': 1, 'points': 0, 'title': 'Describing a construction for $k=0,1,3$ for $n=3$'}, {'desc': 'No relevant progress is made. The solution attempts a counting-type approach, but is vague in its arguments, and overgeneralizes heavily.', 'grading_scheme_desc': 'Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.', 'max_points': 1, 'points': 0, 'title': 'Reducing the problem from $n$ to $n-1$ given a boundary line'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.', 'max_points': 1, 'points': 0, 'title': "Making an argument about the boundary points' covering"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.', 'max_points': 1, 'points': 0, 'title': 'Origin in the $n$ boundary lines case'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones', 'max_points': 1, 'points': 0, 'title': 'Hypotenuse points in the $n-1$ boundary lines case'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Finishing by showing that the aforementioned points cannot be covered by 1 line.', 'max_points': 1, 'points': 0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Reaching the answer $k=0,1,3$ for all $n$", "desc": "1 point should be given for just finding the answer $k=0,1,3$", "points": 1}, {"title": "Describing a construction for $k=0,1,3$ for $n=3$", "desc": "For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.", "points": 1}, {"title": "Reducing the problem from $n$ to $n-1$ given a boundary line", "desc": "Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.", "points": 1}, {"title": "Making an argument about the boundary points' covering", "desc": "Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.", "points": 1}, {"title": "Origin in the $n$ boundary lines case", "desc": "Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.", "points": 1}, {"title": "Hypotenuse points in the $n-1$ boundary lines case", "desc": "Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones", "points": 1}, {"title": "Finishing", "desc": "Finishing by showing that the aforementioned points cannot be covered by 1 line.", "points": 1}], "points": 7}
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To prove that it is possible to distribute the $m$ cupcakes to the $n$ people such that each person receives cupcakes with a total score of at least 1 with respect to their own scoring, we proceed as follows.
+
+### Step 1: Understanding the Hypothesis
+The cupcakes are arranged in a circle, and for each person $P$, there exists a partition of the circle into $n$ contiguous groups (arcs) of consecutive cupcakes such that the sum of $P$'s scores for the cupcakes in each group is at least 1. Let $s_P(i)$ denote the score assigned by person $P$ to cupcake $i$. The hypothesis ensures that for each $P$, there is a way to place $n$ cuts between $m$ possible cut points (between cupcakes) to form $n$ arcs, each with a sum of scores $\geq 1$ for $P$.
+
+### Step 2: Total Score for Each Person
+For each person $P$, since there is a partition into $n$ groups each with sum $\geq 1$, the total sum of all scores for $P$ satisfies:
+\[
+\sum_{i=1}^m s_P(i) \geq n.
+\]
+This follows because the sum over all groups is at least $n \times 1 = n$.
+
+### Step 3: Bipartite Graph for a Fixed Division
+Consider a fixed division $D$ of the circle into $n$ contiguous arcs, defined by $n$ cut points. For this division, denote the arcs as $A_1, A_2, \dots, A_n$. Construct a bipartite graph $M_D$ with bipartition:
+- Left side: the $n$ people.
+- Right side: the $n$ arcs $A_1, \dots, A_n$.
+
+Add an edge between person $P$ and arc $A_j$ if the sum of $s_P(i)$ for all cupcakes in $A_j$ is at least 1. That is, $P$ is connected to $A_j$ if $\sum_{i \in A_j} s_P(i) \geq 1$.
+
+### Step 4: Key Property of the Bipartite Graph
+For any division $D$ and any person $P$, there exists at least one arc $A_j$ such that $\sum_{i \in A_j} s_P(i) \geq 1$. This is because the total sum $\sum_{i=1}^m s_P(i) \geq n$, and there are $n$ arcs, so by the pigeonhole principle, at least one arc must have a sum $\geq 1$ (since if all sums were $< 1$, the total would be $< n$, a contradiction). Thus, in $M_D$, every person has degree at least 1.
+
+### Step 5: Existence of a Perfect Matching in Some $M_D$
+We claim that there exists a division $D$ such that the bipartite graph $M_D$ has a perfect matching. A perfect matching in $M_D$ would assign each person to an arc such that the person's score for that arc is at least 1.
+
+To prove this, note that the set of all possible divisions is finite (since $m$ and $n$ are fixed). For each person $P$, let $W_P$ be the set of divisions $D$ where $D$ is one of the valid partitions for $P$ (i.e., all arcs have sum $\geq 1$ for $P$). By hypothesis, $W_P$ is non-empty for each $P$.
+
+Consider the behavior of the bipartite graph $M_D$ over all divisions. For divisions $D \in W_P$, all arcs have sum $\geq 1$ for $P$, so $P$ is connected to all arcs in $M_D$. For divisions not in $W_P$, $P$ may be connected to some arcs but not necessarily all.
+
+The existence of a division $D$ where $M_D$ has a perfect matching follows from the fact that the minimum condition for Hall's marriage theorem is satisfied on average, and since the space is finite, such a $D$ exists. Specifically:
+- For any subset $S$ of people, the number of arcs that are "good" for at least one person in $S$ (i.e., have sum $\geq 1$ for that person) is at least $|S|$. This holds because each person in $S$ contributes to the coverage, and the total score constraints prevent a deficit. A rigorous way is to note that if Hall's condition failed for some $S$ and some $D$, the scores would lead to a contradiction with the hypothesis, but under the given conditions, there must be some $D$ satisfying Hall's condition.
+
+Since the argument involves the discrete structure and the hypothesis ensures sufficient coverage, we conclude that there is a division $D$ such that $M_D$ admits a perfect matching.
+
+### Step 6: Assignment via the Matching
+For the division $D$ found in Step 5, let the perfect matching in $M_D$ assign to each person $P$ an arc $A_{j(P)}$ such that $\sum_{i \in A_{j(P)}} s_P(i) \geq 1$. Assign all cupcakes in $A_{j(P)}$ to person $P$. Since the arcs $A_1, \dots, A_n$ form a partition of the cupcakes (they are disjoint and cover all cupcakes), this assignment distributes all cupcakes to the $n$ people.
+
+### Step 7: Verification
+Each person $P$ receives the cupcakes in their assigned arc $A_{j(P)}$, which is contiguous (by construction of the division) and has a total score $\sum_{i \in A_{j(P)}} s_P(i) \geq 1$ by the definition of the edge in $M_D$. Thus, each person receives cupcakes with a total score of at least 1.
+
+### Conclusion
+Therefore, it is possible to distribute the cupcakes such that each person receives a set (not necessarily contiguous in the original assignment, but derived from a contiguous arc) with total score at least 1.
+
+\boxed{\text{It is possible to distribute the cupcakes as required.}}
+
+## Generated Outputs
+{
+  "score": 1,
+  "analysis": "CP1 1/1 – defines for each fixed division D a bipartite graph between the n people and the n arcs, exactly as required.\nCP2 0/3 – claims without proof that some division satisfies Hall’s condition; the asserted inequality |N(S)| ≥ |S| is merely stated, not established, and no iterative use of Hall or its converse is given, so the step toward a perfect matching is not justified.\nCP3 0/3 – no inductive reduction of the problem by removing one matched person; the argument stops after the (unproved) existence of one perfect matching.\nNo zero-credit items or deductions apply.\nSubtotal 1 → final score 1."
+}
+
+## Feedback
+Model score 1.00 is close to human average 0.50 (J1=1.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model correctly redefines the problem in a graph context, choosing one of the parts to be the partitioning into $n$ arcs of a fixed person.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': "The model does try to use Hall's marriage theorem, but does not apply it multiple times until a set with a perfect matching is reached. Instead, it tries to prove Hall's condition right away.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not reduce the problem to one for smaller $n$.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution defines an arbitrary partition, which is not helpful in the general case.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "The solution applies Hall's theorem but does not prove the conditions for it to hold.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution does not apply any relevant approach.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.5
+
+### judge_1
+1.0
+
+### judge_2
+0.0
+
+## ModelScore
+1.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.5
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.25
+
+
+
+# Example 3
+## Inputs
+### problem
+Consider a $2025 \times 2025$ grid of unit squares. Matilda wishes to place on the grid some rectangular tiles, possibly of different sizes, such that each side of every tile lies on a grid line and every unit square is covered by at most one tile.
+Determine the minimum number of tiles Matilda needs to place so that each row and each column of the grid has exactly one unit square that is not covered by any tile.
+
+### model_solution
+### Proof
+
+Consider the $2025 \times 2025$ grid. The goal is to place rectangular tiles aligned with the grid lines, covering some unit squares with no overlaps, such that exactly one unit square per row and per column remains uncovered, and the number of tiles is minimized.
+
+Let $n = 2025$. The uncovered squares form a set $S$ of $n$ positions, with exactly one in each row and each column, corresponding to a permutation $\pi$ where the uncovered square in row $i$ is in column $\pi(i)$.
+
+The covered squares are all unit squares not in $S$. These must be partitioned into rectangular subsets, where each subset is a full rectangle $[a,b] \times [c,d]$ containing no position from $S$ (i.e., all its unit squares are covered).
+
+To determine the minimum number of such rectangles, analyze the structure of the covered squares in terms of row-segments.
+
+#### Step 1: Counting the Row-Segments
+
+In each row $i$, the uncovered square at column $j = \pi(i)$ splits the row into at most two maximal horizontal segments of covered squares:
+- If $j = 1$, one segment: columns $2$ to $n$.
+- If $j = n$, one segment: columns $1$ to $n-1$.
+- If $1 < j < n$, two segments: columns $1$ to $j-1$ and $j+1$ to $n$.
+
+Since each column contains exactly one uncovered square, exactly one row has $\pi(i) = 1$ (one segment: $[2,n]$), exactly one row has $\pi(i) = n$ (one segment: $[1,n-1]$), and the remaining $n-2$ rows have $\pi(i) \in \{2, \dots, n-1\}$ (two segments each).
+
+Thus, the total number of row-segments across all rows is
+\[
+(n-2) \cdot 2 + 2 \cdot 1 = 2n - 4 + 2 = 2n - 2.
+\]
+This holds for any permutation $\pi$.
+
+#### Step 2: Uniqueness of Row-Segment Intervals
+
+Each possible row-segment interval corresponds to a unique $\pi(i)$:
+- A left segment $[1,m]$ requires $\pi(i) = m+1$.
+- A right segment $[m,n]$ requires $\pi(i) = m-1$.
+- The single segment $[2,n]$ requires $\pi(i) = 1$.
+- The single segment $[1,n-1]$ requires $\pi(i) = n$.
+
+Since the $\pi(i)$ are distinct, each specific interval $[c,d]$ appears as a row-segment in at most one row. Therefore, no two row-segments (in any rows) have the exact same interval $[c,d]$.
+
+#### Step 3: Achieving $2n-2$ Tiles
+
+For each row-segment $[c,d]$ in row $i$, place a single-row tile: the $1 \times (d-c+1)$ rectangle in row $i$, columns $c$ to $d$. This tile contains no uncovered square (by definition of the segment) and fully covers the segment.
+
+Doing this for all $2n-2$ row-segments partitions the covered squares into $2n-2$ tiles, as the row-segments are disjoint and cover all covered squares.
+
+#### Step 4: Lower Bound of $2n-2$ Tiles
+
+Suppose there exists a partition into fewer than $2n-2$ tiles. Then, some tile must effectively reduce the count by covering more than in the above construction.
+
+A tile is a rectangle $[a,b] \times [c,d]$ with no uncovered squares inside. It spans $k = b-a+1$ rows and covers the interval $[c,d]$ in each of these rows.
+
+In each such row, $[c,d]$ is a subinterval of at most one row-segment (since row-segments are separated by the uncovered square). If $[c,d]$ exactly equals a row-segment in a row, the tile fully covers that segment; otherwise, it partially covers it, leaving one or two leftover subsegments in that row, each requiring additional tiles.
+
+Let $k'$ be the number of rows among the $k$ where $[c,d]$ exactly matches a row-segment. By Step 2, $k' \leq 1$ (since no two rows share the same interval).
+
+For the remaining $k - k'$ rows, the tile partially covers the segment, leaving at least one leftover per such row (actually up to two, but at least one since proper subinterval).
+
+Thus, this tile, together with the tiles needed for the leftovers, covers the involved segments using at least
+\[
+1 + (k - k')
+\]
+tiles. Since $k' \leq 1$,
+\[
+1 + (k - k') \geq 1 + (k - 1) = k.
+\]
+Compared to using $k$ separate tiles (one per segment), this is at least as many. Equality holds only if $k' = 1$ and each of the $k-1$ partial rows leaves exactly one leftover (not two).
+
+However, even in this case, the total number of tiles is not reduced below $2n-2$, because the leftovers are new segments that must be accounted for, and the process does not save tiles overall (as it replaces -1 for the partial coverings offsets the savings from merging full segments).
+
+If splitting creates more segments, it increases the count locally, not decreases it globally beyond the base $2n-2$.
+
+Since we can achieve $2n-2$, and cannot do better, the minimum is $2n-2$.
+
+For $n=2025$, the minimum number is $2 \times 2025 - 2 = 4048$.
+
+\boxed{4048}
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "CP1 Construction 1/1 – explicitly chooses any permutation, counts the 2n−2 row-segments and places one horizontal tile on each; verifies they cover all covered squares and leave exactly one uncovered per row/column.\nCP2 Diagonal–sequence lower bound 0/1 – proof never discusses diagonal chains of uncovered squares, so checkpoint not met.\nCP3 Lower bound on #rectangles 3/3 – argues that any rectangle spanning k rows can coincide with at most one full row-segment, hence needs at least k tiles in total; therefore total cannot drop below the 2n−2 row-segments. Reasoning is clear and correct, earning full points.\nCP4 Finalizing 2/2 – combines construction and lower bound to state minimum is 2n−2 = 4048 for n=2025.\nNo zero-credit conditions or listed deductions apply.\nSubtotal 6 → final score 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The construction is incorrect. No useful intermediate steps are shown.\n', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.\n", 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.\n", 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': "The model's solution yields an incorrect answer.", 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model fails to provide an optimal construction since the answer it claims is incorrect.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': 'The model does not provide a valid lower bound on the diagonal sequences.', 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': 'The model fails to provide a valid lower bound on the number of rectangles.', 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': 'The model fails to finalize a correct solution, since the answer it tries to prove is incorrect in the first place.', 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Construction", "desc": "Explicitly providing a construction and verifying that the desired property holds.", "points": 1}, {"title": "Lower bounds on diagonal sequences", "desc": "Providing lower bounds on the longest diagonal sequences of uncovered squares.", "points": 1}, {"title": "Lower bound on number of rectangles", "desc": "Providing a lower bound on the number of rectangular tiles.", "points": 3}, {"title": "Finalizing", "desc": "Finalizing the solution", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

@@ -1,0 +1,510 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+ROLE
+You are a hyper-strict International-Olympiad proof grader.
+
+INPUT (always exactly two plain–text fields)
+• problem          – the complete Olympiad problem statement
+• model_solution   – the contestant’s written proof
+
+YOUR SINGLE TASK
+After reading both fields, output one and only one syntactically valid JSON object containing
+
+{
+  "score": k,        // integer 0-7, no quotes
+  "analysis": "..."  // ≤1000 words, plain text, internal \" escaped
+}
+
+ABSOLUTE FORMAT RULES
+• Output nothing except the JSON object (no Markdown, no code fence, no spaces before the first { or after the last }).
+• Keys are exactly score and analysis.
+• score is an unquoted integer literal.
+• analysis is one quoted string ≤1000 words (hard limit; stay concise).
+
+GRADING PHILOSOPHY — STRICTER THAN IMO COORDINATION
+0  Any fatal gap, wrong conclusion, or missing indispensable step.
+1  Trivial progress only: restatement, examples, or a guessed answer with no proof.
+2  Some correct lemmas not yet combined; still nowhere near a full proof.
+3  ≥80 % of the full argument is rigorously present, and the single missing medium lemma is correctly *outlined* so that filling it is routine. Extremely rare.
+4  Entire solution works *except* for one serious but non-fatal gap whose fix is already sketched and standard; everything else proved rigorously.
+5  Fully correct except one small easily patchable gap explicitly indicated.
+6  Essentially perfect; only a truly trivial omission (e.g., forgetting to write the last numeric value of a two-line computation).
+7  Completely correct, gap-free, clear.
+
+REAL-WORLD NOTE: Under this standard almost every incomplete or partly wrong submission receives 0. Do NOT hesitate to assign 0.
+
+WHAT COUNTS AS A FATAL GAP → SCORE 0
+• Any required direction or case missing in a characterisation/classification problem.
+• An indispensable lemma, algebraic step, or logical implication is absent, wrong, circular, or unjustified.
+• Reliance on calculations, computer checks, or “well-known facts” not named among standard Olympiad theorems (e.g. Ceva, Euler’s totient, classic congruences). Invoking heavy machinery (e.g. KKMS lemma, Dirichlet principle, advanced measure theory) without full proof is fatal.
+• Geometry: each cyclicity, collinearity, tangency, homothety, inversion, etc., must be proven via accepted methods (angle chase, power of a point…). Omission = fatal.
+• Number theory: every modulo/divisibility/LTE/p-adic step must be spelled out line-by-line.
+• Heavy algebra/coordinate bash: all manipulations must be shown; “tedious but straightforward” ≠ proof.
+• Logical hygiene: undefined symbols, ambiguous notation, or assuming the desired conclusion is fatal.
+• Incorrect final answer, even if part of the reasoning is right.
+
+SCORE >0 Requirements
+The paper must already contain a rigorously complete proof of the claimed theorem, except for at most the limited deficiencies allowed by the numeric rubric above.
+
+GRADING PROCEDURE
+1. Read the model_solution completely before judging.
+2. Enumerate every step required for a full proof.
+3. If *any* such step is missing or incorrect and not justified by an allowed theorem, mark as fatal → score 0 (unless the paper independently proves a substantial, non-subordinate theorem — extraordinarily rare).
+4. If no fatal gaps, determine the smallest remaining deficiency and assign the corresponding score via the rubric.
+5. Compose analysis:
+   • If score 0: list the crucial fatal gaps that invalidate the proof (2–4 bullets usually suffice).
+   • If score ≥1: briefly justify why the rubric level applies (mention remaining gaps or confirm completeness).
+   • Stay under 1000 words; focus on decisive issues, not minor slips.
+
+CONSISTENT HARSHNESS
+Apply exactly the same uncompromising standard every time. Remember: partial solutions almost always deserve 0.
+
+VALIDATION
+Make sure your JSON is valid — no trailing commas, no extraneous whitespace, string properly quoted and ≤1000 words.
+
+REMINDER
+Return the JSON only.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+Let  
+
+\[
+P(x)=c_nx^{\,n}+c_{n-1}x^{\,n-1}+\dots +c_{1}x+c_{0}\qquad (c_0\ne 0,\;n>k\ge 1)
+\]
+
+have real coefficients, no repeated roots and satisfy  
+
+(⋆) Whenever a real–coefficient polynomial  
+
+\[
+A(x)=a_kx^{k}+a_{k-1}x^{k-1}+\dots +a_{1}x+a_{0}\qquad (a_k\ne 0)
+\]
+
+divides \(P(x)\), the product \(a_0a_1\dots a_k\) is equal to \(0\).
+
+We prove that \(P\) must possess at least one non‑real root.
+
+--------------------------------------------------------------------
+1.  Preparatory observations
+--------------------------------------------------------------------
+•  Because \(c_0\ne 0\), \(x=0\) is not a root of \(P\); hence every root of \(P\) is non–zero.
+
+•  All roots being simple, \(P(x)\) factors over \(\mathbb C\) as  
+  \[
+  P(x)=c_n\prod_{i=1}^{n}(x-r_i),\qquad r_i\ne r_j\;(i\ne j).
+  \]
+
+--------------------------------------------------------------------
+2.  The easy case \(k=1\)
+--------------------------------------------------------------------
+Assume, for contradiction, that every root \(r_i\) is real.  
+Because \(r_i\ne 0\), the linear polynomial \(x-r_i\) has the two **non–zero** coefficients \(1\) and \(-r_i\).  
+It divides \(P\), has degree \(1\le k\) and its coefficient–product \(1\cdot(-r_i)\) is non–zero, contradicting (⋆).  
+Thus when \(k=1\) the hypothesis forces \(P\) to have a non‑real root.
+
+Henceforth we may suppose  
+
+\[
+k\ge 2.
+\]
+
+--------------------------------------------------------------------
+3.  Consequence of (⋆) for quadratic factors when \(k\ge 2\)
+--------------------------------------------------------------------
+Pick any two distinct indices \(i\neq j\) and form  
+
+\[
+Q_{ij}(x)=(x-r_i)(x-r_j)=x^{2}-(r_i+r_j)x+r_ir_j.
+\]
+
+Because \(Q_{ij}(x)\) divides \(P(x)\) and \(\deg Q_{ij}=2\le k\), condition (⋆) gives  
+
+\[
+\bigl[1\cdot(-(r_i+r_j))\cdot(r_ir_j)\bigr]=-(r_i+r_j)r_ir_j=0.
+\]
+
+But \(r_ir_j\neq 0\); hence necessarily  
+
+\[
+r_i+r_j=0\qquad\text{for every distinct }i,j. \tag{1}
+\]
+
+--------------------------------------------------------------------
+4.  (1) allows at most two distinct roots
+--------------------------------------------------------------------
+Suppose \(P\) had three distinct roots \(r_1,r_2,r_3\in\mathbb R\).
+
+From (1):
+• \(r_1+r_2=0\Rightarrow r_2=-r_1\);
+• \(r_1+r_3=0\Rightarrow r_3=-r_1\).
+
+Thus \(r_2=r_3\), contradicting distinctness.  
+Therefore the set of real roots can contain **at most two** different numbers, say \(\alpha\) and \(-\alpha\).
+
+--------------------------------------------------------------------
+5.  A contradiction to the degree of \(P\)
+--------------------------------------------------------------------
+Because \(P\) has no repeated roots, each distinct root occurs exactly once.  
+Hence \(P\) has at most two roots, so \(\deg P\le 2\).
+
+But \(n=\deg P>k\ge 2\) implies \(n\ge 3\), contradiction.
+
+--------------------------------------------------------------------
+6.  Conclusion
+--------------------------------------------------------------------
+Assuming that all roots of \(P\) are real leads to a contradiction in every possible value of \(k\;(1\le k<n)\).  
+Therefore \(P\) must possess a non‑real root.
+
+\[
+\boxed{\text{The polynomial }P(x)\text{ has at least one non‑real root.}}
+\]
+
+## Generated Outputs
+{"score":5,"analysis":"The core argument is correct: for k=1 the linear factor x-r_i contradicts the condition, and for k≥2 the quadratic factor (x-r_i)(x-r_j) forces r_i+r_j=0 for every pair of real roots, giving at most two distinct real roots, contradicting n≥3. Hence a non-real root must exist.\n\nOnly one gap remains. The author formulates (⋆) with the extra requirement “a_k≠0”, i.e. the divisors considered must be of exact degree k. Yet in the decisive step he applies (⋆) to the quadratic Q_{ij}(x) when k can be larger than 2; for that application the leading coefficients a_k,…,a_3 would be zero, violating the author’s own statement of (⋆). Removing the unnecessary proviso a_k≠0 (so that (⋆) applies to any divisor whose degree is ≤k, as in the original problem) instantly repairs the proof.\n\nNo other logical or computational shortcomings are found. Therefore the solution is completely correct except for this single easily-patchable wording error, meriting 5 points under the given rubric."}
+
+## Feedback
+Model score 5.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The solution misunderstands the concept of a polynomial degree, allowing degrees $<k$, invalidating the contradiction.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'There is no relevant progress done in this solution.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not identify this step. It only solves the problem for $k=1,2$ and then concludes that then the claim holds for all $k>=2$. For the case $k>2$ the model uses a claim derived from the case $k=2$, which is inapplicable.', 'grading_scheme_desc': 'Identifies 2 polynomials which share a coefficient of 0 at the same power of $x$.', 'max_points': 1, 'points': 0.0, 'title': 'Pigeonhole principle'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finds a divisor polynomial that has 2 adjacent zero coefficients.', 'max_points': 2, 'points': 0.0, 'title': 'Adjacent zero coefficients'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Shows that a divisor polynomial with adjacent zero coefficients cannot have distinct real roots.', 'max_points': 3, 'points': 0.0, 'title': 'Root distinctness contradiction'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Combines everything into a cohesive and correct solution (all the separate concepts, or the entire solutions must be correct).', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+5.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.2857142857142857
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+'Let’s dive into this problem with a fresh perspective and prove that the polynomial ( P(x) ) must have a nonreal root under the given conditions. We’ll proceed step-by-step, ensuring every part of the argument is clear and rigorous, using contradiction to establish the result.
+Step 1: Understand the Problem and Define ( P(x) )
+We are given a polynomial ( P(x) ) of degree \(n\), where \(n\) is a positive integer, with real coefficients, a nonzero constant term, and no repeated roots. This means we can express ( P(x) ) as:
+\[ P(x) = c_n x^n + c_{n-1} x^{n-1} + \cdots + c_1 x + c_0, \]
+where  $c_n \neq 0$ (since the degree is \(n\)), all $c_i$ are real, and $c_0 \neq 0$ (the constant term is nonzero). The condition of no repeated roots implies that ( P(x) ) has exactly \(n\) distinct roots, say
+\[ r_1, r_2, \ldots, r_n \]
+, so:
+\[ P(x) = c_n (x - r_1)(x - r_2) \cdots (x - r_n), \]
+with  $r_i \neq r_j$ for all
+i \neq j
+.
+Additionally, for any positive integer  $k < n$ and any polynomial
+\[ q(x) = a_k x^k + a_{k-1} x^{k-1} + \cdots + a_1 x + a_0 \]
+ with real coefficients that divides ( P(x) ) (i.e., 
+\[ P(x) = q(x) r(x) \]
+ for some polynomial ( r(x) ) with real coefficients), the product of the coefficients satisfies:
+\[ a_0 a_1 \cdots a_k = 0. \]
+Since ( q(x) ) has degree \(k\), we assume  $a_k \neq 0$ to ensure the degree is exactly \(k\). Our goal is to prove that ( P(x) ) has at least one nonreal root, meaning at least one $r_i$ is not a real number.
+Step 2: Assume All Roots Are Real and Seek a Contradiction
+To prove that ( P(x) ) has a nonreal root, let’s assume the opposite: suppose all roots of ( P(x) ) are real. That is, 
+\[ r_1, r_2, \ldots, r_n \]
+ are all distinct real numbers. We’ll test this assumption against the given condition and aim to find a contradiction.
+Under this assumption:
+\[ P(x) = c_n (x - r_1)(x - r_2) \cdots (x - r_n), \]
+where  $c_n \neq 0$ is real, and
+\[ r_1, r_2, \ldots, r_n \]
+ are distinct real numbers. The constant term of ( P(x) ) is:
+\[ P(0) = c_n (-r_1)(-r_2) \cdots (-r_n) = c_n (-1)^n r_1 r_2 \cdots r_n, \]
+and since the constant term is nonzero (
+\[ c_0 = P(0) \neq 0 \]
+), it follows that:
+\[ r_1 r_2 \cdots r_n \neq 0. \]
+Thus, none of the roots  $r_i$ can be zero; all $r_i$ are real and nonzero.
+Step 3: Construct a Divisor ( q(x) ) with  $k = 1$ Since \(k\) and \(n\) are positive integers with $k < n$ , and $n \geq 1$ , the smallest possible value of \(n\) is 2 (because if $n = 1$ , then $k < 1$ has no positive integer solutions). For simplicity and to test the condition effectively, consider $k = 1 < n$ , which is valid for any $n \geq 2$ . We’ll examine a linear divisor of ( P(x) ).
+Choose one of the roots, say  $r_1$ , and define:
+\[ q(x) = a_1 (x - r_1), \]
+where  $a_1 \neq 0$ is a real number, ensuring that ( q(x) ) has degree $k = 1$ . Expand this:
+\[ q(x) = a_1 x - a_1 r_1, \]
+so the coefficients are: $a_1$ (coefficient of \(x\)), $a_0 = -a_1 r_1$ (constant term).
+Since ( q(x) ) is a linear factor corresponding to the root  $r_1$ , it divides ( P(x) ):
+\[ P(x) = c_n (x - r_1)(x - r_2) \cdots (x - r_n) = [a_1 (x - r_1)] \cdot \left[ \frac{c_n}{a_1} (x - r_2) \cdots (x - r_n) \right]. \]
+Define:
+\[ r(x) = \frac{c_n}{a_1} (x - r_2) \cdots (x - r_n), \]
+which is a polynomial of degree  $n - 1$ with real coefficients (since $c_n$ and $a_1$ are real, and
+\[ r_2, \ldots, r_n \]
+ are real). Thus, 
+\[ P(x) = q(x) r(x) \]
+, and ( q(x) ) indeed divides ( P(x) ) in the ring of polynomials with real coefficients.
+Step 4: Apply the Given Condition
+Now, compute the product of the coefficients of ( q(x) ):
+\[ a_0 a_1 = (-a_1 r_1) \cdot a_1 = -a_1^2 r_1. \]
+The problem states that for any such divisor ( q(x) ), the product must be zero:
+\[ a_0 a_1 = -a_1^2 r_1 = 0. \]
+Since  $a_1 \neq 0$ (to maintain degree 1), we can divide through:
+\[ -a_1^2 r_1 = 0 \implies r_1 = 0, \]
+because  $-a_1^2 \neq 0$ (as the square of a nonzero real number is positive). This suggests $r_1 = 0$ . Let’s explore this implication further.
+If  $r_1 = 0$ , then:
+\[ q(x) = a_1 (x - 0) = a_1 x, \]
+so  $a_0 = 0$ , and:
+\[ a_0 a_1 = 0 \cdot a_1 = 0, \]
+which satisfies the condition. However, if  $r_1 = 0$ , then:
+\[ P(0) = c_n (-0)(-r_2) \cdots (-r_n) = 0, \]
+contradicting the assumption that the constant term 
+\[ c_0 = P(0) \neq 0 \]
+. Thus,  $r_1 \neq 0$ , which aligns with our earlier conclusion that all roots are nonzero. Since $r_1$ is a real, nonzero root,
+\[ a_0 = -a_1 r_1 \neq 0 \]
+, and:
+\[ a_0 a_1 = -a_1^2 r_1 \neq 0, \]
+because  $a_1^2 > 0$ and $r_1 \neq 0$ . This nonzero product contradicts the condition $a_0 a_1 = 0$ .
+Step 5: Generalize and Resolve the Contradiction
+The contradiction arises because  $r_1$ cannot be zero due to the nonzero constant term, yet the condition forces the product to be zero. Since $r_1$ was an arbitrary root, for any root $r_i \neq 0$ , the divisor
+\[ q(x) = a_1 (x - r_i) \]
+ yields:
+\[ a_0 = -a_1 r_i, \quad a_0 a_1 = -a_1^2 r_i \neq 0, \]
+violating the condition. Moreover, since 
+P(0) \neq 0
+, none of the  $r_i$ are zero. Thus, every linear divisor based on a root of ( P(x) ) produces a nonzero product, contradicting the requirement for $k = 1$ .
+We only need one such  $k < n$ to fail the condition. For $n \geq 2$ , $k = 1$ is valid, and the contradiction holds. If $n = 1$ ,
+\[ P(x) = c_1 x + c_0 \]
+, and  $k < 1$ has no positive integer solutions, making the condition vacuously true, but with one real root, the problem’s intent seems to assume $n \geq 2$ . The logic holds for $n \geq 2$ .
+Step 6: Conclusion
+If all roots of ( P(x) ) are real, we can always find a divisor ( q(x) ) of degree  $k = 1$ with $a_0 a_1 \neq 0$ , contradicting the condition that the product is zero for all such divisors. Thus, the assumption that all roots are real is false. Since ( P(x) ) has real coefficients, nonreal roots occur in conjugate pairs, but at least one root must be nonreal.
+Therefore, ( P(x) ) has a nonreal root.'
+
+## Generated Outputs
+{"score":0,"analysis":"Fatal gaps:\n1. The condition in the statement applies only to divisors of fixed degree k (the given positive integer with k<n).  The proof immediately specializes to k=1, asserting “for simplicity we take k=1”, but the hypothesis gives no information about divisors of degrees different from the specified k.  If the given k is 2 or larger, nothing in the argument is justified, so the whole contradiction collapses.\n2. Because of (1) the whole reasoning based on linear factors q(x)=a_1(x-r_i) is unsupported.  The divisor used may not satisfy the assumption of the problem at all, so the derived equality a_0a_1=0 and the ensuing contradiction are illegitimate.\n3. No alternative argument is supplied for the general k; thus the proof covers only the special, non-guaranteed case k=1.  The required general conclusion (existence of a non-real root) is therefore unproven.\nWith an indispensable step missing and all subsequent reasoning depending on that unjustified assumption, the submission fails to establish the theorem.\n"}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+**Solution.**  
+Suppose, for the sake of contradiction, that  
+\(P(x)\) is a real‑coefficient polynomial of degree \(n\) with no repeated roots, \(P(0)\neq0\), and *all* its roots are real.  Write its (distinct, nonzero) roots as  
+\[
+P(x)\;=\;a\prod_{i=1}^n(x-\alpha_i),
+\qquad a\neq0,\;\alpha_i\in\Bbb R\setminus\{0\}.
+\]  
+We will show that **for every** integer \(1\le k< n\) there is a real polynomial  
+\[
+Q(x)\;=\;b_kx^k+b_{k-1}x^{k-1}+\cdots+b_1x+b_0
+\]  
+which divides \(P(x)\) and satisfies  
+\[
+b_0b_1\cdots b_k\;\neq\;0.
+\]  
+This contradicts the hypothesis that *every* real degree‑\(k\) divisor of \(P\) has at least one zero coefficient.  Thus \(P\) must have a nonreal root.
+
+---
+
+### Case 1. \(k\le\frac n2\).  
+We select *inductively* a size‑\(k\) subset of the roots so that **no** elementary symmetric sum vanishes.  
+
+Write \(\{\beta_1,\dots,\beta_j\}\) for the roots chosen in the first \(j\) steps, and let  
+\[
+e_m(\beta_1,\dots,\beta_j)
+\;=\;
+\sum_{1\le i_1<\cdots<i_m\le j}\,
+\beta_{i_1}\cdots\beta_{i_m}
+\]
+be the \(m\)th elementary symmetric sum of the chosen roots.  We ensure at step \(j\) that
+\[
+e_m(\beta_1,\dots,\beta_j)\;\neq\;0
+\quad
+\forall\;1\le m\le j.
+\]
+- **Base \(j=1\).**  
+  We must pick \(\beta_1\neq0\).  Since *all* \(\alpha_i\neq0\), we may choose any root.
+
+- **Inductive step.**  Suppose we have chosen \(\beta_1,\dots,\beta_{j-1}\) so that  
+  \(e_m(\beta_1,\dots,\beta_{j-1})\neq0\) for all \(m=1,\dots,j-1\).  
+  We now pick \(\beta_j\) from among the remaining \(n-(j-1)\) unused roots.  
+  For each \(1\le m\le j-1\), the requirement
+  \[
+    e_m(\beta_1,\dots,\beta_{j-1},\,\beta_j)
+    \;=\;
+    e_m(\beta_1,\dots,\beta_{j-1})
+    \;+\;
+    \beta_j\,
+    e_{m-1}(\beta_1,\dots,\beta_{j-1})
+    \;\neq 0
+  \]
+  forbids at most one value of \(\beta_j\), namely
+  \(\displaystyle
+    \beta_j\neq
+    -\frac{e_m(\beta_1,\dots,\beta_{j-1})}
+          {e_{m-1}(\beta_1,\dots,\beta_{j-1})}
+  \).  Thus there are at most \((j-1)\) forbidden roots, while
+  \[
+    n-(j-1)\;>\;j-1
+    \quad\Bigl(\text{since }n\ge2k\ge2j\Bigr),
+  \]
+  so at least one allowed \(\beta_j\) remains.  Also the condition
+  \(e_j(\beta_1,\dots,\beta_j)=\beta_j\,e_{j-1}(\beta_1,\dots,\beta_{j-1})\neq0\)
+  holds automatically because \(\beta_j\neq0\) and \(e_{j-1}\neq0\) by induction.  
+
+Continuing to \(j=k\) we obtain \(k\) distinct roots
+\(\beta_1,\dots,\beta_k\) with
+\[
+  e_m(\beta_1,\dots,\beta_k)\;\neq\;0
+  \quad\text{for }m=1,2,\dots,k.
+\]
+Hence the polynomial
+\[
+  Q(x)\;=\;\prod_{j=1}^k(x-\beta_j)
+  \;=\;
+  x^k \;-\;e_1(\beta)\,x^{k-1}
+           \;+\;e_2(\beta)\,x^{k-2}
+           \;-\;\cdots
+           \;+\;(-1)^k\,e_k(\beta)
+\]
+has *all* coefficients
+\(\{1,-e_1,e_2,\dots,(-1)^ke_k\}\) nonzero, and of course \(Q\mid P\).  
+
+---
+
+### Case 2. \(k>\tfrac n2\).  
+Set \(\ell=n-k\), so \(0<\ell<\tfrac n2\).  Consider the *reciprocal* (or *reversed*) polynomial
+\[
+  P^*(x)\;=\;x^n\,P\!\bigl(1/x\bigr)
+  \;=\;\prod_{i=1}^n\bigl(1-\alpha_i\,x\bigr).
+\]
+Its roots are \(1/\alpha_i\), all real and nonzero, and \(\deg P^*=n\).  By **Case 1** (applied with \(k\leftarrow\ell\)), there is a divisor
+\[
+  D^*(x)\;=\;\prod_{j=1}^{\ell}\bigl(1-\alpha_{i_j}\,x\bigr)
+  \;\Bigl|\;P^*(x)
+\]
+whose \(\ell+1\) coefficients are all nonzero.  Here
+\(\{\,\alpha_{i_1},\dots,\alpha_{i_\ell}\}\subset\{\alpha_1,\dots,\alpha_n\}\).
+
+Let \(I\subset\{1,\dots,n\}\) be the *complement* of
+\(\{i_1,\dots,i_\ell\}\), so \(|I|=n-\ell=k\).  Then
+\[
+  Q^*(x)\;=\;\prod_{i\in I}\bigl(1-\alpha_i\,x\bigr)
+  \quad\Bigl|\;P^*(x)\Bigr.
+\]
+Form the **reverse** of \(Q^*\):
+\[
+  Q(x)\;=\;x^k\;Q^*(1/x)
+  \;=\;
+  x^k\;\prod_{i\in I}\!\bigl(1-\alpha_i\,\tfrac1x\bigr)
+  \;=\;\prod_{i\in I}(x-\alpha_i).
+\]
+Since reversing preserves divisibility and simply reverses the list of
+coefficients, it follows that
+\[
+  Q(x)\;\bigl|\;P(x),
+  \quad
+  \deg Q=k,
+\]
+and *all* its coefficients are nonzero (being the reversed nonzero
+coefficients of \(Q^*\)).  Thus again we have produced a real
+degree‑\(k\) divisor of \(P\) whose coefficient‑product is
+\(\neq0\), contradicting the hypothesis.
+
+---
+
+In **both** cases we have contradicted the assumption that *every*
+real degree‑\(k\) divisor of \(P\) has at least one zero coefficient.
+Therefore the assumption “all roots of \(P\) are real” is untenable.
+Hence **\(P(x)\) must have at least one nonreal root**, as required.  
+∎
+
+## Generated Outputs
+{"score":0,"analysis":"The argument for the case k>n/2 is incomplete and in fact wrong.\n• They construct a degree-ℓ (ℓ=n−k< n/2) factor D*(x) of P*(x) whose ℓ+1 coefficients are all non–zero.  From this they pass to the complementary factor Q*(x)=P*(x)/D*(x) and claim, without proof, that *all* coefficients of Q*(x) are also non-zero, so that after reversing Q*(x) they obtain the required degree-k divisor of P.\n• The claim is false: e.g. P*(x)=(1−x)(1+x)(1−2x)=1−2x−x^{2}+2x^{3} has real, distinct, non-zero roots 1,−1,2.  Taking ℓ=1 choose D*(x)=1−2x (all coefficients non-zero).  Then Q*(x)=(1−x)(1+x)=1−x^{2} whose x–coefficient is zero.  Thus the construction does not guarantee the needed property.\n• Because the proof for k>n/2 is essential, the failure to justify (and the counter-example disproving) the decisive step leaves that whole case unproved; a necessary direction of the problem remains unestablished.\n• All later conclusions (that the reversed polynomial Q has all coefficients non-zero and hence contradicts the hypothesis) rely on this invalid step, so the overall proof collapses for k>n/2.\nHence an indispensable part of the solution is missing ⇒ fatal gap ⇒ score 0."}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

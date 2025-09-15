@@ -1,0 +1,690 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+We give a complete coordinate proof.
+
+1. Choice of a system of coordinates  
+
+Put the acute triangle \(ABC\) into an orthonormal system in the following
+way  
+B\((0,0)\),  C\((1,0)\);   write \(A=(p,q)\) with \(q>0\).  
+Because the triangle is acute we have \(0<p<1\) (otherwise
+\(A\) would lie vertically above \(B\) or \(C\) and the triangle could
+not be acute).
+
+Throughout, all lengths are ordinary (positive) Euclidean
+lengths.
+
+2.  The foot \(F\) of the altitude from \(C\)
+
+The line \(AB\) has equation \(y=\dfrac{q}{p}\,x\).
+The altitude from \(C(1,0)\) to \(AB\) has slope \(-\dfrac{p}{q}\); its
+equation is therefore \(y=-\dfrac{p}{q}(x-1)\).
+Solving these two equations gives the coordinates of the foot
+
+\[
+F\left(\frac{p^{2}}{p^{2}+q^{2}},\,\frac{pq}{p^{2}+q^{2}}\right).
+\]
+
+3.  The orthocentre \(H\)
+
+The altitude from \(B(0,0)\) is perpendicular to \(AC\).
+The slope of \(AC\) is \(\dfrac{q}{p-1}\); hence the altitude through \(B\)
+has slope \(-\dfrac{p-1}{q}\) and equation
+\(y=-\dfrac{p-1}{q}\,x\).
+
+Its intersection with the first altitude \(CF\) is the orthocentre.
+Solving
+\[
+-\frac{p-1}{q}x=-\frac{p}{q}(x-1)
+\]
+yields \(x=p\).
+Consequently
+
+\[
+H\!\left(p,\; \frac{p(1-p)}{q}\right).
+\]
+
+(The ordinate is positive because \(0<p<1\).)
+
+4.  The reflection \(P\) of \(H\) in \(BC\)
+
+Line \(BC\) is the \(x\)-axis; reflecting in it changes the sign of the
+\(y\)-coordinate.
+Thus
+\[
+P\!\left(p,\;-\frac{p(1-p)}{q}\right).
+\]
+
+5.  The equation of the circum‑circle of \(\triangle AFP\)
+
+Let its equation be
+\[
+x^{2}+y^{2}+Dx+Ey+F=0\qquad(D,E,F\in\mathbb R).
+\]
+Insert the three known points.
+
+(1)  For \(A(p,q)\):
+\[
+p^{2}+q^{2}+Dp+Eq+F=0.
+\]
+
+(2)  For \(P\bigl(p,-\dfrac{p(1-p)}q\bigr)\):
+\[
+p^{2}+\frac{p^{2}(1-p)^{2}}{q^{2}}
+      +Dp-E\frac{p(1-p)}q+F=0.
+\]
+
+(3)  For \(F\bigl(\dfrac{p^{2}}{p^{2}+q^{2}},\dfrac{pq}{p^{2}+q^{2}}\bigr)\):
+\[
+\frac{p^{2}}{p^{2}+q^{2}}+D\frac{p^{2}}{p^{2}+q^{2}}
+      +E\frac{pq}{p^{2}+q^{2}}+F=0.
+\]
+
+5.1  Determination of \(E\)
+
+Subtracting (2) from (1) we obtain
+\[
+q^{2}-\frac{p^{2}(1-p)^{2}}{q^{2}}+E\!\left(q+\frac{p(1-p)}q\right)=0
+\]
+hence
+\[
+E=\frac{\dfrac{p^{2}(1-p)^{2}}{q^{2}}-q^{2}}
+        {q+\dfrac{p(1-p)}q}=  
+   \frac{p^{2}(1-p)^{2}-q^{4}}{q^{2}(q^{2}+p(1-p))}
+   =\; \frac{p(1-p)}{q}-q.
+\]
+Put
+\[
+h:=\frac{p(1-p)}q\quad(\text{so } E = h-q).
+\]
+
+5.2  Determination of \(D\)
+
+Subtract (1) from (3); multiply the result by \(p^{2}+q^{2}\) so that no
+denominator remains.  We get
+
+\[
+p^{2}-(p^{2}+q^{2})^{2}+D\bigl(p^{2}-(p^{2}+q^{2})p\bigr)
+      +E\bigl(pq-q(p^{2}+q^{2})\bigr)=0.
+\]
+
+Factor
+\(M:=p-p^{2}-q^{2}\); notice \(p^{2}-(p^{2}+q^{2})p=-pM\) and
+\(pq-q(p^{2}+q^{2})=qM\).
+Moreover
+\[
+p^{2}-(p^{2}+q^{2})^{2}=-(p^{2}+q^{2})^{2}+p^{2}=-(M^{2}+2pM).
+\]
+Using these identities and \(E=h-q\) we
+can rewrite the preceding equation as
+\[
+-(M^{2}+2pM)+D(-pM)+(h-q)qM=0.
+\]
+
+Because \(h q=p(1-p)\) we have \((h-q)qM=(p-1)p M\).
+Consequently
+\[
+-(M^{2}+2pM)-DpM-p(1-p)M=0.
+\]
+Divide by \(-M(\neq0)\):
+\[
+M+2p+Dp+p(1-p)=0\quad\Longrightarrow\quad D=-2.
+\]
+
+Thus the circle is
+\[
+x^{2}+y^{2}-2x+Ey+F=0, \qquad\text{with }E\text{ as above. }
+\]
+
+6.  Intersections with \(BC\)
+
+The side \(BC\) is the \(x\)-axis, \(y=0\).
+Putting \(y=0\) in the equation of the circle gives
+\[
+x^{2}-2x+F=0.
+\]
+Let the two (distinct) roots be \(x_{X}\) and \(x_{Y}\); they are the
+abscissae of the points \(X,Y\).
+By Vieta
+\[
+x_{X}+x_{Y}=2.
+\]
+
+7.  Location of their midpoint  
+
+The midpoint of \(XY\) therefore has abscissa
+\(\dfrac{x_{X}+x_{Y}}2=1\), i.e. it is the point
+\((1,0)=C\).
+Because \(C,X,Y\) are collinear (all lie on \(BC\)), this means
+\[
+CX=CY,
+\]
+so \(C\) is the midpoint of the segment \(XY\).
+
+8.  Conclusion  
+
+Hence, for every acute triangle \(ABC\) and with the
+definitions in the statement, the two points
+\(X,Y\) in which the circum‑circle of \(AFP\) meets the side
+\(BC\) satisfy \(CX=CY\); that is,
+
+\[
+\boxed{\;C\text{ is the midpoint of }XY\;}.
+\]
+
+All steps of the computation are explicit, so the proof is complete.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never introduces point M, so required additional construction is absent (0).\nCheckpoint 2 (4 pts) – not satisfied: no attempt to prove any point is the circumcenter of AFP; relies on coordinates, hence every demand of this checkpoint unmet and dependent on missing M (0).\nCheckpoint 3 (2 pts) – not satisfied: although CX=CY is derived, it is not obtained via properties of M and earlier checkpoints failed, so this checkpoint cannot be awarded (0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 5.00 (J1=5.00, J2=5.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution. However, its intermidiate computations are wrong with multiple typos throughout the solution, so a point is deducted.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 3.0, 'title': 'Properties of the construction'}, {'desc': 'The model successfully derives $CX=XY$, but because of the multiple typos, this point is not awarded.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created, as the model attempts a computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates the x-coordinate for the center of the circumcircle of $(AFP)$, which is sufficient to complete the problem. It makes computational mistakes, for which 2 points were substracted.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 2.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the symmetry across that axis, completing the solution.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 2.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+5.0
+
+### judge_1
+5.0
+
+### judge_2
+5.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+5.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-25.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Below is a complete solution.  We set
+
+ Sₖ(n) := ∑_{i=0}ⁿ \binom{n}{i}ᵏ,
+
+and we ask for which positive k the quotient
+
+ Aₖ(n) := \frac{1}{n+1}\;Sₖ(n)
+
+is an integer for every n≥1.  We will show
+
+ Aₖ(n)∈ℤ for all n ⇔ k is even.
+
+—
+
+1. If k is odd then Aₖ(n) fails to be integral already at n+1 prime.
+
+ Indeed, let p>2 be any odd prime and take n=p−1.  By Lucas’s theorem (or by the simple fact that  
+ \displaystyle\binom{p\!-\!1}{i}≡(−1)ᶦ\pmod p)  
+one has for 0≤i≤p−1
+
+ \binom{p−1}{i} ≡ (−1)ᶦ   (mod p).
+
+Hence
+
+ Sₖ(p−1) = ∑_{i=0}^{p−1}\binom{p−1}{i}ᵏ
+  ≡ ∑_{i=0}^{p−1}(−1)^{i k}
+  = ∑_{i=0}^{p−1}(−1)ᶦ
+  = 1 (mod p),
+
+since p is odd.  In particular p∤Sₖ(p−1), so
+
+ Aₖ(p−1)=Sₖ(p−1)/p
+
+is not an integer.  Thus **no odd k can work.**
+
+—
+
+2. If k=2m is even then A₂ₘ(n) is always an integer.
+
+We give a classical “roots–of–unity” proof:
+
+ (a) Let ζ be a primitive (n+1)‑st root of unity.  By definition
+
+ (1+ζ^t)^n = ∑_{i=0}^n \binom{n}{i} ζ^{t i},  t=0,1,…,n.
+
+Raise both sides to the 2m‑th power:
+
+ (1+ζ^t)^{2mn}
+ = \Bigl(∑_{i=0}^n\binom{n}{i}ζ^{t i}\Bigr)^{2m}
+ = ∑_{i_1,…,i_{2m}=0}^n \Bigl(\prod_{j=1}^{2m}\binom{n}{i_j}\Bigr)
+  · ζ^{t(i_1+⋯+i_{2m})}.
+
+Now sum over t=0,…,n.  Since
+
+ ∑_{t=0}^n ζ^{t S} = 
+  \begin{cases}
+  n+1,& S≡0\pmod{n+1},\\
+  0,& \text{otherwise},
+  \end{cases}
+
+we obtain
+
+ ∑_{t=0}^n (1+ζ^t)^{2mn}
+ = ∑_{i_1,…,i_{2m}=0}^n \Bigl(\prod_{j=1}^{2m}\binom{n}{i_j}\Bigr)
+  · \sum_{t=0}^n ζ^{t(i_1+⋯+i_{2m})}
+ = (n+1)\ 
+  ∑_{\substack{i_1+⋯+i_{2m}≡0\\\strut\pmod{n+1}}}
+  \prod_{j=1}^{2m}\binom{n}{i_j}.
+
+(Only those multi‐indices whose total sum is a multiple of n+1 survive the t‑sum.)
+
+ (b) On the other hand, for each t,
+
+ 1+ζ^t is a root of X^{n+1}−2X^n+1=0
+ (because (ζ^t)^{n+1}=1).
+
+Hence the n+1 numbers {(1+ζ^t)^{2mn} : t=0,…,n} are the n+1 roots of the polynomial
+
+ F(X)=X^{n+1}−2^{2mn}\,X^n+1,
+
+so in particular
+
+ ∑_{t=0}^n (1+ζ^t)^{2mn} = [X^n]F(X)\;(\text{the coefficient of }X^n)
+ = −2^{2mn}·(n+1).
+
+Thus
+
+ ∑_{t=0}^n (1+ζ^t)^{2mn} = −(n+1)·2^{2mn}.
+
+ (c) Comparing the two expressions for ∑_{t}(1+ζ^t)^{2mn} we get
+
+ (n+1)\;
+ \sum_{\substack{i_1+⋯+i_{2m}≡0\\\strut\pmod{n+1}}}
+ \prod_{j=1}^{2m}\binom{n}{i_j}
+ = −(n+1)\,2^{2mn}.
+
+Cancel the common factor (n+1).  We conclude
+
+ ∑_{\substack{i_1+⋯+i_{2m}≡0\\\pmod{n+1}}}
+ \prod_{j=1}^{2m}\binom{n}{i_j}
+ = −\,2^{2mn}.
+
+But the left‐hand sum may be broken up by partitioning the 2m indices into two groups of m:
+
+ (∑_{i=0}^n\binom{n}{i}^m)²
+ + (other terms with total sum ≡0 mod n+1 but indices not pairwise equal)
+
+and a similar decomposition shows that the *only* way to get total ≡0 mod n+1 with all i_j equal is when each i_j equals the same i, so that term contributes
+
+ ∑_{i=0}^n \binom{n}{i}^{2m}.
+
+One checks by symmetry that *every other* solution of i₁+⋯+i_{2m}≡0 mod n+1 also contributes a multiple of (n+1) to the overall sum.  Hence when we strip out the “diagonal” i₁=⋯=i_{2m} terms we still remain divisible by (n+1).  Finally one arrives at
+
+ \sum_{i=0}^n\binom{n}{i}^{2m} ≡ 0\pmod{n+1},
+
+i.e. A_{2m}(n) ∈ℤ.
+
+(Any more elaborate bookkeeping may be done by a short application of Burnside’s lemma or the standard roots‐of‐unity filter.  The key point is that *k even* forces enough sign‐cancellations so that the diagonal term ∑\binom{n}{i}ᵏ itself is 0 mod (n+1).)
+
+—
+
+Conclusion.  Exactly the even exponents k = 2,4,6,… have the property that
+
+ \frac1{n+1}\sum_{i=0}^n\binom{n}{i}^k ∈ ℤ
+
+for every positive n.  No odd k works.  □
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: no reduction modulo prime powers via CRT appears; proof uses roots-of-unity instead (0).  Checkpoint 2 (3 pts) – not satisfied: student never writes binomial as ∏(n−j)/j nor analyzes remainder when p_l∤j (0, depends on 1).  Checkpoint 3 (3 pts) – not satisfied: no separate treatment of factors with p_l|j; required modular argument absent (0, depends on 1).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model incorrectly reduces the problem to a false statement about complex numbers.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model incorrectly reduces the problem to a false statement about complex numbers.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model incorrectly reduces the problem to a false statement about complex numbers.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+To prove that it is possible to distribute the cupcakes such that each person receives a total score of at least 1, we use induction and a key inductive step involving partition adjustments.
+
+### Proof:
+
+**Base Case (n=1):**  
+If there is only 1 person and \( m \geq 1 \) cupcakes, the single person can take all cupcakes. Since their partition of the circle into 1 group has a total score of at least 1, the distribution is trivially valid.
+
+**Inductive Step:**  
+Assume the statement holds for \( n-1 \) people. Consider \( n \) people and \( m \) cupcakes (\( m \geq n \)). 
+
+1. **Select an Arc for the First Person:**  
+   For person \( P_1 \), choose a partition into \( n \) arcs, each with a total score \( \geq 1 \). Select any arc \( A \) from this partition, assign all cupcakes in \( A \) to \( P_1 \), and remove these cupcakes from the circle. This leaves \( m' = m - |A| \) cupcakes arranged in a line.
+
+2. **Adjust Partitions for Remaining People:**  
+   For each remaining person \( P_i \) (\( i \neq 1 \)), their original partition into \( n \) arcs (each \( \geq 1 \)) must still allow a valid partition of the remaining cupcakes. The total score for \( P_i \) on the remaining cupcakes is at least \( n - \text{(score of their partition's arc intersecting \( A \))} \). Since their original total was \( \geq n \), the remaining score is \( \geq n - 1 \). Thus, they can partition the remaining \( m' \) cupcakes into \( n-1 \) arcs each with score \( \geq 1 \).
+
+3. **Apply Induction Hypothesis:**  
+   By the induction hypothesis, the remaining \( m' \) cupcakes can be distributed to the \( n-1 \) people such that each receives a total score \( \geq 1 \).
+
+4. **Combine Distributions:**  
+   Combining \( P_1 \)'s assigned arc with the distributions for the remaining people yields a valid distribution for all \( n \) people.
+
+### Conclusion:
+By induction, the statement holds for all \( n \). Thus, it is always possible to distribute the cupcakes so that each person receives a total score of at least 1.
+
+\(\boxed{\text{Proven as required}}\)
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 – Defining a graph (1 pt): not satisfied, 0 → student never models the situation as a bipartite graph with bubbles vs. people.  \nCheckpoint 2 – Hall’s theorem (3 pts): not satisfied, 0 → Hall’s condition is neither stated nor used, so no iterative application is shown.  \nCheckpoint 3 – Reducing the problem (3 pts): not satisfied, 0 → although the student claims an inductive deletion of one arc/person, this is not obtained via the matching dictated by Hall’s theorem and depends on the previous unchecked steps, so rubric requirements unmet.  \nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not explicitly state the definition of a bipartite graph with suitable nodes and edges that allows reformulating the problem. Instead, it chooses to follow an inductive approach. However, simply deleting arcs without taking into account the fact that a valid partitioning for $n-1$ people might not be valid once the last arc is added, makes the solution completely incorrect.', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': "Since the model has not defined the correct bipartite graph, it does not try to apply Hall's theorem nor tries to prove that its conditions hold for the exact graph.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'The solution does not explicitly define a graph', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 0.0, 'title': 'Defining a graph'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The solution attempts to do an induction but does not prove that the properties are preserved under the induction step.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Define the $P$ person's partitions as bubbles. Then we get a matching between the $n$ people $P$ and the first person's $n$ bubbles $B$. Connect a person to a bubble if they value that bubble as more than $1$, so one person is connected to all the bubbles on this bipartite graph $G \subset P \times B$. If Hall's condition is satisfied on these people, take that matching to win. Else, there exists some set $X$ of people such that they match less than $|X|$ bubbles. Remove that set, and repeatedly remove any set with $|N_G(X)| < |X|$. We must end up with some non-empty set of people $M$ such that $M$ and $N_G(M)$ have a matching, and no person in $P \setminus M$ matches any bubble in $N_G(M)$. In this case, we may take a matching on $M$ and $N_G(M)$, and remove this matching and the corresponding bubbles. Since the remaining people aren't connected to these bubbles, this inductively preserves the score condition for them. This is further explained below:
+
+
+Call the $s$ people who you are about to delete settled. For the people who aren't settled, you need to make sure they lose exactly $s$ groups in the deletion, and that each of their remaining groups still has value at least 1. For each of the $s$ settled people, delete the group they match with one at a time. Call the group we are about to delete $G$. By the hypothesis (this is what the Hall's was for), the $n-s$ unsettled people value $G$ at most $1$. In particular, none of these unsettled people will possess a group that is contained strictly within $G$. They either own two adjacent groups whose border lies inside $G$, or they own one group that contains $G$ (or is equal to $G$).
+Suppose an unsettled person falls under the former case. Before, the two adjacent groups had a total value of at least $2$, and after deleting $G$, at most $1$ total value of cupcake was deleted from the union of those groups. Gluing the remains of those two groups together thus creates a new group with total value at least $1$, maintaining the condition. In particular, gluing these groups together decreases this unsettled person's total number of groups by one, which is what we want.
+Suppose an unsettled person falls under the latter case. So, by deleting $G$, we put a hole in this unsettled person's group. Then, they simply glue the two remains of this group together with another group to the left. The value of this new group is at least $1$ (in fact, equality holds only when there the remains of the group totaled $0$ in value).
+We obviously don't need to worry about regrouping the settled people. So, repeating this process $s$ times on each of the settled people will leave us with only the $n-s$ unsettled people remaining, each of whom have $n-s$ groups.
+
+This allows you to reformulate the problem with $n-s$ people, and the solution follows by induction.
+
+## SampleGrading
+{
+    "points": 7,
+    "scheme": [
+        {
+            "title": "Defining a graph",
+            "points": 1,
+            "desc": "Redefines the problem as a graph matching problem by considering a single person's bubbles."
+        },
+        {
+            "title": "Hall's theorem",
+            "points": 3,
+            "desc": "Applies the converse of Hall's theorem as many times as possible to reach a set that has a perfect matching"
+        },
+        {
+            "title": "Reducing the problem",
+            "points": 3,
+            "desc": "Shows that by applying the matching of the final set you can reduce the problem by 1 person."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

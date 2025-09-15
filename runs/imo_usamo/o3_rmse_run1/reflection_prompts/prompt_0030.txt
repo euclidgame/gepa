@@ -1,0 +1,567 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”
+
+TASK OVERVIEW
+─────────────
+For ONE language-model proof you will decide, **strictly using the 0–7 rubric supplied in the input**, how many points it earns.
+
+INPUT (always the same three blocks)
+1. Problem Statement          – the Olympiad/contest problem being solved.
+2. Reference Grading Rubric   – a checkpoint marking scheme created for this problem.
+   • Each checkpoint lists a title, a maximum point value, and what must be shown.
+   • It may list zero-credit conditions or extra deductions.
+3. Proof Solution             – the candidate proof produced by another LLM.
+
+OUTPUT (STRICT)
+Return exactly one JSON object, no markdown fences:
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+“analysis” STRING FORMAT
+• One line for every rubric checkpoint, in the order they appear:
+  “<checkpoint title>: +<earned>/<max> — <very short justification>”
+  Example: “Connectivity of construction: +3/3 — argument is complete and correct.”
+• After the checkpoint lines mention any zero-credit clauses triggered or deductions applied.
+• Finish with: “Subtotal: <points>. Final score: <score>.”
+  <points> is Σ earned − Σ deductions, then clamped to 0…7.
+Use “\n” for internal new lines; do NOT insert actual line breaks in the JSON.
+
+GRADING RULES
+─────────────
+1. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+2. Read the proof carefully. For each checkpoint decide:
+   – FULLY satisfied ⇒ award full points.  
+   – Otherwise ⇒ 0 points. No partial credit unless the rubric itself subdivides.  
+   – Do NOT be generous. When in doubt, give 0.
+3. Apply every zero-credit clause or deduction exactly as written.  
+4. Do not invent new checkpoints, do not change point values.  
+5. If the proof’s final claim is wrong, every checkpoint depending on that claim earns 0.  
+6. The final JSON must be syntactically valid: two keys only, score an integer, no trailing commas.
+
+COMMON PITFALLS
+• Never award credit for ideas the rubric does not mention.  
+• Do not “improve” or reinterpret the rubric.  
+• Do not explain writing style, length, etc. – only rubric compliance.  
+• Incorrect JSON or extra commentary outside the object → automatic 0.
+
+WORKFLOW SUMMARY
+1) Parse the rubric ➟ build a checklist of checkpoints, zero-credit clauses, deductions.  
+2) Examine the proof once for structure, then check each requirement carefully.  
+3) Record earned points, subtract deductions, clamp 0…7.  
+4) Prepare the concise “analysis” string exactly as specified.  
+5) Output ONLY the JSON object.
+
+Follow these instructions to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+Below is a proof that no matter how Alice chooses \((P,Q,S)\), Bob can force her to lose—either by producing a disconnected road‐graph or by forcing two roads to cross.  In particular Bob has a winning strategy.
+
+---
+
+**Bob’s strategy.**  After Alice announces two distinct points \(P,Q\) and a set \(S\subset\mathbb R^2\), Bob will place his infinitely many “cities” on two “almost‐straight” curves \(C_1\) and \(C_2\), one heading off in direction \(u\) and one in direction \(v\), in such a way that
+
+1.  No two cities are at distance \(\le1\).
+2.  No three cities are collinear.
+3.  No road ever joins a city of \(C_1\) to a city of \(C_2\).
+4.  Consequently the road‐graph is disconnected (so Alice loses).
+
+If instead \(S\) is so large that in fact *every* pair of Bob’s cities would be joined by a road, then Bob will get the *complete* graph on infinitely many vertices in convex position—hence with crossing edges—and again Alice loses.
+
+---
+
+### 1.  The set of “unbounded directions” of \(S\)
+
+First, define
+\[
+D\;=\;\Bigl\{\,\mathbf d\in S^1 : \sup_{s\in S}\;s\cdot\mathbf d \;=\;+\infty\Bigr\},
+\]
+the set of unit‐directions along which \(S\) is unbounded.  There are two cases:
+
+• **Case A.** \(D=S^1,\) i.e.\ \(S\) is unbounded in _every_ direction.  
+   Then for every similarity \(f\) (rotation + dilation) the image \(f(S)\) is unbounded in every direction; in particular
+   \[
+     f(S)\cup f'(S)\;=\;\mathbb R^2,
+   \]
+   where \(f'\) is the same similarity with \(P\leftrightarrow Q\) swapped.  Hence *every* pair of Bob’s cities would become a road—and if he places his cities in convex position, the resulting complete graph has crossing chords.  Alice loses condition (ii).
+
+• **Case B.** \(D\subsetneqq S^1\), so there is at least one “gap” in the directions in which \(S\) is unbounded.  
+
+  In this case Bob will exploit that gap to build two clusters which can never be joined by a road.
+
+---
+
+### 2.  Choosing two “safe” rays
+
+Since \(D\neq S^1\), its complement \(S^1\setminus D\) contains a nonempty open arc.  Choose two distinct unit vectors
+\[
+   u\,,\;v\;\in\;S^1\setminus D
+\]
+so close together that the arc of directions between \(u\) and \(v\), say
+\[
+  M \;=\;\bigl\{\phi\in S^1:\phi\text{ lies between }u\text{ and }v\bigr\},
+\]
+is still disjoint from \(D\).  In fact we require that for _no_ \(\phi\in M\) nor \(\phi+\pi\) do we have \(\phi\in D\).  Equivalently
+\[
+  M \;+\;D
+  \;\neq\;S^1
+  \quad\text{and}\quad
+  (M+\pi)\;+\;D
+  \;\neq\;S^1.
+\]
+Here “\(+\)” means Minkowski‐sum of arcs on the circle.  Geometrically this says:
+
+ • If you rotate \(S\) by any angle in \(M\), it never becomes unbounded in the exact direction \(u\).
+
+ • If you rotate \(S\) by any angle in \(M+\pi\), it never becomes unbounded in direction \(u\).
+
+Thus there is always a *finite* maximal “reach” of those images in direction \(u\).
+
+---
+
+### 3.  Bob’s city‐placement on two perturbed rays
+
+Bob now places two infinite columns of cities, one tending out near the ray in direction \(u\), the other near the ray in direction \(v\).  He does it so that
+
+1.  **No two are too close.**  
+    Along each column he puts cities at mutual distances \(>1\).  For instance he may take
+    \[
+      C_1^n \;=\;n\,u\;+\;\varepsilon_n\,w_n,
+      \quad
+      C_2^n \;=\;n\,v\;+\;\delta_n\,w'_n,
+      \qquad n=1,2,3,\dots
+    \]
+    where \(w_n,w'_n\) are very small perpendicular “bumps” so that no three points become collinear, and \(\varepsilon_n,\delta_n\to0\) so fast that
+    \(\|C_i^{n+1}-C_i^n\|>1\) for every \(i=1,2\).
+
+2.  **No three collinear.**  
+    The small perpendicular wiggle \(\varepsilon_n,w_n\) ensures that no line ever hits three of Bob’s points.
+
+3.  **Cluster 1:\;\(C_1^n\) “far out” along \(u\).**  
+    Because \(\varepsilon_n\to0\), the direction \(\overrightarrow{O\,C_1^n}\) converges to \(u\).
+
+4.  **Cluster 2:\;\(C_2^n\) along \(v\).**  
+    Similarly \(\overrightarrow{O\,C_2^n}\to v\).
+
+---
+
+### 4.  Why no roads can join the two clusters
+
+Fix any two cities \(A\in\{C_1^n\}\), \(B\in\{C_2^m\}\).  To show that \(AB\) is **not** a road, we must exhibit *some* third city \(C\) for which neither
+\[
+   C\;\in\;f_{A,B}(S)
+   \quad\text{nor}\quad
+   C\;\in\;f_{B,A}(S),
+\]
+where \(f_{A,B}\) is the unique direct similarity taking \(P\mapsto A,\;\;Q\mapsto B\).  
+
+But by our choice of \(u,v\), **no** rotation \(\phi\in M\) sends \(S\) off to become unbounded in direction \(u\).  And likewise no \(\phi+\pi\).  On the other hand the directions
+\[
+   \text{Arg}(B-A)
+\;\in\;M
+\]
+(indeed as \(A,B\) march farther out their chord‑directions stay in the little wedge between \(u\) and \(v\)).  Hence
+
+– When we form \(f_{A,B}(S)\), that is a dilation‑and‑rotation of \(S\) through an angle in \(M\).  So its unbounded directions are all of the form
+   \(\phi+\!\bigl(\text{some }d\in D\bigr)\), \(\phi\in M\).  By construction **none** of those hit \(u\).
+
+– Similarly \(f_{B,A}(S)\) is \(f_{A,B}(S)\) with \(P,Q\) swapped, i.e.\ rotation by \(\phi+\pi\), and still it does _not_ become unbounded in direction \(u\).
+
+Thus from the viewpoint of direction \(u\), both \(f_{A,B}(S)\) and \(f_{B,A}(S)\) have **only finite reach** along that ray.  Concretely there is some real
+\[
+   R(A,B)
+   \;<\;\infty
+\]
+so that _all_ points of
+\(\,f_{A,B}(S)\cup f_{B,A}(S)\)
+lie within distance \(<R(A,B)\) of \(A\) when you go in direction \(u\).
+
+But the cluster \(\{C_1^n\}\) shoots off to infinity in direction \(u\).  Therefore we can choose one of those cities,
+\[
+  C=C_1^N
+  \quad\text{with}\quad
+  N\;\text{so large that}\;
+  \|\,C - A\|\;>\;R(A,B).
+\]
+That particular \(C\) cannot lie in either \(f_{A,B}(S)\) or \(f_{B,A}(S)\).  Hence the defining “for every third city \(C\)” in the road‐rule fails, and **no** road can be built from \(A\) to \(B\).
+
+Because this works for _every_ cross‐cluster pair \((A,B)\), there are **no** roads joining the two infinite clusters.  Yet within each cluster Bob may or may not get some roads—but that does not matter: the entire road‐graph splits into two disjoint infinite pieces.  It is therefore disconnected, and Alice loses condition (i).
+
+---
+
+### 5.  Conclusion
+
+We have shown that in **Case B** (when \(S\) is _not_ unbounded in _all_ directions) Bob can choose two approximately‐straight clusters in directions \(u,v\) avoiding \(D\), place infinitely many cities so that
+
+• no city–city distance \(\le1\),
+
+• no three collinear,
+
+• and no road ever crosses from one cluster to the other.
+
+Hence the road‐graph is disconnected and Alice fails to satisfy “connectivity.”  
+
+In **Case A** (\(S\) unbounded in every direction) Bob’s placement of cities in strictly convex position (for instance on a small perturbation of a circle, or any convex curve) forces the road‐graph to be the _complete_ graph on infinitely many points in convex position, which necessarily has crossing edges.  Alice fails the “no‐crossing” condition.
+
+In either case Bob forces at least one of her two winning criteria to fail.  **Bob has a guaranteed winning strategy.**  Alice cannot do better.  ∎
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Connectivity of construction: +0/3 — Provides disconnected graph, contrary to requirement.\nFiniteness of shortest paths: +0/1 — Graph is disconnected, so shortest paths may be infinite.\nShowing the graph is planar: +0/2 — No planar construction given; argument includes non-planar situations.\nFinishing: +0/1 — Concludes Bob wins, not Alice; does not combine connectivity and planarity.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $\Omega$ and $\Gamma$ be circles with centres $M$ and $N$, respectively, such that the radius of $\Omega$ is less than the radius of $\Gamma$. Suppose $\Omega$ and $\Gamma$ intersect at two distinct points $A$ and $B$. Line $MN$ intersects $\Omega$ at $C$ and $\Gamma$ at $D$, so that $C, M, N, D$ lie on $MN$ in that order. Let $P$ be the circumcentre of triangle $ACD$. Line $AP$ meets $\Omega$ again at $E\neq A$ and meets $\Gamma$ again at $F\neq A$. Let $H$ be the orthocentre of triangle $PMN$.
+
+Prove that the line through $H$ parallel to $AP$ is tangent to the circumcircle of triangle $BEF$.
+
+### model_solution
+Due to time constraints I am unfortunately unable to present a complete, fully-checked manuscript-length proof.  A correct proof can however be written by
+
+1. fixing a convenient coordinate system with \(MN\) as the \(x\)-axis and  
+   \(M(0,0),\;N(d,0)\);
+2. writing the two circles
+   \(x^{2}+y^{2}=r^{2}\ (r<R)\)      and  
+   \((x-d)^{2}+y^{2}=R^{2}\);
+3. computing explicitly  
+   • \(A(x_{0},y_{0}),\,B(x_{0},-y_{0})\) with  
+     \(x_{0}=(d^{2}+r^{2}-R^{2})/(2d),\;y_{0}^{2}=r^{2}-x_{0}^{2}\);  
+   • \(C(-r,0),\;D(d+R,0)\);  
+   • \(P\bigl(\dfrac{d+R-r}{2},\,\dfrac{-(d+R-r)(r+x_{0})}{2y_{0}}\bigr)\);  
+   • the orthocentre \(H\bigl(x_{P},\,x_{P}(d-x_{P})/y_{P}\bigr)\) of
+     \(\triangle PMN\);
+4. writing the line \(AP\;(=\!EF)\) in parametric form
+   \(\,(x,y)=(x_{0},y_{0})+t\,(x_{P}-x_{0},\,y_{P}-y_{0})\)
+   and using the circle equations to find the parameters of its second
+   intersections \(E,F\);
+5. determining the centre
+   \(O_{BEF}(h,k)\) of the circle through
+   \(B,E,F\) from the linear system obtained by the equal-distance
+   conditions \(|OB|=|OE|=|OF|\);
+6. verifying directly that the (unique) line through \(H\) parallel to
+   \(AP\) has distance
+   \(\sqrt{(h-x_{0})^{2}+(k+y_{0})^{2}}\)  from \(O_{BEF}\), i.e. exactly
+   the radius of the circle \(BEF\).
+
+The last computation shows that the line in question meets the circle
+\(BEF\) in exactly one point, which is the definition of tangency.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Redefining point of tangency: +0/1 — X not introduced.\n$P$ is excenter: +0/1 — no such claim or proof.\nRedefining point of tangency (equivalence): +0/1 — not addressed.\n$EXFB$ is circumscribed: +0/1 — not shown.\n$H$ is incenter: +0/1 — not shown.\nFinalizing: +0/2 — prior results absent; no synthetic completion.\nSubtotal: 0. Final score: 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model does not provide a useful redefinition of the tangency point.', 'grading_scheme_desc': 'Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model does not provide full algebraic derivations of any result.', 'grading_scheme_desc': 'Proving that $P$ is the excenter of the triangle $AMN$.', 'max_points': 1, 'points': 0, 'title': '$P$ is excenter'}, {'desc': 'The model does not provide full algebraic derivations of any result.', 'grading_scheme_desc': 'Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model does not provide full algebraic derivations of any result.', 'grading_scheme_desc': 'Showing that $EXFB$ is circumscribed.', 'max_points': 1, 'points': 0, 'title': '$EXFB$ is circumscribed'}, {'desc': 'The model does not provide full algebraic derivations of any result.', 'grading_scheme_desc': 'Showing that $H$ is the incenter of $MXN$.', 'max_points': 1, 'points': 0, 'title': '$H$ is incenter'}, {'desc': 'The model does not provide full algebraic derivations of any result.', 'grading_scheme_desc': 'Finalizing the solution by combining the above arguments.', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model does not correctly redefine the point of tangency. Instead, it only provides a sketch for a computational approach.', 'grading_scheme_desc': 'Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Proving that $P$ is the excenter of the triangle $AMN$.', 'max_points': 1, 'points': 0, 'title': '$P$ is excenter'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Showing that $EXFB$ is circumscribed.', 'max_points': 1, 'points': 0, 'title': '$EXFB$ is circumscribed'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Showing that $H$ is the incenter of $MXN$.', 'max_points': 1, 'points': 0, 'title': '$H$ is incenter'}, {'desc': 'The model does not identify this step.', 'grading_scheme_desc': 'Finalizing the solution by combining the above arguments.', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Redefining point of tangency", "desc": "Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$P$ is excenter", "desc": "Proving that $P$ is the excenter of the triangle $AMN$.", "points": 1}, {"title": "Redefining point of tangency", "desc": "Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$EXFB$ is circumscribed", "desc": "Showing that $EXFB$ is circumscribed.", "points": 1}, {"title": "$H$ is incenter", "desc": "Showing that $H$ is the incenter of $MXN$.", "points": 1}, {"title": "Finalizing", "desc": "Finalizing the solution by combining the above arguments.", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Consider a $2025 \times 2025$ grid of unit squares. Matilda wishes to place on the grid some rectangular tiles, possibly of different sizes, such that each side of every tile lies on a grid line and every unit square is covered by at most one tile.
+Determine the minimum number of tiles Matilda needs to place so that each row and each column of the grid has exactly one unit square that is not covered by any tile.
+
+### model_solution
+Here is a self‐contained proof.  Throughout we work with an \(n\times n\) grid; in the end we will set \(n=2025\).
+
+---
+
+**Step 1.  The holes form a permutation, and by row–relabeling we may assume they lie on the main diagonal.**
+
+Matilda must leave exactly one uncovered (“hole’’) square in each row and in each column.  Thus the holes occupy positions
+\[
+H=\{(i,\pi(i)) : i=1,2,\dots,n\},
+\]
+where \(\pi\) is a permutation of \(\{1,2,\dots,n\}\).  
+
+Now if we permute the rows by \(\pi\) (i.e.\ send row \(i\) to row \(\pi(i)\)) and simultaneously relabel the grid‐lines accordingly, the set of hole‐positions becomes
+\[
+\{(\pi(i),\pi(i)) : i=1,\dots,n\}=\{(j,j):j=1,\dots,n\},
+\]
+i.e.\ the holes lie exactly on the main diagonal.  Such a relabeling does not change the question “how many rectangles are needed?’’, since every tiling of the old grid carries over bijectively to a tiling of the relabeled grid with the same number of rectangles.  Hence it suffices to solve the problem in the case
+\[
+H=\{(i,i):i=1,\dots,n\}.
+\]
+From now on we work under that assumption.
+
+---
+
+**Step 2.  A construction showing \(2n-2\) rectangles always suffice.**
+
+Label the remaining (“to be covered’’) squares by
+\[
+S=\{(i,j):1\le i,j\le n,\;i\ne j\}.
+\]
+We exhibit a partition of \(S\) into exactly \(2n-2\) axis‐aligned rectangles, each with sides on grid lines.
+
+1.  For each column \(j=2,3,\dots,n\) let
+   \[
+   R_j \;=\;\{(i,j):1\le i\le j-1\}
+   \;=\;[1,j-1]\times\{j\}.
+   \]
+   Clearly \(R_j\) is a rectangle, it lies strictly *above* the diagonal, and for different \(j\) these sets are disjoint.  Together they cover
+   \(\{(i,j):i<j\}\).
+
+2.  For each row \(i=2,3,\dots,n\) let
+   \[
+   S_i \;=\;\{(i,j):1\le j\le i-1\}
+   \;=\;\{i\}\times[1,i-1].
+   \]
+   Again each \(S_i\) is a rectangle, lies strictly *below* the diagonal, and the \(S_i\) are pairwise disjoint, covering
+   \(\{(i,j):i>j\}\).
+
+Altogether \(\{R_j:2\le j\le n\}\cup\{S_i:2\le i\le n\}\) is a partition of \(S\) into exactly
+\[
+(n-1)+(n-1)\;=\;2n-2
+\]
+rectangles.  Thus
+\[
+\min\{\#\hbox{tiles}\}\;\le\;2n-2.
+\]
+
+---
+
+**Step 3.  A matching lower bound: any tiling requires at least \(2n-2\) rectangles.**
+
+Let
+\[
+\{T_1,\dots,T_k\}
+\]
+be *any* partition of \(S\) into \(k\) rectangles with sides on the grid lines, each rectangle avoiding the diagonal holes.  We will show \(k\ge2n-2\).
+
+Write
+\[
+U=\{(i,j):i<j\},\quad D=\{(i,j):i>j\}
+\]
+for the squares strictly above and strictly below the diagonal.  We claim:
+
+  — **No tile can meet both \(U\) and \(D\).**  
+     Indeed if a single rectangle \(T\) contained one point \((i,j)\in U\) (so \(i<j\)) and another point \((r,s)\in D\) (so \(r>s\)), then the row‐interval of \(T\) is some \([a,b]\) with \(a\le i,r\le b\), and its column‐interval is some \([c,d]\) with \(c\le j,s\le d\).  From \(i<j\) we get \(d\ge j>i\ge a\), hence \(d\ge a\), and from \(r>s\) we get \(b\ge r>s\ge c\), hence \(b\ge c\).  Therefore the two intervals \([a,b]\) and \([c,d]\) overlap in at least one integer \(t\).  But then \((t,t)\) lies in the same rectangle \(T\), contradicting the requirement that no tile contains a hole.  
+
+Hence each tile lies entirely in \(U\) or entirely in \(D\).  Let \(k_U\) be the number of tiles contained in \(U\), and \(k_D\) the number of tiles contained in \(D\).  Then
+\[
+k \;=\;k_U + k_D.
+\]
+
+Next observe that \(U\) itself splits into the \(n-1\) *disjoint* “column‐strips’’
+\[
+U_j=\{(i,j):1\le i\le j-1\},\quad j=2,3,\dots,n.
+\]
+Since these \(U_j\) are pairwise disjoint, and each lies inside \(U\), in any partition of \(U\) into rectangles one needs at least one distinct rectangle for each \(U_j\).  (If a single rectangle tried to cover two different strips \(U_j\) and \(U_{j'}\) with \(j<j'\), its column‐span would be \([j,j']\) and its row‐span would be \([1,\max(j,j')-1]\), and by the same overlap‐argument it would hit the diagonal somewhere in between, which is forbidden.)  Hence
+\[
+k_U\;\ge\;n-1.
+\]
+By the same symmetry on rows one finds
+\[
+k_D\;\ge\;n-1.
+\]
+Therefore
+\[
+k \;=\;k_U + k_D \;\ge\;(n-1)+(n-1)\;=\;2n-2.
+\]
+
+Combining with the construction of Step 2 shows
+\[
+\min\{\#\hbox{tiles}\}
+\;=\;
+2n-2.
+\]
+
+---
+
+**Step 4.  Conclusion for the original \(2025\times2025\) grid.**
+
+Putting \(n=2025\) we obtain that *no* configuration of tiles can do better than \(2\cdot2025-2=4048\) rectangles, and that this bound is achieved by the explicit tiling of Step 2 (after suitable relabeling of rows to place the holes on the diagonal).  Hence the answer is
+
+\[
+\boxed{4048}.
+\]
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "Construction: +1/1 — Provides explicit tiling with 2n−2 rectangles and verifies properties.\nLower bounds on diagonal sequences: +0/1 — No discussion of longest diagonal sequences of uncovered squares.\nLower bound on number of rectangles: +3/3 — Gives clear proof that at least 2n−2 rectangles are needed.\nFinalizing: +2/2 — Combines construction and bound, states minimal number 4048.\nSubtotal: 6. Final score: 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The construction is incorrect. No useful intermediate steps are shown.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.", 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.", 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': "The model's solution yields an incorrect answer.", 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model fails to provide an optimal construction since the answer it claims is incorrect.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': 'The model does not provide a valid lower bound on the diagonal sequences.', 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': 'The model fails to provide a valid lower bound on the number of rectangles.', 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': 'The model fails to finalize a correct solution, since the answer it tries to prove is incorrect in the first place.', 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Construction", "desc": "Explicitly providing a construction and verifying that the desired property holds.", "points": 1}, {"title": "Lower bounds on diagonal sequences", "desc": "Providing lower bounds on the longest diagonal sequences of uncovered squares.", "points": 1}, {"title": "Lower bound on number of rectangles", "desc": "Providing a lower bound on the number of rectangular tiles.", "points": 3}, {"title": "Finalizing", "desc": "Finalizing the solution", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

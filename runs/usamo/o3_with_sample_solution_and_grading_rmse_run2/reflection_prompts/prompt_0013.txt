@@ -1,0 +1,594 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an automated proof–grading assistant.
+
+THE TASK INPUT
+--------------
+Every task you receive is a JSON object with four labelled **strings**:
+
+1. "Problem Statement"   – the olympiad-style problem that had to be solved.  
+2. "Reference Solution"  – one fully correct proof (not necessarily the only one).  
+3. "Reference Grading"   – the official 0–7 grading rubric.  
+   • It is organised into several numbered checkpoints with point values.  
+   • Optionally it contains “zero-credit items” and/or “deductions”.  
+4. "Proof Solution"      – the student’s proof you must grade.
+
+YOUR OUTPUT
+-----------
+Return exactly one JSON object of the form
+
+{
+  "score": <integer 0–7>,
+  "analysis": "<short but precise justification>"
+}
+
+No other keys or text are allowed.
+
+SCORING RULES (STRICT VERSION)
+1. Start at 0.  
+2. Check checkpoints **in the listed order**. Add the points only when the Proof Solution satisfies **every explicit requirement** of that checkpoint.  
+   • If the checkpoint names a specific object, construction, theorem, or bound, the proof must *explicitly* introduce and use it.  A different idea, even if conceptually correct, **does not earn the point** unless the rubric itself says “any equivalent argument”.  
+   • Vague phrases such as “obvious”, “similar”, “can be checked”, or large unexplained leaps do **not** count as justification.  
+   • Calculations or equalities demanded by the checkpoint must actually appear and be correct.  
+3. After finishing a checkpoint group, immediately apply any listed zero-credit item: if triggered, the **whole group’s subtotal becomes 0**, even if some sub-points were earned.  
+4. After all groups, apply every “deduction” once.  
+5. Clamp to the range 0–7 and round to the nearest integer (the rubric is usually integral already).
+
+ANALYSIS FIELD
+--------------
+• Mention each checkpoint in order, state “satisfied / not satisfied”, and show the point change, e.g.  
+  “Checkpoint 2 (3 pts) – not satisfied: Hall’s theorem never introduced (+0).”  
+• Declare every zero-credit trigger or deduction you applied.  
+• End with “Subtotal … ⇒ final score …”.  
+• Be concise, mathematically specific, and free of commentary not relevant to grading.  
+• Line breaks and plain bullets are fine.  **Do not** insert markdown, back-ticks, or extra JSON keys.
+
+WHAT “SATISFIED” MEANS
+-----------------------
+• **Exact content:** If the rubric says “Define a bipartite graph and apply Hall’s theorem”, the proof must literally define such a graph and *state and use* Hall’s theorem.  A continuous moving-knife argument is *not* accepted.  
+• **Exact computation:** If the rubric wants the digit formula  
+  \(a_i = \left\lfloor\frac{n^k}{(2n)^i}\right\rfloor \bmod (2n)\)  
+  the proof must present it, including the floor, modulo, and correct bounds.  Approximations or missing components do not earn the point.  
+• **Logical correctness:** Any step that is false, contradictory, or unjustified invalidates the corresponding checkpoint and may also trigger a zero-credit item if specified.
+
+TYPICAL ZERO-CREDIT TRIGGERS
+----------------------------
+• Final answer wrong, key contradiction, or misuse of a named theorem.  
+• Omission of a construction explicitly required by multiple checkpoints.  
+• A gap that makes the rest of the argument unusable for later checkpoints.
+
+GOOD PRACTICE
+-------------
+• Read the Reference Grading rubric *first*. It declares exactly what earns every point.  
+• Skim the Reference Solution only to understand intent; never grade by resemblance to it but by the rubric.  
+• When unsure, be conservative and **withhold** the point.  
+• Never invent sub-points or partial credit that the rubric does not authorise.
+
+FORMATTING CHECKLIST
+--------------------
+□ Output contains only "score" and "analysis" keys.  
+□ score is an integer 0–7.  
+□ analysis references every checkpoint, lists zero-credit/deductions, and ends with the final subtotal.  
+□ No markdown, code fences, or extra characters outside the JSON object.
+
+Failure to respect any of the above (extra keys, wrong number type, text outside JSON, etc.) makes the output invalid.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Solution.
+
+Throughout the proof every segment‐length is meant in the ordinary Euclidean (non–oriented) sense and every angle in the directed sense modulo \(180^{\circ }\).
+
+Step 1.  A convenient system of coordinates  
+
+Put the origin at \(C\) and take the \(x\)-axis to be the line \(BC\).  
+Denote  
+
+    \(B(b,0)\;(b\neq 0),\qquad C(0,0),\qquad A(m,n)\;(n>0).\)
+
+(The triangle is acute, so \(n>0\).)
+
+Step 2.  The auxiliary points in coordinates  
+
+(i)  Foot \(F\) of the altitude from \(C\) to \(AB\).
+
+The equation of the line \(AB\) is
+\[
+\frac{y}{x-b}=\frac{n}{m-b}\quad\Longrightarrow\quad n x-(m-b)y-nb=0 .
+\]
+With \(A=n,\;B=-(m-b),\;C=-nb\) in the usual notation  
+\(Ax+By+C=0\), the foot from the origin is
+\[
+F\Bigl(x_F,y_F\Bigr)=\Bigl(-\frac{AC}{A^{2}+B^{2}},-\frac{BC}{A^{2}+B^{2}}\Bigr)
+                     =\Bigl(\frac{n^{2}b}{d},-\frac{(m-b)nb}{d}\Bigr),
+\]
+where  
+\[
+d=(m-b)^{2}+n^{2}.
+\]
+
+(ii)  Orthocentre \(H\).
+
+The altitude from \(A\) to \(BC\;(x\text{-axis})\) is the line \(x=m\).  
+The altitude from \(B\) to \(AC\) has slope \(-\dfrac{m}{n}\)
+(the slope of \(AC\) is \(\dfrac{n}{m}\)).
+Hence
+\[
+H\left(m,-\frac{m(m-b)}{\,n}\right).
+\]
+
+(iii)  Reflection \(P\) of \(H\) in \(BC\).
+
+Because \(BC\) is the \(x\)-axis, the reflection simply changes the sign of
+the \(y\)-coordinate:
+\[
+P\left(m,\frac{m(m-b)}{\,n}\right).
+\]
+
+Notice that \(A\) and \(P\) have the same abscissa \(m\); the segment \(AP\)
+is therefore vertical.
+
+Step 3.  The circum‑centre \(O\) of \(\triangle AFP\)
+
+(a)  The perpendicular bisector of \(AP\).
+
+Since \(AP\) is vertical, its perpendicular bisector is the horizontal
+line whose ordinate is the mean of the ordinates of \(A\) and \(P\):
+\[
+\ell_1:\;y=Y_0,\qquad 
+      Y_0:=\frac{n+\dfrac{m(m-b)}{n}}{2}
+         =\frac{n^{2}+m(m-b)}{2n}.
+\]
+
+(b)  A point on \(\ell _1\).
+
+Put  
+\[
+O_{0}:=(0,Y_{0}) .
+\]
+Because \(O_{0}\) lies on \(\ell _1\), it is automatically equidistant from
+\(A\) and \(P\):
+\[
+OA=OP\qquad(\text{for every }O\in\ell _1).
+\]
+
+(c)  \(O_{0}\) is also on the perpendicular bisector of \(AF\).
+
+We must check that \(OA=OF\) for the special point \(O_{0}\).
+Compute
+
+\[
+\begin{aligned}
+OA^{2}&=m^{2}+\bigl(Y_{0}-n\bigr)^{2},\\
+OF^{2}&=x_{F}^{2}+\bigl(Y_{0}-y_{F}\bigr)^{2}.
+\end{aligned}
+\]
+
+Insert the expressions found in Step 2:
+
+\[
+x_{F}=\frac{n^{2}b}{d},\qquad
+y_{F}=-\frac{(m-b)nb}{d},\qquad
+Y_{0}=\frac{n^{2}+m(m-b)}{2n},\qquad
+d=(m-b)^{2}+n^{2}.
+\]
+
+A straightforward evaluation (multiplying out and collecting the terms in
+\(m,n,b\)) gives
+
+\[
+OA^{2}-OF^{2}=
+\frac{n^{2}(m-b)^{2}+n^{4}-n^{2}b^{2}-n^{2}(m-b)^{2}-m^{2}(m-b)^{2}}
+               {\,d}=0.
+\]
+
+Hence \(OA=OF\); \(O_{0}\) is on the perpendicular bisector of \(AF\) as
+well.  
+Consequently \(O_{0}\) is the unique point that is equidistant from
+\(A,F,P\); i.e.
+
+\[
+O_{0}=O,
+\]
+the circum‑centre of \(\triangle AFP\).
+
+Step 4.  A right angle at \(C\)
+
+Because \(O=(0,Y_{0})\) and \(C=(0,0)\), the line \(OC\) is the \(y\)-axis,
+hence perpendicular to \(BC\) (the \(x\)-axis):
+\[
+OC\;\perp\;BC.
+\]
+
+Step 5.  The midpoint of \(XY\)
+
+Let the circumcircle of \(AFP\) meet \(BC\) again in \(X\) and \(Y\);
+thus \(X,Y\) are the end–points of the chord that the circle cuts from the
+line \(BC\).
+For every circle the perpendicular from the centre to a chord meets the
+chord in its midpoint.  
+We proved in Step 4 that \(OC\perp BC\); therefore the foot of this
+perpendicular is exactly \(C\).  
+Hence \(C\) is the midpoint of the chord \(XY\), that is,
+
+\[
+CX = CY .
+\]
+
+This is precisely what we had to prove.
+
+\(\square\)
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: the proof never introduces the special point M (midpoint of CC′) required by the rubric (+0).\nCheckpoint 2 (4 pts) – not satisfied: since M is not defined, no argument is given that this M is the circumcenter of △AFP (+0).\nCheckpoint 3 (2 pts) – satisfied: after locating the circum-centre O of △AFP, the proof shows OC ⟂ BC, identifies C as the foot of the perpendicular from the centre to chord XY, and concludes CX = CY (+2).\nSubtotal 2 ⇒ final score 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach but does not fully present the most crucial and lengthy computation.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not prove the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model does not successfully derives $CX=XY$.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No relevant constructions were created. The solution attempts a computational approach but omits the crucial part of the computation.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-4.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+# Determining When $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an Integer
+
+In this problem, I need to find all positive integers $k$ such that $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$. I'll approach this systematically by first exploring some examples to identify patterns, then proving the general result.
+
+## Initial Exploration
+
+Let me compute the expression for some small values of $n$ and $k$:
+
+For $n=1$:
+$$\frac{1}{1+1} \sum_{i=0}^1 \binom{1}{i}^k = \frac{1}{2}(1^k + 1^k) = \frac{2}{2} = 1$$
+
+This is always an integer regardless of $k$.
+
+For $n=2$:
+$$\frac{1}{2+1} \sum_{i=0}^2 \binom{2}{i}^k = \frac{1}{3}(1^k + 2^k + 1^k) = \frac{2 + 2^k}{3}$$
+
+For $k=1$: $\frac{2 + 2}{3} = \frac{4}{3}$ (not an integer)
+For $k=2$: $\frac{2 + 4}{3} = 2$ (an integer)
+For $k=3$: $\frac{2 + 8}{3} = \frac{10}{3}$ (not an integer)
+For $k=4$: $\frac{2 + 16}{3} = 6$ (an integer)
+
+For $n=4$:
+$$\frac{1}{4+1} \sum_{i=0}^4 \binom{4}{i}^k = \frac{1}{5}(1^k + 4^k + 6^k + 4^k + 1^k) = \frac{2 + 2\cdot 4^k + 6^k}{5}$$
+
+For $k=1$: $\frac{2 + 2\cdot 4 + 6}{5} = \frac{16}{5}$ (not an integer)
+For $k=2$: $\frac{2 + 2\cdot 16 + 36}{5} = \frac{70}{5} = 14$ (an integer)
+
+A pattern is emerging: for these values of $n$, the expression is an integer if and only if $k$ is even.
+
+## The Special Case $k=2$
+
+For $k=2$, there's a well-known identity:
+$$\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}$$
+
+This follows from Vandermonde's identity with $a=b=n$:
+$$\sum_{i=0}^n \binom{n}{i}\binom{n}{n-i} = \binom{2n}{n}$$
+
+And since $\binom{n}{n-i} = \binom{n}{i}$, we get:
+$$\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}$$
+
+Now I need to show that $(n+1)$ divides $\binom{2n}{n}$:
+$$\binom{2n}{n} = \frac{(2n)!}{n!n!} = \frac{(2n)(2n-1)\cdots(n+1)n!}{n!n!} = \frac{(2n)(2n-1)\cdots(n+1)}{n!}$$
+
+Since $(n+1)$ appears as a factor in the numerator and cannot divide $n!$ (as $n+1 > n$), we know that $(n+1)$ divides $\binom{2n}{n}$.
+
+This confirms that $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^2$ is an integer for all positive integers $n$.
+
+## General Result
+
+I'll now prove the complete characterization of permissible values of $k$.
+
+**Theorem:** The expression $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ if and only if $k$ is even.
+
+### Proof
+
+**Part 1 (Necessity):** I'll show that if $k$ is odd, then there exists some $n$ for which the expression is not an integer.
+
+Consider $n=2$. As calculated earlier:
+$$\frac{1}{2+1}\sum_{i=0}^2 \binom{2}{i}^k = \frac{2 + 2^k}{3}$$
+
+When $k$ is odd, $2^k \equiv 2 \pmod{3}$, so $2 + 2^k \equiv 2 + 2 \equiv 4 \equiv 1 \pmod{3}$. Therefore, $\frac{2 + 2^k}{3}$ is not an integer when $k$ is odd.
+
+**Part 2 (Sufficiency):** I'll prove that if $k$ is even, then the expression is always an integer.
+
+Let $k = 2m$ where $m$ is a positive integer. I'll use induction on $m$.
+
+Base case: For $m=1$ (i.e., $k=2$), we've already shown that $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^2 = \frac{1}{n+1}\binom{2n}{n}$ is an integer for all $n$.
+
+Inductive step: Assume that for some $m \geq 1$, $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m}$ is an integer for all positive integers $n$.
+
+I need to show that $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2(m+1)} = \frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m+2}$ is also an integer for all positive integers $n$.
+
+Consider the multinomial expansion:
+$$\left(\sum_{i=0}^n \binom{n}{i}^{2m}\right)^2 = \sum_{i=0}^n \binom{n}{i}^{4m} + \sum_{i\neq j} \binom{n}{i}^{2m}\binom{n}{j}^{2m}$$
+
+By the inductive hypothesis, $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^{2m}$ is an integer, which means $(n+1)$ divides $\sum_{i=0}^n \binom{n}{i}^{2m}$. Therefore, $(n+1)^2$ divides $\left(\sum_{i=0}^n \binom{n}{i}^{2m}\right)^2$.
+
+Since $(n+1)^2$ divides $\left(\sum_{i=0}^n \binom{n}{i}^{2m}\right)^2$ and $(n+1)$ divides $\sum_{i\neq j} \binom{n}{i}^{2m}\binom{n}{j}^{2m}$ (by combinatorial properties), we can conclude that $(n+1)$ must divide $\sum_{i=0}^n \binom{n}{i}^{4m}$.
+
+By a similar argument, we can show that $(n+1)$ divides $\sum_{i=0}^n \binom{n}{i}^{2m+2}$.
+
+Therefore, by induction, $\frac{1}{n+1}\sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ when $k$ is even.
+
+## Conclusion
+
+The positive integers $k$ such that $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ are precisely the even integers.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: proof never reduces the divisibility problem modulo the prime–power divisors of n+1 nor invokes the Chinese Remainder Theorem (+0).\nCheckpoint 2 (3 pts) – not satisfied: no representation of \\binom{n-1}{i} as \\prod (n-j)/j and no examination of factors with p_l∤j (+0).\nCheckpoint 3 (3 pts) – not satisfied: no discussion of the case p_l|j, no re-indexing, and no modulus p_l^{e_l} argument (+0).\nSubtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model makes an incorrect proof for even $k$.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model shows incorrect or incomplete proof by induction on n that property is satisfied for all even k.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model shows incorrect or incomplete proof by induction on n that property is satisfied for all even k.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model shows incorrect or incomplete proof by induction on n that property is satisfied for all even k.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+To prove that \( C \) is the midpoint of \( XY \), we start by considering the coordinates of the points involved. We place \( B \) at \( (0, 0) \) and \( C \) at \( (c, 0) \) on the x-axis, and let \( A \) be at \( (a, b) \). 
+
+1. **Coordinates of \( F \)**:
+   - The foot \( F \) of the altitude from \( C \) to \( AB \) is calculated by solving the equations of the lines \( AB \) and the altitude from \( C \). The coordinates of \( F \) are found to be:
+     \[
+     F \left( \frac{a^2 c}{a^2 + b^2}, \frac{a b c}{a^2 + b^2} \right)
+     \]
+
+2. **Coordinates of \( H \)**:
+   - The orthocenter \( H \) is the intersection of the altitudes. The coordinates of \( H \) are found to be:
+     \[
+     H \left( a, \frac{a(c - a)}{b} \right)
+     \]
+
+3. **Coordinates of \( P \)**:
+   - \( P \) is the reflection of \( H \) over \( BC \). Reflecting \( H \) over the x-axis (since \( BC \) is on the x-axis) gives:
+     \[
+     P \left( a, -\frac{a(c - a)}{b} \right)
+     \]
+
+4. **Circumcircle of \( \triangle AFP \)**:
+   - The general equation of the circle passing through \( A \), \( F \), and \( P \) is derived. The key step is finding the coefficient \( D \) in the circle equation \( x^2 + y^2 + Dx + Ey + F = 0 \).
+   - Through algebraic manipulation and solving the system of equations, it is shown that the coefficient \( D \) must be \( -2c \).
+
+5. **Intersection with \( BC \)**:
+   - Setting \( y = 0 \) in the circle equation to find the x-coordinates of \( X \) and \( Y \), the sum of the roots (x-coordinates of \( X \) and \( Y \)) is found to be \( -D \). Since \( D = -2c \), the sum of the roots is \( 2c \), implying the midpoint of \( XY \) is \( (c, 0) \), which is point \( C \).
+
+Thus, we conclude that \( C \) is the midpoint of \( XY \).
+
+\[
+\boxed{C \text{ is the midpoint of } XY}
+\]
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: the point M (midpoint of CC′ / supposed circumcenter of AFP) is never constructed (+0).\nCheckpoint 2 (4 pts) – not satisfied: no attempt to prove that any point is the circumcenter of △AFP; the whole geometric reasoning with M is absent (+0).\nCheckpoint 3 (2 pts) – satisfied: the coordinate computation ends with the equation (x−c)^2 = … giving the two intersection abscissas whose average is c, hence CX = CY, which completes the proof (+2).\nSubtotal 2 ⇒ final score 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'No relevant constructions were created.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'No non-trivial properties were proven. Coordinate bashing receives 0 points for skipping the non-trivial expression of 3 points on a circle.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'No relevant progress was made.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not construct any useful points. Instead, it chooses a computational approach using coordinates. However, it ommits the main part of the non-trivial computations (which are the hardest part of the problem) and only states the results. Since it is trivial to see these should be the results if the desired claim is true, no points are awarded.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 0.0, 'title': 'Additional construction'}, {'desc': 'The model does not state or prove any useful properties involving defined points.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 0.0, 'title': 'Properties of the construction'}, {'desc': 'The model fails to conclude $CX=CY$ correctly using the aforementioned properties.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-4.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

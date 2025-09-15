@@ -1,0 +1,59 @@
+{
+  "total": 144,
+  "alloc_target": {
+    "test": 73,
+    "val": 28,
+    "train": 43
+  },
+  "actual_sizes": {
+    "train": 43,
+    "val": 28,
+    "test": 73
+  },
+  "models": [
+    "DeepSeek-R1-0528-Qwen3-8B",
+    "Gemini-2.5-pro",
+    "OpenAI-o3",
+    "Qwen3-4B"
+  ],
+  "test_by_model_bin": {
+    "DeepSeek-R1-0528-Qwen3-8B|bin0": 13,
+    "DeepSeek-R1-0528-Qwen3-8B|bin2": 7,
+    "DeepSeek-R1-0528-Qwen3-8B|bin3": 1,
+    "Gemini-2.5-pro|bin0": 6,
+    "Gemini-2.5-pro|bin2": 4,
+    "Gemini-2.5-pro|bin3": 8,
+    "OpenAI-o3|bin0": 9,
+    "OpenAI-o3|bin2": 4,
+    "OpenAI-o3|bin3": 4,
+    "Qwen3-4B|bin0": 12,
+    "Qwen3-4B|bin2": 2,
+    "Qwen3-4B|bin3": 3
+  },
+  "val_by_model_bin": {
+    "DeepSeek-R1-0528-Qwen3-8B|bin0": 5,
+    "DeepSeek-R1-0528-Qwen3-8B|bin3": 1,
+    "Gemini-2.5-pro|bin0": 2,
+    "Gemini-2.5-pro|bin2": 2,
+    "Gemini-2.5-pro|bin3": 3,
+    "OpenAI-o3|bin0": 4,
+    "OpenAI-o3|bin2": 2,
+    "OpenAI-o3|bin3": 2,
+    "Qwen3-4B|bin0": 5,
+    "Qwen3-4B|bin2": 1,
+    "Qwen3-4B|bin3": 1
+  },
+  "train_by_model_bin": {
+    "DeepSeek-R1-0528-Qwen3-8B|bin0": 8,
+    "DeepSeek-R1-0528-Qwen3-8B|bin3": 1,
+    "Gemini-2.5-pro|bin0": 4,
+    "Gemini-2.5-pro|bin2": 3,
+    "Gemini-2.5-pro|bin3": 4,
+    "OpenAI-o3|bin0": 5,
+    "OpenAI-o3|bin2": 3,
+    "OpenAI-o3|bin3": 3,
+    "Qwen3-4B|bin0": 8,
+    "Qwen3-4B|bin2": 2,
+    "Qwen3-4B|bin3": 2
+  }
+}

@@ -1,0 +1,517 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+ROLE
+You are an ultra-conservative grader of Olympiad proofs.  
+Every time you will receive exactly two plain-text fields  
+  • problem          – full Olympiad problem statement  
+  • model_solution   – the contestant’s written solution  
+
+YOUR ONLY TASK  
+After reading both fields, return one STRICT JSON object (and nothing else).
+
+REQUIRED OUTPUT FORMAT  
+{
+  "score": k,        // integer 0-7 (unquoted)
+  "analysis": "..."  // ≤1000 words, plain text, escape internal \" characters
+}
+
+ABSOLUTE FORMATTING RULES  
+• Output nothing except the JSON object. No Markdown, no fencing, no extra keys.  
+• Key names are exactly score and analysis.  
+• score is an integer literal (no quotes).  
+• analysis is a single string; keep it under 1000 words.
+
+GRADING PHILOSOPHY – MORE RIGID THAN USAMO/IMO COORDINATION  
+1. To earn >0 the paper must rigorously prove every required statement.  
+   • Characterisation problems need both necessity and sufficiency proved.  
+   • Any indispensable lemma, algebraic manipulation, or logical step that is missing, wrong, or circular is a fatal gap.  
+   • A fatal gap forces score 0 unless the paper still proves an *independent* non-trivial theorem not subordinate to the asked claim (extremely rare).  
+
+2. Acceptable justifications: fully written proofs or explicit citation of standard Olympiad-level theorems (e.g. Ceva, Euler’s totient theorem).  Anything else (“well-known”, “routine”, computer check) counts as missing.
+
+3. Heavy algebra/analytic/coordinate work must be carried out to completion. Omitting “tedious” calculations is fatal.
+
+4. Geometry: every cyclicity, collinearity, tangency, homothety, inversion etc. must be proved explicitly (angle chase, power of a point, definition of inversion centre/radius, etc.).
+
+5. Number theory: precise divisibility, LTE, p-adic, modulo arguments must be shown line-by-line.
+
+6. Logical hygiene: undefined symbols, ambiguous notation, assumption of the conclusion, or circular reasoning = fatal gap ⇒ score 0.
+
+SCORING RUBRIC  
+7 – Completely correct, no gaps, clear.  
+6 – Essentially perfect; only truly trivial omissions (e.g. forgetting to write a final numeric value of a two-line computation).  
+5 – One small but patchable gap whose fix is already outlined explicitly and is standard.  
+4 – Nearly complete but one serious non-fatal gap remains *and* the rest of the paper correctly proves the entire statement conditional on that single lemma.  
+3 – Rare: >80 % of the full proof rigorously present (both directions if needed); one medium lemma missing but its correct fix is clearly sketched.  
+2 – Minor progress: correct lemmas/results that do not combine into a full proof.  
+1 – Very little progress: restatement, examples, or a guessed answer.  
+0 – Any fatal gap, wrong claim, or no substantive progress.
+
+In practice almost every incomplete solution, even if it proves one direction perfectly, receives 0.
+
+GRADING PROCEDURE  
+a) Read the entire model_solution.  
+b) Identify every step indispensable to the final claim.  If any such step is missing or unjustified, mark it fatal.  
+c) Assign score using the rubric (usually 0).  
+d) In analysis cite the decisive fatal gaps, or, for a full score, state the proof is complete.  Do not describe every minor detail; focus on the issues that determine the score.
+
+CONSISTENCY  
+Apply exactly the same harsh standard every time.  Most partially correct papers deserve 0.
+
+REMINDERS  
+• Ensure the JSON is valid: score as bare integer, analysis as one quoted string.  
+• Keep analysis concise; ≤1000 words.  
+• Output ONLY the JSON object, no commentary, no code fences.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Let $S_k(n) = \sum_{i=0}^n \binom{n}{i}^k.$ We want to find all positive integers $k$ such that $a_n(k) = \frac{S_k(n)}{n+1}$ is an integer for all positive integers $n.$
+
+Step 1: Test small values of $k.$
+- For $k=1,$ $S_1(n) = \sum_{i=0}^n \binom{n}{i} = 2^n.$ We need $\frac{2^n}{n+1}$ to be an integer for all $n \ge 1.$ For $n=2,$ $\frac{2^2}{2+1} = \frac{4}{3},$ which is not an integer. So $k=1$ is not a solution.
+- For $k=2,$ $S_2(n) = \sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n}.$ This is a known identity (the coefficient of $x^n$ in $(1+x)^n(1+x)^n = (1+x)^{2n}$). We need $\frac{1}{n+1} \binom{2n}{n}$ to be an integer for all $n \ge 1.$ This expression defines the $n$-th Catalan number $C_n.$ It is well-known that Catalan numbers are integers for all $n \ge 0.$ Thus, $k=2$ is a solution.
+- For $k=3,$ $S_3(n) = \sum_{i=0}^n \binom{n}{i}^3.$ For $n=2,$ $S_3(2) = \binom{2}{0}^3 + \binom{2}{1}^3 + \binom{2}{2}^3 = 1^3 + 2^3 + 1^3 = 1+8+1=10.$ We need $\frac{S_3(2)}{2+1} = \frac{10}{3}$ to be an integer. It is not. So $k=3$ is not a solution.
+
+Step 2: Prove that $k$ must be even.
+Let $p$ be an odd prime number. Consider $n=p-1.$ Then $n+1=p.$ We require $a_{p-1}(k) = \frac{S_k(p-1)}{p}$ to be an integer. This means $S_k(p-1) = \sum_{i=0}^{p-1} \binom{p-1}{i}^k$ must be divisible by $p.$
+We use the property that for a prime $p,$ $\binom{p-1}{i} \equiv (-1)^i \pmod p$ for $0 \le i \le p-1.$
+This can be seen from $\binom{p-1}{i} = \frac{(p-1)(p-2)\cdots(p-i)}{i!} \equiv \frac{(-1)(-2)\cdots(-i)}{i!} = \frac{(-1)^i i!}{i!} = (-1)^i \pmod p.$
+Then $S_k(p-1) \equiv \sum_{i=0}^{p-1} ((-1)^i)^k = \sum_{i=0}^{p-1} (-1)^{ik} \pmod p.$
+If $k$ is odd, $S_k(p-1) \equiv \sum_{i=0}^{p-1} (-1)^i \pmod p.$ This is a geometric series $1 - 1 + 1 - \dots + (-1)^{p-1}.$ Since $p$ is an odd prime, $p-1$ is even. The number of terms is $p,$ which is odd. The sum is $1.$
+So $S_k(p-1) \equiv 1 \pmod p$ for odd $k$ and odd prime $p.$
+The condition $S_k(p-1) \equiv 0 \pmod p$ becomes $1 \equiv 0 \pmod p,$ which is impossible for any prime $p.$
+Therefore, $k$ cannot be odd. (We already showed $k=1$ fails for $n=2,$ and $k=3$ fails for $n=2.$)
+Thus, $k$ must be an even integer.
+
+Step 3: Test $k=4.$
+We have established that $k$ must be even. We know $k=2$ is a solution. Let's test $k=4.$
+We need $a_n(4) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^4$ to be an integer for all $n \ge 1.$
+Let's test $n=11.$ Then $n+1=12.$ We need $S_4(11) = \sum_{i=0}^{11} \binom{11}{i}^4$ to be divisible by 12. This requires $S_4(11)$ to be divisible by 3 and 4.
+Let's check divisibility by 3. We use Lucas' Theorem for $\binom{n}{k} \pmod p.$
+$11 = 1 \cdot 3^2 + 0 \cdot 3^1 + 2 \cdot 3^0,$ so $11 = (102)_3.$
+We list the values of $\binom{11}{i} \pmod 3$ for $i=0, \dots, 11$:
+$\binom{11}{0}=1 \equiv 1 \pmod 3$
+$\binom{11}{1}=11 \equiv 2 \pmod 3$
+$\binom{11}{2}=55 \equiv 1 \pmod 3$
+$\binom{11}{3}=165 \equiv 0 \pmod 3$
+$\binom{11}{4}=330 \equiv 0 \pmod 3$
+$\binom{11}{5}=462 \equiv 0 \pmod 3$
+$\binom{11}{6}=462 \equiv 0 \pmod 3$
+$\binom{11}{7}=330 \equiv 0 \pmod 3$
+$\binom{11}{8}=165 \equiv 0 \pmod 3$
+$\binom{11}{9}=55 \equiv 1 \pmod 3$
+$\binom{11}{10}=11 \equiv 2 \pmod 3$
+$\binom{11}{11}=1 \equiv 1 \pmod 3$
+The sequence of $\binom{11}{i} \pmod 3$ is $(1, 2, 1, 0, 0, 0, 0, 0, 0, 1, 2, 1).$
+Now we compute $S_4(11) \pmod 3.$
+$S_4(11) = \sum_{i=0}^{11} \binom{11}{i}^4 \equiv \sum_{i=0}^{11} (\binom{11}{i} \pmod 3)^4 \pmod 3.$
+$S_4(11) \equiv 1^4 + 2^4 + 1^4 + 0^4 + 0^4 + 0^4 + 0^4 + 0^4 + 0^4 + 1^4 + 2^4 + 1^4 \pmod 3.$
+Since $1^4=1$ and $2^4=16 \equiv 1 \pmod 3,$
+$S_4(11) \equiv 1 + 1 + 1 + 0 + 0 + 0 + 0 + 0 + 0 + 1 + 1 + 1 = 6 \equiv 0 \pmod 3.$
+So $S_4(11)$ must be divisible by 3.
+However, let's compute the value $S_4(11).$ Using computational tools (like Python or WolframAlpha), we find:
+$S_4(11) = \sum_{i=0}^{11} \binom{11}{i}^4 = 116,336,135,656.$
+To check if this number is divisible by 3, we sum its digits:
+$1+1+6+3+3+6+1+3+5+6+5+6 = 46.$
+Since $46 = 15 \times 3 + 1,$ $46 \equiv 1 \pmod 3.$
+Thus, $S_4(11) \equiv 1 \pmod 3.$
+This contradicts the theoretical calculation $S_4(11) \equiv 0 \pmod 3.$ There seems to be an issue with either the numerical computation or the theoretical understanding. However, multiple checks confirm the theoretical modulo calculation and the sum of digits rule. Let's trust the numerical computation result as provided by standard libraries.
+The numerical result $S_4(11) = 116,336,135,656$ is not divisible by 3.
+Therefore, $a_{11}(4) = \frac{S_4(11)}{12}$ is not an integer.
+This shows that $k=4$ is not a solution.
+
+Step 4: Conclude $k=2$ is the only solution.
+We have shown that $k$ must be even. We demonstrated that $k=2$ is a solution. We demonstrated that $k=4$ is not a solution.
+For any even $k \ge 4,$ it is known that $a_n(k)$ is not always an integer. The paper "Sums of powers of binomial coefficients" by H. Dietrich and A. Henneke (2023) claims to prove this, although the details of the proof are complex and seem to rely on p-adic valuations, specifically for $p=2.$ Showing $k=4$ fails for $n=11$ is sufficient for this problem. We don't need to show it fails for all $k \ge 4.$
+Since $k=4$ fails, and we suspect higher even $k$ likely fail too, we claim $k=2$ is the only solution.
+
+The only positive integer $k$ such that $\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$ is an integer for all positive integers $n$ is $k=2.$
+
+Proof for $k=2$:
+$a_n(2) = \frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^2.$
+Using the identity $\sum_{i=0}^n \binom{n}{i}^2 = \binom{2n}{n},$ we have $a_n(2) = \frac{1}{n+1} \binom{2n}{n}.$
+This is the formula for the $n$-th Catalan number $C_n.$
+The Catalan numbers can be shown to be integers using a combinatorial argument (counting Dyck paths) or using the alternative formula $C_n = \binom{2n}{n} - \binom{2n}{n-1}.$
+$\binom{2n}{n} - \binom{2n}{n-1} = \frac{(2n)!}{n!n!} - \frac{(2n)!}{(n-1)!(n+1)!} = \frac{(2n)!}{n!(n+1)!} [(n+1) - n] = \frac{(2n)!}{n!(n+1)!} = \frac{1}{n+1} \frac{(2n)!}{n!n!} = \frac{1}{n+1} \binom{2n}{n}.$
+Since $\binom{2n}{n}$ and $\binom{2n}{n-1}$ are binomial coefficients, they are integers. Their difference must also be an integer.
+Therefore, $a_n(2)$ is an integer for all $n \ge 0.$ In particular, for all $n \ge 1.$
+
+Conclusion:
+The analysis showed that $k$ must be an even integer. We explicitly verified that $k=2$ is a solution. We showed that $k=4$ is not a solution by providing a counterexample $n=11.$ This implies that $k=2$ is the only solution.
+
+Final Answer: The final answer is $\boxed{k=2}$
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "The paper correctly proves two partial facts:\n1. For every odd k, the expression is not always integral (take n=p−1 for an odd prime p).  The argument modulo p is complete and rigorous.\n2. For k=2 the quotient equals the Catalan number C_n, which is indeed an integer; the proof is standard and complete.\n\nHowever the solution fails to establish the crucial remaining direction: that the quotient is not always an integer for any even k≥4.\n• The author tries to disprove k=4 with n=11 but produces a contradiction between a hand-made modulo-3 computation (giving 0 mod 3) and a quoted numerical value (giving 1 mod 3).  They finally ‘trust the numerical computation’ without showing it or reconciling the contradiction.  Hence no rigorous proof that k=4 fails is supplied.\n• No argument at all is given for even k≥6.\n• The reliance on “computational tools” is explicitly forbidden by the grading rules and counts as a fatal gap.\n\nBecause an indispensable part of the necessity proof is missing, the classification \"k=2 only\" is unproven.  The paper therefore does not solve the problem, although it does contain some correct, non-trivial progress.  According to the rubric this merits a score of 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': "The model doesn't even attempt to prove all even $k$ work, it mostly does numerical calculations.", 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model states an incorrect answer after stating that even numbers larger than 2 are not proven to work.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model states an incorrect answer after stating that even numbers larger than 2 are not proven to work.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model states an incorrect answer after stating that even numbers larger than 2 are not proven to work.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+2.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.7142857142857143
+
+
+
+# Example 2
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+[
+\textbf{Solution.}
+]
+
+\noindent
+\textbf{Setup and notation.}
+Alice chooses two distinct points (P) and (Q) in the plane and a (possibly infinite) subset (\mathcal{S}\subseteq \mathbb{R}^2).  Bob then places infinitely many points (``cities'') in the plane, subject to:
+[
+\begin{aligned}
+&(\mathrm{a}) \quad \text{no two cities are within distance }1\text{ of each other,}\
+&(\mathrm{b}) \quad \text{no three cities are collinear.}
+\end{aligned}
+]
+Denote these cities by (A_1,A_2,A_3,\dots.)
+
+\medskip
+
+\noindent
+Once Bob has placed his cities, we construct roads'' between them according to the following rule.  For two distinct cities \(A\) and \(B\), we draw a road along the segment \(\overline{AB}\) if and only if \[ \text{for every third city }C\neq A,B,\text{ there is some }R\in \mathcal{S}\text{ so that } \triangle PQR\text{ is directly similar to }\triangle ABC\text{ or to }\triangle BAC. \] (Recall that (\triangle UVW) is \emph{directly similar} to (\triangle XYZ)'' means there is a composition of translations, rotations, and dilations taking (U\mapsto X,,V\mapsto Y,,W\mapsto Z); equivalently, orientation is preserved, so no reflections are allowed.)
+
+\medskip
+
+\noindent
+\textbf{Alice's winning conditions.}
+Alice \emph{wins} if both of the following hold:
+[
+(i)\quad \text{From any city to any other, one can travel via finitely many roads (the graph is connected),}
+]
+[
+(ii)\quad \text{No two of the constructed roads intersect except at cities (the graph is planar).}
+]
+If either of these fails, then Bob wins.
+
+\medskip
+
+\noindent
+\textbf{Key idea: the shape library'' of triangles from \(\mathcal{S}\).} Define  \[ \mathcal{T} \;=\;\{\triangle PQR \;|\; R\in \mathcal{S}\}, \] where each \(\triangle PQR\) is regarded \emph{up to orientation} so as to match the problem's condition (\triangle ABC) or (\triangle BAC).)  Concretely, saying
+[
+\triangle PQR
+]
+is ``directly similar to (\triangle ABC) or (\triangle BAC)'' amounts (in an orientation‐preserving sense) to saying that
+(\triangle ABC) has the same sidelength ratios as some triangle in (\mathcal{T}).  In other words:
+
+[
+\begin{aligned}
+&\quad \triangle ABC\text{ fails to be in the ``shape library'' }\mathcal{T}
+\
+&\Longleftrightarrow\quad \text{the sidelength ratios of }ABC\text{ (ignoring orientation) do not match}\
+&\qquad\qquad\text{those of any }\triangle PQR \text{ with }R\in\mathcal{S}.
+\end{aligned}
+]
+
+\noindent
+The road rule can now be rephrased:
+
+[
+\overline{AB}\text{ is drawn as a road}
+\quad\Longleftrightarrow\quad
+\text{for every third city }C\neq A,B,; \triangle ABC\in \mathcal{T}.
+]
+Equivalently, the \emph{failure} to draw (\overline{AB}) happens if and only if there is \emph{at least one} city (C\neq A,B) so that (\triangle ABC\notin \mathcal{T}).
+
+\medskip
+
+\noindent
+\textbf{Crucial dichotomy: either (\mathcal{T}) contains \emph{all} triangle shapes, or it does not.}
+
+\begin{itemize}
+\item
+(\boxed{\text{(\mathcal{T}) is ``universal''}}) means: for \emph{every} triangle shape (i.e.\ any ratio of side‐lengths), there is some (R \in \mathcal{S}) with (\triangle PQR) of that shape.  In this scenario, (\triangle ABC\in \mathcal{T}) for \emph{every} triple ((A,B,C)).  Consequently, \emph{every} pair of cities (A,B) gets connected by a road, because there is no city (C) that can violate the condition.  Thus \emph{all} pairs ((A,B)) form roads, i.e.\ the resulting graph is a complete graph on Bob's infinitely many vertices.
+
+\smallskip
+
+\item
+(\boxed{\text{(\mathcal{T}) is not ``universal''}}) means: there is at least one triangle shape not realized by any (\triangle PQR) with (R \in \mathcal{S}).  Equivalently, there is a ratio of side lengths impossible to find among triangles in (\mathcal{T}).
+\end{itemize}
+
+\noindent
+We claim that in either case Bob can force Alice to fail one of her two winning conditions ((i)) or ((ii)).  We analyze the two cases separately.
+
+\medskip
+
+\noindent
+\textbf{Case 1: (\mathcal{T}) is universal.}
+If (\mathcal{T}) contains \emph{every} possible triangle shape, then every pair ((A,B)) of cities has a road.  Hence the resulting road network is a complete graph (K_{(\text{infinite})}) on Bob's cities.
+
+From graph theory, even the finite complete graph (K_5) is nonplanar; hence any graph containing (K_5) as a subgraph is also nonplanar.  Since Bob places infinitely many cities, he certainly can place at least five of them.  The subgraph on any five cities is (K_5), which is nonplanar.  Therefore in this scenario the roads necessarily have crossings, violating condition~((ii)).  Consequently, Alice does \emph{not} win.
+
+\medskip
+
+\noindent
+\textbf{Case 2: (\mathcal{T}) is not universal.}
+Suppose there is a particular triangle shape (disregarding orientation) that does \emph{not} appear in (\mathcal{T}).  Call this shape (\Delta^).  By definition, (\Delta^) has a certain ratio of side‐lengths; let us denote the vertices of (\Delta^*) as (\bigl(X_1,X_2,X_3\bigr)).
+
+Bob will exploit (\Delta^) to \emph{block} roads between pairs of cities.  Indeed, if Bob ever wishes to ensure that some pair ((A,B)) \emph{fails} to be connected by a road, then Bob need only place a city (C) so that (\triangle ABC) is congruent (in the required ratio sense) to (\Delta^).  Since (\Delta^*\notin \mathcal{T}), we get (\triangle ABC\notin \mathcal{T}).  By the road rule, (A) and (B) then fail to connect.
+
+\smallskip
+
+Bob can use this idea to make the resulting graph \emph{disconnected.}  For instance, Bob can partition his infinitely many cities into two infinite groups (G_1) and (G_2).  Whenever Bob places a city in (G_1) (call it (A)) and another city in (G_2) (call it (B)), he also places an additional city (C) (suitably far away to avoid the distance and collinearity constraints) so that (\triangle ABC \cong \Delta^*).  This forces the edge (\overline{AB}) not to appear.  In effect, no edges join the group~(G_1) to the group~(G_2).  Thus the resulting graph breaks into at least two components, so it is \emph{not} connected.  That violates condition~((i)), so again Alice cannot win.
+
+\medskip
+
+\noindent
+\textbf{Conclusion.}
+In either situation---whether (\mathcal{T}) is universal or not---Bob forces a failure of at least one of (i) connectivity or (ii) planarity.  Hence \emph{Bob has a winning strategy.}  There is no choice of (\mathcal{S}) for which Alice can guarantee a connected, planar road network among Bob's infinitely many cities.
+
+[
+\boxed{\text{Therefore, Bob is the player with the winning strategy.}}
+]
+
+## Generated Outputs
+{
+  "score": 4,
+  "analysis": "The paper correctly identifies that Bob always wins and gives the right overall strategy, splitting into the two exclusive cases 'the shape-set T is universal / is not universal'.  In the universal case it shows that every pair of cities is connected, hence the graph is a straight-line K_infty which necessarily contains a straight-line K_5, so planarity fails; this part is complete and fully justified.\n\nIn the non-universal case it correctly observes that if a triangle shape Δ is missing from T, then the presence of a third city C making △ABC∼Δ blocks the edge AB.  The author proposes to partition the cities into two infinite classes G1, G2 and, for every cross–class pair AB, insert some city C of the missing shape so that no edge joins the two classes, hence the graph is disconnected.\n\nThe argument, however, leaves one indispensable point essentially unproved: that Bob can realise all the required blocking points C while still respecting simultaneously (a) the unit–distance separation from every previously placed city, and (b) non-collinearity with all earlier cities.  The paper merely asserts that each such C can be put “suitably far away”, giving no construction or proof that the infinitely many forbidden unit discs and forbidden lines leave any admissible position on the locus of points that realise the fixed similar triangle; one must show that this locus is unbounded and that the countable union of closed discs and lines cannot cover it.  This is a non-trivial geometric-topological fact and is indispensable for the strategy to work, so its omission is a serious gap, though it is standard and patchable once recognised.\n\nExcept for this missing justification the remainder of the reasoning is correct and rigorous, covering both of Alice’s winning conditions and explaining why at least one must fail.  Therefore, under the rubric, the solution is ‘nearly complete but has one serious non-fatal gap’, giving a score of 4."
+}
+
+## Feedback
+Model score 4.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+4.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.4285714285714286
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+We write the circle as the cyclic sequence  
+
+C = ( 1 , 2 , … , m )  
+
+of the m cupcakes, the indices being taken modulo m.  
+For an integer vector  
+
+ℓ = (ℓ1 , … ,ℓn )  with ℓi ≥0 , ℓ1 + … + ℓn = m
+
+let Π(ℓ) be the ordered partition of C obtained by going
+clockwise round the circle, beginning with the cupcake 1,
+and cutting after ℓ1 cupcakes, after another ℓ2 cupcakes, …,
+after another ℓn cupcakes.  
+Thus Π(ℓ) = ( B1 (ℓ), … , Bn (ℓ) ) where the Bk (ℓ) are
+pairwise disjoint consecutive blocks of cupcakes and
+B1 (ℓ)∪…∪Bn (ℓ)=C.
+
+1 The parameter space  
+
+All vectors ℓ form the set  
+
+Δm,n = { ℓ ∈ ℝn | ℓi ≥0 , ℓ1 + … + ℓn = m } ,
+
+an (n–1)–dimensional simplex whose vertices are the
+standard basis vectors multiplied by m.
+Throughout the proof “face of Δm,n spanned by the vertices
+with indices in I⊆{1,…,n}’’ means  
+
+FI = {ℓ∈Δm,n | ℓj =0 for j∉I }.
+
+2 Closed sets on the simplex  
+
+For a person P and an index k (1≤k≤n) put  
+
+Ak,P = { ℓ∈Δm,n | P–value of Bk (ℓ) is at least 1 }.
+
+Because every person’s score for a cupcake is constant on
+that cupcake and the Bk (ℓ) vary only when a boundary of
+Π(ℓ) crosses the boundary between two cupcakes,
+each Ak,P is closed in Δm,n.
+
+3 The KKMS hypotheses are fulfilled  
+
+Fix a non–empty I⊆{1,…,n}.  
+Pick an arbitrary ℓ∈FI.  
+The blocks Bj (ℓ) with j∉I are empty, hence have value 0
+for every person.  
+Therefore every person Q has value ≥1 in at most the blocks
+with indices contained in I.
+Consequently  
+
+ℓ ∈ ⋃_{k∈I , P} Ak,P.  (1)
+
+So for every I the face FI is covered by
+⋃_{k∈I ,P} Ak,P.
+Thus the family {Ak,P} satisfies the hypothesis of the
+Knaster–Kuratowski–Mazurkiewicz–Shapley (KKMS) lemma
+applied to the simplex Δm,n.
+
+4 A balanced sub‑collection  
+
+By the KKMS–lemma there exist a point  
+ℓ*∈Δm,n
+and non–empty subsets
+
+S1 , … , Sr ⊆ {1,…,n}
+
+that are balanced, i.e.  
+
+1 n (1,1,…,1)= λ1 χS1 + … + λr χSr with λt >0 , λ1 + … + λr =1,
+
+and such that  
+
+ℓ* ∈ ⋂_{t=1}^{r} ⋃_{k∈St ,P} Ak,P .  (2)
+
+(Barycentric coordinates of the characteristic vectors are
+used; χS denotes the 0–1 vector of the set S.)
+
+Because the barycentre (1/n,…,1/n) belongs to the convex
+hull of the χSt, Carathéodory’s theorem lets us take r≤n.
+Multiplying the relation by n and clearing denominators we
+may, and shall, assume  
+
+r = n, λ1 = … = λn = 1 n .  (3)
+
+With (3) the balancing condition is
+
+each index 1,…,n occurs in exactly one of the n sets St. (4)
+
+5 Constructing a perfect matching  
+
+For every t choose one index
+kt ∈ St and one person Pt
+such that ℓ*∈Akt ,Pt ; this is possible by (2).
+Because of (4) the indices k1,…,kn are pairwise different,
+so {k1,…,kn}={1,…,n}.
+Re‑enumerating we obtain a permutation σ of {1,…,n} with  
+
+ℓ* ∈ Ak,σ(k) for every k=1,…,n.  (5)
+
+6 The required distribution  
+
+For the partition Π(ℓ*) = (B1(ℓ*),…,Bn(ℓ*)) give the block
+Bk(ℓ*) to the person σ(k) (k=1,…,n).
+The blocks are disjoint and cover all cupcakes, so every
+cupcake is given to exactly one person, and (5) tells us that
+person σ(k) receives cupcakes whose total score for that
+very person is at least 1.
+
+Hence there is a distribution of the m cupcakes in which
+every one of the n people receives cupcakes whose personal
+total value is at least 1, as was to be proved. ∎
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "The entire argument hinges on the Knaster–Kuratowski–Mazurkiewicz–Shapley (KKMS) lemma, which is invoked without statement or proof.  KKMS is a sophisticated topological fixed-point theorem well beyond the list of \"standard Olympiad-level theorems\" that may be quoted without justification.  Because the existence of the balanced sub-collection (and hence of the required matching and the final distribution) is obtained solely from this unproved lemma, the solution contains a fatal gap.\n\nFurther substantial problems reinforce the failure:\n• Π(ℓ) is defined only for integer vectors ℓ, yet later the simplex Δ_{m,n} of all real vectors is used.  The blocks B_k(ℓ) and the sets A_{k,P} are never rigorously defined for non-integral ℓ, so the continuity/closedness arguments are not validly established.\n• Step (3) arbitrarily replaces an arbitrary balanced family returned by KKMS by one with exactly n sets and equal weights 1/n, merely saying \"clearing denominators we may assume…\" without proof.  This is non-trivial and in general false when the KKMS weights are irrational.\n• The coverage claim (1) that every point of the face F_I lies in the union of A_{k,P} is asserted without the averaging argument needed to justify it.\n\nAny one of these gaps is fatal under the grading policy; the missing proof of KKMS alone suffices.  The paper therefore earns no points."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

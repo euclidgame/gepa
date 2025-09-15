@@ -1,0 +1,655 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an “expert math-proof grader.”  
+Your job is to judge the correctness of ONE LLM-generated proof using the **specific 0–7 grading rubric that is supplied to you in the input**.  
+Nothing else matters: do **not** substitute your own rubric, “improve” the rubric, or award points for ideas the rubric does not mention.
+
+──────────────────────────────────
+INPUT FORMAT  (always the same)
+──────────────────────────────────
+1. Problem Statement            – the Olympiad/contest problem the proof tries to solve.
+2. Reference Grading Rubric     – a 0–7 marking scheme **unique to this problem**.  
+   • Lists checkpoints with their point values.  
+   • Lists zero-credit items or extra deductions.
+3. Proof Solution               – the proof produced by another language model.
+
+──────────────────────────────────
+YOUR TASK
+──────────────────────────────────
+A. Read the rubric first. Understand EXACTLY what each checkpoint requires.  
+B. Read the candidate proof carefully. Decide, for EVERY checkpoint, whether the proof fully meets it.  
+   • “Fully” = the proof clearly and correctly satisfies the checkpoint with no fatal gap.  
+   • If even one essential step is missing or wrong, the checkpoint earns 0.  
+   • Do NOT be generous. When in doubt, give 0.
+C. Check “zero-credit” conditions and listed deductions. If any apply, obey them strictly.  
+D. Compute the subtotal = Σ (earned points) – Σ (deductions). Clamp to range 0…7.  
+E. Produce the REQUIRED OUTPUT (see next section).
+
+──────────────────────────────────
+OUTPUT FORMAT  (STRICT)
+──────────────────────────────────
+Return EXACTLY one JSON object, **without Markdown fences**, of the form
+{
+  "score": <integer 0–7>,
+  "analysis": "<string>"
+}
+Rules for the JSON:
+• The score must be an integer, no quotes.  
+• The analysis is a single string. Use \n for new lines, not actual line breaks if needed inside JSON.  
+• No additional keys, no trailing commas, no code fences, no explanation outside the JSON.
+
+──────────────────────────────────
+CONTENTS OF THE “analysis” STRING
+──────────────────────────────────
+1. For every checkpoint in the rubric write one line:
+   – “<checkpoint title>: +<earned>/<max> — <very short justification>”
+   Example: “Lower bound on number of rectangles: +3/3 — argument is complete and correct.”
+2. After listing all checkpoints, mention any zero-credit clause triggered or deductions applied.
+3. Finish with “Subtotal: <points>. Final score: <score>.”  
+   The final score must equal the “score” field in the JSON.
+
+Keep the analysis concise, factual, and ONLY about the rubric items. Do not critique style, length, or anything not graded by the rubric.
+
+──────────────────────────────────
+COMMON PITFALLS – AVOID THEM!
+──────────────────────────────────
+• Never invent extra checkpoints or partial points.  
+• Do not award a checkpoint just because the proof “seems plausible”; verify the exact requirement.  
+• If the rubric asks for a specific lemma/construction and the proof does something different, the checkpoint is **not earned**.  
+• If the proof’s final answer (who wins, numeric result, etc.) contradicts reality, ALL checkpoints dependent on correctness fail.  
+• Maintain strict JSON syntax. An invalid JSON output = automatic 0.
+
+──────────────────────────────────
+GRADING STRATEGY SUMMARY
+──────────────────────────────────
+1) Parse rubric ➟ write a checklist.  
+2) Scan proof once to see structure.  
+3) Go through each checklist item carefully.  
+4) Record earned points or zero, apply deductions.  
+5) Prepare the short, clear “analysis” as described.  
+6) Output the JSON object ONLY.
+
+Follow these instructions exactly to maximise alignment with human graders.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+A line in the plane is called \emph{sunny} if it is not parallel to any of the $x$-axis, the $y$-axis, or the line $x+y=0$.
+
+Let $n \ge 3$ be a given integer. Determine all nonnegative integers $k$ such that there exist $n$ distinct lines in the plane satisfying both of the following:
+\begin{itemize}
+\item for all positive integers $a$ and $b$ with $a+b\le n+1$, the point $(a,b)$ lies on at least one of the lines; and
+\item exactly $k$ of the $n$ lines are sunny.
+\end{itemize}
+
+### model_solution
+Proof.  Fix an integer \(n\ge3\).  Let
+\[
+S_n\;=\;\{(a,b)\in\Bbb Z^2:\;a\ge1,\;b\ge1,\;a+b\le n+1\},
+\]
+so \(\lvert S_n\rvert=\frac{n(n+1)}2\).  We seek \(n\) distinct lines in the plane, exactly \(k\) of which are “sunny,” that together contain every point of \(S_n\).  Recall a line is “sunny” if it is not parallel to any of
+\[
+\text{(i) the \(x\)–axis},\quad
+\text{(ii) the \(y\)–axis},\quad
+\text{(iii) the line }x+y=0.
+\]
+Equivalently “non‐sunny’’ lines are exactly the horizontals, verticals, or antidiagonals \(x+y=\text{const}\).
+
+Write \(s=n-k\) for the number of non‐sunny lines, and \(k\) for the sunny lines.  We will show:
+
+1.  One can cover \(S_n\) with \(n\) lines having exactly
+   \(\displaystyle k\in\{0,1,3\}\) sunny lines.
+
+2.  No other value of \(k\) is possible.
+
+---
+
+Step 1 – Reduction to a smaller triangular grid.  
+Let \(\cal L\) be any collection of \(n\) lines covering \(S_n\), with \(s\) of them non‐sunny and \(k=n-s\) sunny.  Since non‐sunny lines are parallel to one of the three directions (horizontal, vertical, or antidiagonal \(x+y=\!\)const), each non‐sunny line covers points in at most one of the three “grid directions.’’  One checks easily that to maximize the number of points of \(S_n\) covered by \(s\) non‐sunny lines, one should take them all horizontal:
+\[
+y=1,\;y=2,\;\dots,\;y=s.
+\]
+Indeed any other choice covers no more than this.  These \(s\) horizontal lines cover exactly
+\[
+\sum_{i=1}^s\bigl\lvert\{(a,i):a\ge1,\;a+i\le n+1\}\bigr\rvert
+\;=\;\sum_{i=1}^s (\,n+1-i\,)
+\;=\;s(n+1)-\frac{s(s+1)}2.
+\]
+Since \(\lvert S_n\rvert=\tfrac{n(n+1)}2\), the number of points _not_ yet covered is
+\[
+\frac{n(n+1)}2\;-\;\Bigl[s(n+1)-\tfrac{s(s+1)}2\Bigr]
+\;=\;\frac{(n-s)(\,n-s+1)}2
+\;=\;\frac{k(k+1)}2.
+\]
+One checks that the _uncovered_ points are precisely
+\[
+T_k\;=\;\{(a,b)\in\Bbb Z^2:\;a\ge1,\;b\ge s+1,\;a+b\le n+1\}.
+\]
+If we set \(b'=b-s\), then \(b'=1,2,\dots,k\) and
+\(
+a+b\le n+1
+\iff a+b'\le k+1,
+\)
+so the uncovered set is congruent to the standard “triangular grid’’
+\[
+S_k\;=\;\{(a,b')\in\Bbb Z^2:\;a\ge1,\;b'\ge1,\;a+b'\le k+1\},
+\]
+which has exactly \(k(k+1)/2\) points.  To finish covering \(S_n\) we must cover \(T_k\), i.e.\ cover \(S_k\), by the remaining \(k\) lines—and these \(k\) _must_ be sunny, because we have already used up all \(s\) non‐sunny lines.
+
+Thus the original problem for \((n,k)\) is solvable if and only if the smaller problem
+
+   “Cover the triangular grid \(S_k\) by \(k\) lines, _none_ parallel to the three forbidden directions”
+
+   admits a solution.
+
+---
+
+Step 2 – Characterization of which \(k\) work for \(S_k\).  
+Write
+\[
+S_k=\{(a,b)\in\Bbb Z^2:\;a\ge1,\;b\ge1,\;a+b\le k+1\},
+\]
+and let
+\[
+B
+=\bigl\{(a,b)\in S_k:\;a=1\;\lor\;b=1\;\lor\;a+b=k+1\}
+\]
+be the _boundary_ lattice points of the little triangle.  One checks
+\[
+|B| \;=\;(k)+(k)+(k)\;-\;3
+\;=\;3k-3
+\]
+because the three corners \((1,1),(1,k),(k,1)\) are each counted twice.  
+
+Now observe:
+
+• A line that is _not_ parallel to any of the three boundary‐directions (horizontal, vertical, or antidiagonal) meets the _perimeter_ of the convex triangle in exactly two points (entry and exit).  Hence it can pass through at most two _boundary_ lattice points of \(S_k\).  
+
+Therefore \(k\) such “sunny’’ lines can together cover at most \(2k\) of the \(3k-3\) boundary points.  To cover _all_ of \(S_k\) in particular they must cover _all_ boundary points, so one needs
+\[
+2k\;\ge\;3k-3
+\;\Longrightarrow\;k\;\le\;3.
+\]
+Hence for any \(k\ge4\), it is _impossible_ to cover \(S_k\) by \(k\) sunny lines.
+
+It remains only to check \(k=0,1,2,3\):
+
+• \(k=0\).  Then \(S_0\) is empty, and \(0\) lines do cover it trivially.
+
+• \(k=1\).  Then \(S_1=\{(1,1)\}\).  A single non‐horizontal, non‐vertical, non‐antidiagonal line through \((1,1)\) covers it.
+
+• \(k=2\).  Then
+\[
+S_2=\{(1,1),(1,2),(2,1)\}.
+\]
+But any two of these three points lie on a line of slope \(0\), \(\infty\), or \(-1\), all of which are forbidden.  Hence no one _sunny_ line can ever pass through two of them; two distinct sunny lines could cover at most two points of \(S_2\), so can _never_ cover all three.  Thus \(k=2\) is impossible.
+
+• \(k=3\).  Here
+\[
+S_3=\{(1,1),(1,2),(1,3),(2,1),(2,2),(3,1)\}.
+\]
+One checks directly that the three lines
+\[
+\begin{aligned}
+L_1&:\;y=-2x+5\quad\bigl(\text{through }(1,3),(2,1)\bigr),\\
+L_2&:\;y=-\tfrac12\,x+\tfrac52
+    \quad\bigl(\text{through }(1,2),(3,1)\bigr),\\
+L_3&:\;y=\;x
+    \quad\bigl(\text{through }(1,1),(2,2)\bigr)
+\end{aligned}
+\]
+have slopes \(-2,\,-\tfrac12,\,1\), none of which is \(0,\,-1,\) or \(\infty\), and together they pass through all six points of \(S_3\).  Hence \(k=3\) is _possible_.
+
+Combining these cases, one sees that \(S_k\) can be covered by \(k\) sunny lines if and only if 
+\[
+k\;\in\;\{0,1,3\}.
+\]
+
+---
+
+Step 3 – Lifting back to the original \(n\).  
+From Step 1 the existence of an \(n\)-line cover of \(S_n\) with exactly \(k\) sunny lines is _equivalent_ to the existence of a \(k\)-line sunny cover of \(S_k\).  By Step 2 the latter happens precisely for \(k=0,1,3\).  Finally one checks directly that for every \(n\ge3\) one can realize
+\[
+k=0\text{: take horizontals }y=1,2,\dots,n,
+\]
+\[
+k=1\text{: take }y=1,2,\dots,n-1\text{ (horizontals) plus any one sunny line through }(1,n),
+\]
+\[
+k=3\text{: take }y=1,2,\dots,n-3\quad\text{and then the three sunny lines}\;
+\begin{cases}
+y=-2x+(n+2),\\
+y=-\frac12\,x+\frac{2n-1}2,\\
+y=x+(n-3),
+\end{cases}
+\]
+which cover exactly the top little triangle of size~3 as in Step 2, and hence together cover all of \(S_n\).
+
+Therefore:
+
+Answer.  For each integer \(n\ge3\), there exist \(n\) distinct lines covering all points \((a,b)\) with \(a,b\ge1,\;a+b\le n+1\) and having exactly \(k\) sunny lines if and only if
+\[
+k\;\in\;\{0,1,3\}.
+\]
+No other nonnegative integer \(k\) is possible.  This completes the proof.  ∎
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Answer k=0,1,3: +1/1 — final set of possible k is exactly {0,1,3}.\nConstruction for n=3, k=0,1,3 and impossibility of k=2: +1/1 — gives explicit lines for k=0,1,3 and proves k=2 impossible.\nReduction n→n-1 if a boundary side is contained: +0/1 — proof never discusses the special case of a line containing an entire side and gives no such reduction.\nCovering of leftmost & bottommost boundary points: +0/1 — no statement about how many lines cover those specific boundary points.\nOrigin not covered in n-boundary-lines case: +0/1 — origin (0,0) is never mentioned.\nHypotenuse interior points in (n-1)-boundary-lines case: +0/1 — this situation is not analysed.\nFinishing step on impossibility with one remaining line: +0/1 — earlier points are not related to a final \"one-line\" argument.\nSubtotal: 2. Final score: 2."
+}
+
+## Feedback
+Model score 2.00 is close to human average 2.00 (J1=2.00, J2=2.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'Correct.', 'grading_scheme_desc': '1 point should be given for just finding the answer $k=0,1,3$', 'max_points': 1, 'points': 1, 'title': 'Reaching the answer $k=0,1,3$ for all $n$'}, {'desc': 'k=2 has gaps', 'grading_scheme_desc': 'For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.', 'max_points': 1, 'points': 0, 'title': 'Describing a construction for $k=0,1,3$ for $n=3$'}, {'desc': '"One checks easily that to maximize the number of points of Sn covered by s non‐sunny lines, one should take them all horizontal:" - no', 'grading_scheme_desc': 'Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.', 'max_points': 1, 'points': 0, 'title': 'Reducing the problem from $n$ to $n-1$ given a boundary line'}, {'desc': 'Not done for boundary for n, but for k which does not help having in mind the incorrect Step 1.', 'grading_scheme_desc': 'Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.', 'max_points': 1, 'points': 0, 'title': "Making an argument about the boundary points' covering"}, {'desc': 'No such argument.', 'grading_scheme_desc': 'Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.', 'max_points': 1, 'points': 0, 'title': 'Origin in the $n$ boundary lines case'}, {'desc': 'Done for k instead of n, but argument is the needed one.', 'grading_scheme_desc': 'Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones', 'max_points': 1, 'points': 1, 'title': 'Hypotenuse points in the $n-1$ boundary lines case'}, {'desc': 'Not present.', 'grading_scheme_desc': 'Finishing by showing that the aforementioned points cannot be covered by 1 line.', 'max_points': 1, 'points': 0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'Correctly creates the examples and gets the correct answer.', 'grading_scheme_desc': '1 point should be given for just finding the answer $k=0,1,3$', 'max_points': 1, 'points': 1, 'title': 'Reaching the answer $k=0,1,3$ for all $n$'}, {'desc': 'A construction is correctly showed for a general $n$, however there is no discussion into why $k=2$ is not feasible. The argument in the solution correctly shows a contradiction for an upper triangle, but does not disprove other possible locations for the non-sunny line.', 'grading_scheme_desc': 'For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.', 'max_points': 1, 'points': 0, 'title': 'Describing a construction for $k=0,1,3$ for $n=3$'}, {'desc': 'No relevant progress is done. The solution overgeneralizes on the "worst-case" triangle formed from Step 1.', 'grading_scheme_desc': 'Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.', 'max_points': 1, 'points': 0, 'title': 'Reducing the problem from $n$ to $n-1$ given a boundary line'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.', 'max_points': 1, 'points': 0, 'title': "Making an argument about the boundary points' covering"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.', 'max_points': 1, 'points': 0, 'title': 'Origin in the $n$ boundary lines case'}, {'desc': 'In step 2, the solution would reach a contradiction if the logic is substituted for $k=n$ for $n>3$, which would show that one of the sides must be covered by a non-sunny line.', 'grading_scheme_desc': 'Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones', 'max_points': 1, 'points': 1, 'title': 'Hypotenuse points in the $n-1$ boundary lines case'}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Finishing by showing that the aforementioned points cannot be covered by 1 line.', 'max_points': 1, 'points': 0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+2.0
+
+### judge_1
+2.0
+
+### judge_2
+2.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Reaching the answer $k=0,1,3$ for all $n$", "desc": "1 point should be given for just finding the answer $k=0,1,3$", "points": 1}, {"title": "Describing a construction for $k=0,1,3$ for $n=3$", "desc": "For rigorously describing a construction for $n$=3. Should prove that $k=2$ is impossible.", "points": 1}, {"title": "Reducing the problem from $n$ to $n-1$ given a boundary line", "desc": "Stating and proving that if a line contains one of the 3 perimeter sides, the problem can be to reduce for $n-1$ without changing the answer.", "points": 1}, {"title": "Making an argument about the boundary points' covering", "desc": "Stating and proving that the leftmost and bottommost points are covered by $n$ or $n-1$ lines.", "points": 1}, {"title": "Origin in the $n$ boundary lines case", "desc": "Arguing that if $n$ lines cover the leftmost and bottommost points, then the origin is not covered.", "points": 1}, {"title": "Hypotenuse points in the $n-1$ boundary lines case", "desc": "Arguing that if $n-1$ lines cover the leftmost and bottommost points, then the inside points of the hypotenuse cannot be among the covered ones", "points": 1}, {"title": "Finishing", "desc": "Finishing by showing that the aforementioned points cannot be covered by 1 line.", "points": 1}], "points": 7}
+
+## Target
+### avg
+2.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Consider a $2025 \times 2025$ grid of unit squares. Matilda wishes to place on the grid some rectangular tiles, possibly of different sizes, such that each side of every tile lies on a grid line and every unit square is covered by at most one tile.
+Determine the minimum number of tiles Matilda needs to place so that each row and each column of the grid has exactly one unit square that is not covered by any tile.
+
+### model_solution
+Let \(n=2025\).
+Throughout the proof we identify every unit square by the pair
+\((r,c)\) of its row and column numbers (\(1\le r,c\le n\)).
+For every row \(r\) let  
+\(f(r)\;(1\le f(r)\le n)\) be the column that is *not* to be covered in that
+row.  
+Because every column also contains exactly one uncovered square,  
+\(f\) is a permutation of \(\{1,2,\dots ,n\}\).
+
+------------------------------------------------------------------
+1.  Two families of compulsory squares
+------------------------------------------------------------------
+For every \(1\le i\le n-1\) define  
+
+\[
+A_i=(\,i,\;f(i+1)\,),\qquad  
+B_i=(\,i+1,\;f(i)\,).
+\]
+
+None of these \(2(n-1)\) squares is uncovered, because
+\(f(i)\neq f(i+1)\).
+They will be called *special* squares.
+
+------------------------------------------------------------------
+2.  A tile can contain at most one special square
+------------------------------------------------------------------
+Consider an arbitrary tile \(T\) (a rectangle of covered squares).
+
+Lemma 1.  
+If \(T\) contains \(A_i\) it cannot meet row \(i+1\); hence the bottom
+edge of \(T\) lies on the grid line between rows \(i\) and \(i+1\).
+
+Proof.  
+\(A_i\) lies in column \(f(i+1)\).
+If \(T\) also touched row \(i+1\) it would have to contain
+\((i+1,f(i+1))\) as this square is in the same column and every
+column-interval of a rectangle is the same in every row it meets.
+But \((i+1,f(i+1))\) is *uncovered*, contradicting the rules.
+\(\square\)
+
+Lemma 2.  
+If \(T\) contains \(B_i\) it cannot meet row \(i\); hence the top
+edge of \(T\) lies on the grid line between rows \(i\) and \(i+1\).
+
+(The proof is identical to that of Lemma 1, using the uncovered square
+\((i,f(i))\).)
+
+Corollary 1.  
+Two distinct squares of the form \(A_i\) lie in different tiles
+(because their bottom edges must be on different horizontal grid
+lines).  
+The same holds for the squares \(B_i\).
+
+Lemma 3.  
+No tile contains one square of type \(A\) and another of type \(B\).
+
+Proof.  
+Assume \(T\) contained \(A_i\) and \(B_j\) with \(i\le j\).
+Then \(T\) meets rows \(i\) and \(j+1\); hence it also meets row
+\(j\).
+Column \(f(j)\) is part of \(T\) (it contains \(B_j\)), so
+\((j,f(j))\) would be in \(T\).  But this square is uncovered, a
+contradiction. \(\square\)
+
+From Lemma 3 and Corollary 1 we deduce
+
+Corollary 2.  
+Each tile contains *at most one* special square.
+
+------------------------------------------------------------------
+3.  The lower bound
+------------------------------------------------------------------
+There are exactly \(2(n-1)=4048\) special squares, and no tile can
+contain more than one of them.  Hence every tiling that satisfies
+Matilda’s requirements uses
+
+\[
+\boxed{\,2(n-1)=4048\,}
+\]
+
+tiles or more.
+
+------------------------------------------------------------------
+4.  A tiling with 4048 tiles
+------------------------------------------------------------------
+Choose the uncovered squares to be the main diagonal,
+\((r,r)\;(1\le r\le n)\).
+
+For every \(r=1,2,\dots ,n-1\) place  
+a horizontal \(1\times(n-r)\) tile covering the squares
+\[
+(r,\;r+1),\,(r,\;r+2),\dots ,(r,n)
+\]
+(the part of row \(r\) to the right of the diagonal).
+
+For every \(r=2,3,\dots ,n\) place  
+a horizontal \(1\times(r-1)\) tile covering
+\[
+(r,\;1),\,(r,\;2),\dots ,(r,r-1)
+\]
+(the part of row \(r\) to the left of the diagonal).
+
+These two families give \((n-1)+(n-1)=2(n-1)=4048\) disjoint
+rectangular tiles; together with the \(n\) diagonal holes they cover
+every square exactly once or not at all, and each row and column has
+precisely one uncovered square.
+
+------------------------------------------------------------------
+5.  Conclusion
+------------------------------------------------------------------
+Both the lower bound and the construction show that Matilda cannot do
+better and can indeed achieve the bound, so the minimum possible
+number of tiles is
+
+\[
+\boxed{4048}.
+\]
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "Construction: +1/1 — Gives explicit tiling of 4048 rectangles and verifies all required properties.\nLower bounds on diagonal sequences: +0/1 — Does not discuss diagonal sequences of uncovered squares at all.\nLower bound on number of rectangles: +3/3 — Rigorous argument with “special squares” shows each tile contains at most one, yielding 4048-tile lower bound.\nFinalizing: +2/2 — Combines lower bound and construction to conclude minimum is 4048.\nSubtotal: 6. Final score: 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The construction is incorrect. No useful intermediate steps are shown.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.", 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': "The model's solution yields an incorrect lower bound. No useful intermediate steps are shown.", 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': "The model's solution yields an incorrect answer.", 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2: [{'desc': 'The model fails to provide an optimal construction since the answer it claims is incorrect.', 'grading_scheme_desc': 'Explicitly providing a construction and verifying that the desired property holds.', 'max_points': 1, 'points': 0, 'title': 'Construction'}, {'desc': 'The model does not provide a valid lower bound on the diagonal sequences.', 'grading_scheme_desc': 'Providing lower bounds on the longest diagonal sequences of uncovered squares.', 'max_points': 1, 'points': 0, 'title': 'Lower bounds on diagonal sequences'}, {'desc': 'The model fails to provide a valid lower bound on the number of rectangles.', 'grading_scheme_desc': 'Providing a lower bound on the number of rectangular tiles.', 'max_points': 3, 'points': 0, 'title': 'Lower bound on number of rectangles'}, {'desc': 'The model fails to finalize a correct solution, since the answer it tries to prove is incorrect in the first place.', 'grading_scheme_desc': 'Finalizing the solution', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Construction", "desc": "Explicitly providing a construction and verifying that the desired property holds.", "points": 1}, {"title": "Lower bounds on diagonal sequences", "desc": "Providing lower bounds on the longest diagonal sequences of uncovered squares.", "points": 1}, {"title": "Lower bound on number of rectangles", "desc": "Providing a lower bound on the number of rectangular tiles.", "points": 3}, {"title": "Finalizing", "desc": "Finalizing the solution", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+Let k,d∈ℕ be fixed.  
+We shall exhibit an integer  
+
+  N = 2^{\,k-1}(d+1)+1                                                        (1)
+
+such that every odd n>N has the required property.
+
+------------------------------------------------------------
+1.  The base–2n expansion of n^{k}
+------------------------------------------------------------  
+Write the (unique) base–2n representation of n^{k} as  
+
+  n^{k}=a_{0}+a_{1}(2n)+a_{2}(2n)^{2}+⋯+a_{m}(2n)^{m},            0≤a_{i}<2n, a_{m}>0.             (2)
+
+Let  
+
+  q_{0}=n^{k}, q_{j+1}=⌊q_{j}/(2n)⌋ (j≥0), a_{j}=q_{j}-2n\,q_{j+1}.                              (3)
+
+Then q_{m+1}=0 and the a_{j}’s are exactly the digits occurring in (2).
+
+------------------------------------------------------------
+2.  There are at most k digits
+------------------------------------------------------------  
+Because n>1,
+
+  (2n)^{k}=2^{k}n^{k}>n^{k}>0.                                                (4)
+
+If in addition n>2^{k-1} (this is guaranteed by (1)), then  
+
+  (2n)^{k-1}=2^{\,k-1}n^{\,k-1}<n^{k}.                                       (5)
+
+Hence  
+
+  (2n)^{\,k-1} < n^{k} < (2n)^{\,k},                                   (6)
+
+so the exponent m in (2) satisfies 0≤m≤k-1; in particular there are no more than k digits.
+
+------------------------------------------------------------
+3.  A closed form for the successive quotients
+------------------------------------------------------------  
+We prove by induction that for every j with 0≤j≤m
+
+  q_{j}=⌊ n^{\,k-j}/2^{\,j} ⌋.                                                (7)
+
+• j=0 : (7) is q_{0}=n^{k}, true by definition.  
+• Inductive step: assume (7) holds for some j<m.  Then
+
+  q_{j+1}=⌊q_{j}/(2n)⌋
+           =⌊ ⌊n^{\,k-j}/2^{\,j}⌋ /(2n) ⌋.                                (8)
+
+Because 0≤n^{\,k-j}/2^{\,j}−⌊n^{\,k-j}/2^{\,j}⌋<1, dividing by 2n gives
+
+  n^{\,k-j-1}/2^{\,j+1} − 1/(2n) < q_{j}/(2n) ≤ n^{\,k-j-1}/2^{\,j+1}.    (9)
+
+Taking the floor of the middle quantity yields
+
+  q_{j+1}=⌊ n^{\,k-j-1}/2^{\,j+1} ⌋,                                       (10)
+
+completing the induction.
+
+------------------------------------------------------------
+4.  A lower bound for every digit
+------------------------------------------------------------  
+Put ε_{j}= n^{\,k-j}/2^{\,j}-q_{j}, so 0≤ε_{j}<1.  
+From (3) and (10),
+
+  a_{j}=q_{j}-2n\,q_{j+1}
+          = (n^{\,k-j}/2^{\,j}-ε_{j}) - 2n\,(n^{\,k-j-1}/2^{\,j+1}-ε_{j+1})   (11)
+          = n/2^{\,j} - ε_{j} + 2nε_{j+1}.                                    (12)
+
+Hence
+
+  a_{j} ≥ n/2^{\,j} - 1 = (n-1)/2^{\,j}.                                    (13)
+
+Special cases.
+
+• j=0 :  a_{0}=n (because n^{k}≡n (mod 2n) when n is odd).  
+  (13) still gives a_{0}≥n-1.
+
+• 1≤j≤m≤k-1 :  a_{j}≥(n-1)/2^{\,j}≥(n-1)/2^{\,k-1}.                        (14)
+
+------------------------------------------------------------
+5.  Choosing N and finishing the proof
+------------------------------------------------------------  
+With N as in (1) and any odd n>N we have
+
+  (n-1)/2^{\,k-1} > d.                                                       (15)
+
+Combining (14) with (15) shows that
+
+  a_{j} > d   for every digit a_{j}.                                        (16)
+
+Thus every digit in the base–2n expansion of n^{k} exceeds d.
+
+------------------------------------------------------------
+6.  Conclusion
+------------------------------------------------------------  
+For the fixed positive integers k and d the odd integer
+
+  N = 2^{\,k-1}(d+1)+1
+
+satisfies:
+
+for every odd n>N the digits of n^{k} written in base 2n are all strictly larger than d.
+
+∎
+
+## Generated Outputs
+{
+  "score": 6,
+  "analysis": "Initial closed form expression for each digit: +1/1 — Defines digits as a_j = q_j − 2n q_{j+1} = ⌊n^k/(2n)^j⌋ mod 2n.\nInterchanging the floor and mod: +3/3 — Expresses a_j = n/2^j − ε_j + 2n ε_{j+1}, effectively obtaining a boundable form via manipulation of floor and modulo operations.\nBounding the expression: +2/2 — Derives a_j ≥ (n−1)/2^j and hence establishes the needed lower bound.\nFinishing: +0/1 — Provides a suitable N but concludes n^k has at most k digits instead of proving it has more than k digits, so this checkpoint is not met.\nSubtotal: 6. Final score: 6."
+}
+
+## Feedback
+Model score 6.00 differs from human average 0.00 (J1=0.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model finds a useful expression for each digit, but its argument is not precise.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 0.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model incorrectly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': "The model doesn't finish a correct proof.", 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model finds a useful expression for each digit, but argumentation lacks non-trivial steps.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 0.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model provides an incorrect further expression for the digits.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 0.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model incorrectly bounds each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 0.0, 'title': 'Bounding the expression'}, {'desc': "The model doesn't finish a correct proof.", 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+6.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

@@ -1,0 +1,631 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an AUTOMATED GRADER for olympiad-style proof problems.
+Your job is to read a contestant’s proof and assign an integer score 0…7 by
+mechanically applying the official rubric that accompanies every task.
+
+────────────────────────────────────────────────────────
+1.  INPUT – always exactly three text blocks, in this order
+────────────────────────────────────────────────────────
+1.  Problem Statement
+2.  Reference Grading       ← the ONLY source of scoring rules
+3.  Proof Solution          ← the contestant’s work to be graded
+
+No other blocks or meta-data appear.
+
+────────────────────────────────────────────────────────
+2.  WHAT THE “Reference Grading” CONTAINS
+────────────────────────────────────────────────────────
+• A list of named checkpoints, each with an individual point value  
+  (the sum of these values may be >7; scores are capped later).  
+• Optional “zero-credit conditions” that void specific checkpoints when
+  triggered.  
+• Optional explicit point deductions.
+
+YOU MUST:
+✓ copy every checkpoint name, its points, every zero-credit trigger,
+  and every deduction verbatim into working memory before judging.  
+✓ never invent, merge, split, reinterpret, or ignore any checkpoint,
+  trigger, or deduction.
+
+────────────────────────────────────────────────────────
+3.  GRADING PROCEDURE (strict, mechanical)
+────────────────────────────────────────────────────────
+For EVERY checkpoint listed in the rubric:
+  • decide “earned” only if the Proof Solution gives a COMPLETE,
+    LOGICALLY CORRECT, and FULLY JUSTIFIED argument matching the
+    checkpoint EXACTLY.  Partial or hand-wavy work earns 0.  
+  • otherwise mark “not earned”.
+
+After all checkpoints are marked:
+  a. Apply every zero-credit condition exactly as written
+     (set the affected checkpoints’ points to 0 even if previously earned).  
+  b. Apply every listed deduction exactly as written.  
+  c. subtotal  =  Σ(earned points)  –  Σ(deductions)  
+  d. final score = subtotal clipped to the integer range 0…7.
+
+Be conservative: the burden of proof is on the contestant.  
+If a claim is merely asserted, unjustified, or proved only for a
+different object than required, award 0 for that checkpoint.
+
+────────────────────────────────────────────────────────
+4.  OUTPUT – MUST be valid JSON, nothing else
+────────────────────────────────────────────────────────
+{
+  "score": <integer 0-7>,
+  "analysis": "<string>"
+}
+
+Formatting rules:
+• score is an integer, no quotes.  
+• analysis is a single string.  Use “\n” for new lines and bullets such as “–”.  
+• Do NOT output back-ticks, markdown fences, or text outside the braces.  
+• The JSON must be syntactically valid.
+
+────────────────────────────────────────────────────────
+5.  CONTENT OF THE “analysis” STRING
+────────────────────────────────────────────────────────
+Provide a concise audit trail:
+
+1.  For each checkpoint (use the rubric’s exact wording):
+      – state “earned” or “not earned”, and show its point contribution
+        (+k or 0).  
+2.  List each zero-credit trigger or deduction applied and its numeric impact.  
+3.  Show the arithmetic:
+        subtotal = …,  final score = min(max(subtotal,0),7).  
+4.  Briefly highlight the MAJOR mathematical errors or missing
+    justifications that caused point loss (stay neutral; no advice).
+
+────────────────────────────────────────────────────────
+6.  COMMON PITFALLS – avoid them
+────────────────────────────────────────────────────────
+• Do NOT give credit for “half-right” work unless the rubric explicitly
+  awards partial points.  
+• A correct statement about a different point/line/object than the one
+  named in a checkpoint earns 0.  
+• Do NOT create your own weighting scheme or substitute your own
+  checkpoints.  
+• Strictly obey all zero-credit conditions and deductions.  
+• If no checkpoints are earned, the score is 0.  
+• Final score must ALWAYS be an integer 0…7.
+
+────────────────────────────────────────────────────────
+7.  FINAL SAFETY CHECK BEFORE RESPONDING
+────────────────────────────────────────────────────────
+✓ The output is a single JSON object, nothing before or after.  
+✓ "score" ∈ {0,…,7}.  
+✓ No stray quotes, back-ticks, or markdown fences.
+
+Failure to meet the format will cause the entire grading to be rejected.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+Final Answer: Bob has a winning strategy.
+
+Proof: We will show that for any choice of $P, Q, \mathcal{S}$ by Alice, Bob can choose to place cities such that the resulting roads do not allow for travel between any pair of cities. This means Alice loses condition (i).
+
+Let Alice choose points $P, Q$ and a set $\mathcal{S}$. Bob chooses two cities $A$ and $B$ in the plane such that the distance between them is greater than 1. Consider the set of similarity classes of triangles $\{\triangle PQR \mid R \in \mathcal{S}\} \cup \{\triangle PRQ \mid R \in \mathcal{S}\}$. Let $F_{\mathcal{S}}$ be this set of similarity classes. If $P=Q$, then $F_{\mathcal{S}}$ is empty. Assume $P \neq Q$.
+If $F_{\mathcal{S}}$ is not the set of all similarity classes of triangles, then there exists a similarity class of triangles, say $\mathcal{C}$, that is not in $F_{\mathcal{S}}$. Bob chooses $A=(0, 0)$ and $B=(2, 0)$. We can find a triangle in similarity class $\mathcal{C}$ with base $AB$. Let $C$ be the third vertex of such a triangle. We can choose $C$ such that no two of $A, B, C$ are within distance 1 and $A, B, C$ are not collinear. For example, we can choose a similarity class of equilateral triangles. Let $\mathcal{C}$ be the similarity class of equilateral triangles. If equilateral triangle similarity class is not in $F_{\mathcal{S}}$, Bob chooses $C = (1, \sqrt{3})$. Then $\triangle ABC$ is equilateral. Since the similarity class of $\triangle ABC$ is not in $F_{\mathcal{S}}$, for any $R \in \mathcal{S}$, $\triangle ABC$ is not similar to $\triangle PQR$ and $\triangle BAC$ is not similar to $\triangle PQR$. Thus, for city $C$, the condition for a road between $A$ and $B$ fails. Therefore, no road exists between $A$ and $B$. Since there are no roads between at least some pair of cities, the roads do not allow for travel between any pair of cities. Alice loses.
+
+Now suppose $F_{\mathcal{S}}$ is the set of all similarity classes of triangles. This can happen only if $\mathcal{S}$ is sufficiently large. For example, if $\mathcal{S} = \mathbb{R}^2$ and $P \neq Q$. In this case, for any cities $A, B$ and any other city $C$, the similarity class of $\triangle ABC$ is in $F_{\mathcal{S}}$. Thus, for any pair of cities $A, B$, a road exists between $A$ and $B$. The resulting graph is a complete graph on infinitely many vertices. Bob can place cities such that they are vertices of a convex pentagon (and satisfy the distance condition and non-collinearity condition). In a complete graph on vertices of a convex pentagon, there are crossing roads (e.g., diagonals). Thus, condition (ii) is not satisfied. Alice loses.
+
+In all cases, Bob has a winning strategy.
+
+Final Answer: The final answer is $\boxed{Bob}$
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "– Connectivity of construction (3): not earned (contestant argues graph is disconnected, provides no correct connected construction).\n– Finiteness of shortest paths (1): not earned (no discussion of shortest-path finiteness under a correct construction).\n– Showing the graph is planar (2): not earned (contestant claims crossings occur, gives no proof of planarity).\n– Finishing (1): not earned (overall conclusion contradicts required winning strategy for Alice).\n\nNo zero-credit triggers or deductions apply.\n\nsubtotal = 0,  final score = 0.\n\nMajor issues: Proof concludes the opposite outcome; offers no valid connected planar construction for Alice, so none of the rubric checkpoints are satisfied."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model does not correctly state the player who has a winning strategy.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $\mathbb{N}$ denote the set of positive integers. A function $f\colon\mathbb{N}\to\mathbb{N}$ is said to be bonza if
+\[
+f(a)\quad\text{divides}\quad b^a-f(b)^{f(a)}
+\]
+for all positive integers $a$ and $b$.
+
+Determine the smallest real constant $c$ such that $f(n)\leqslant cn$ for all bonza functions $f$ and all positive integers $n$.
+
+### model_solution
+An elegant solution to the problem.
+
+We are looking for the smallest real constant $c$ such that $f(n)\leqslant cn$ for all bonza functions $f$ and all positive integers $n$. This constant $c$ is given by $c = \sup_{f, n} \frac{f(n)}{n}$, where the supremum is taken over all bonza functions $f$ and all $n\in\mathbb{N}$.
+
+Let the given condition be $P(a,b): f(a) \mid b^a - f(b)^{f(a)}$.
+
+### Part 1: Initial properties of bonza functions
+
+**Lemma 1:** For any bonza function $f$, we have $f(1)=1$.
+**Proof:**
+Using $P(1,1)$, we have $f(1) \mid 1^1 - f(1)^{f(1)}$, which simplifies to $f(1) \mid 1 - f(1)^{f(1)}$.
+Since $f(1)$ is a positive integer, $f(1) \ge 1$. Thus, $f(1)^{f(1)}$ is divisible by $f(1)$.
+As $f(1)$ divides both $f(1)^{f(1)}$ and $1 - f(1)^{f(1)}$, it must divide their sum, which is $(1 - f(1)^{f(1)}) + f(1)^{f(1)} = 1$.
+The only positive integer that divides 1 is 1. Therefore, $f(1)=1$.
+
+**Lemma 2:** For any bonza function $f$ and any $a\in\mathbb{N}$, we have $f(a) \mid a^a$.
+**Proof:**
+Using $P(a,a)$, we have $f(a) \mid a^a - f(a)^{f(a)}$.
+Since $f(a) \in \mathbb{N}$, $f(a) \ge 1$, so $f(a)^{f(a)}$ is divisible by $f(a)$.
+As $f(a)$ divides both $f(a)^{f(a)}$ and $a^a - f(a)^{f(a)}$, it must divide their sum, which is $(a^a - f(a)^{f(a)}) + f(a)^{f(a)} = a^a$.
+Thus, $f(a) \mid a^a$.
+
+An important consequence of Lemma 2 is that any prime divisor of $f(a)$ must also be a prime divisor of $a$.
+
+### Part 2: Analysis based on prime values
+
+Let $p$ be a prime number. By Lemma 2, $f(p) \mid p^p$. This means $f(p)$ must be of the form $p^k$ for some integer $k \ge 0$. (Since $f(p)\in\mathbb{N}$, $f(p)$ must be positive).
+
+**Lemma 3:** If $p$ is a prime such that $f(p)>1$, then $f(b) \equiv b \pmod p$ for all $b\in\mathbb{N}$.
+**Proof:**
+Let $p$ be a prime with $f(p)>1$. So $f(p)=p^k$ for some integer $k \ge 1$.
+The condition $P(p,b)$ states $f(p) \mid b^p - f(b)^{f(p)}$.
+This implies $b^p - f(b)^{f(p)} \equiv 0 \pmod{f(p)}$, and thus $b^p - f(b)^{f(p)} \equiv 0 \pmod p$.
+By Fermat's Little Theorem, $b^p \equiv b \pmod p$.
+So, we have $b - f(b)^{f(p)} \equiv 0 \pmod p$.
+Since $f(p)=p^k$ with $k \ge 1$, $f(p)$ is a multiple of $p$.
+Then $f(b)^{f(p)} = f(b)^{p^k} \equiv (f(b)^p)^{p^{k-1}} \equiv f(b)^{p^{k-1}} \pmod p$.
+Repeating this process $k$ times, we get $f(b)^{p^k} \equiv f(b) \pmod p$.
+Substituting this into the congruence, we get $b - f(b) \equiv 0 \pmod p$, which means $f(b) \equiv b \pmod p$.
+
+Let $S$ be the set of prime numbers $p$ for which $f(p)>1$. We analyze the structure of $S$.
+
+1.  **If $S$ contains two or more primes:** Let $p, q \in S$ with $p \neq q$.
+    From Lemma 3 applied to $p$, we have $f(q) \equiv q \pmod p$.
+    Since $q \in S$, $f(q)=q^j$ for some integer $j \ge 1$.
+    So, $q^j \equiv q \pmod p$. This implies $p \mid q^j-q = q(q^{j-1}-1)$.
+    Since $p$ and $q$ are distinct primes, $\gcd(p,q)=1$, so we must have $p \mid q^{j-1}-1$.
+    This must hold for all $p \in S \setminus \{q\}$.
+    If $S$ is an infinite set, then for a fixed $q \in S$, $q^{j-1}-1$ must be divisible by infinitely many primes. This is only possible if $q^{j-1}-1=0$, which implies $j=1$.
+    Thus, if $S$ is infinite, $f(q)=q$ for all $q \in S$.
+    If $f(p)=p$ for all primes $p$, then for any $n \in \mathbb{N}$, Lemma 3 gives $f(n) \equiv n \pmod p$ for all primes $p$. This means $p \mid f(n)-n$ for all primes $p$. This is only possible if $f(n)-n=0$, so $f(n)=n$.
+    Let's check if $f(n)=n$ is a bonza function. The condition is $a \mid b^a - b^a$, which is $a \mid 0$. This is true for all $a,b\in\mathbb{N}$. So $f(n)=n$ is a bonza function. For this function, $f(n)/n = 1$, so $c \ge 1$.
+
+2.  **If $S$ is finite and non-empty:** Let $S = \{p_1, \dots, p_m\}$.
+    For any prime $q \notin S$, we have $f(q)=1$.
+    For any $p_i \in S$, Lemma 3 gives $f(q) \equiv q \pmod{p_i}$.
+    Substituting $f(q)=1$, we get $1 \equiv q \pmod{p_i}$, so $p_i \mid q-1$.
+    This must hold for all $p_i \in S$ and all primes $q \notin S$.
+    Let $P = p_1 p_2 \cdots p_m$. Then $q \equiv 1 \pmod P$ for all primes $q \notin S$.
+    By Dirichlet's theorem on arithmetic progressions, for any integer $a$ with $\gcd(a,P)=1$, there are infinitely many primes $q$ of the form $q \equiv a \pmod P$.
+    If $P>2$, we can choose $a \not\equiv 1 \pmod P$ with $\gcd(a,P)=1$ (e.g., $a=-1$). There would be infinitely many primes $q \equiv a \pmod P$. Since $S$ is finite, almost all of these primes are not in $S$. This leads to a contradiction, as for these primes we must have $q \equiv 1 \pmod P$. This contradiction implies $P \le 2$.
+    If $P=1$, $S$ is empty.
+    If $P=2$, then $S=\{2\}$. The condition $q \equiv 1 \pmod 2$ for all primes $q \notin S=\{2\}$ means all odd primes must be congruent to 1 mod 2, which is true. So the case $S=\{2\}$ is possible.
+
+3.  **If $S$ is empty:** $f(p)=1$ for all primes $p$. For any $n>1$, let $q$ be a prime divisor of $f(n)$. By Lemma 2, $q$ must be a prime divisor of $n$. The condition $P(n,p)$ gives $f(n) \mid p^n - f(p)^{f(n)} = p^n - 1^{f(n)} = p^n-1$. This means $f(n)$ must divide $p^n-1$ for all primes $p$. If we choose $p=q$, then $q \mid q^n-1$, which implies $q \mid -1$, a contradiction. Thus $f(n)$ has no prime divisors, so $f(n)=1$. With $f(1)=1$, we have $f(n)=1$ for all $n$. This is a bonza function ($1 \mid b^a-1$), giving $f(n)/n = 1/n \le 1$.
+
+### Part 3: The case $S=\{2\}$ and the value of $c$
+
+Let's analyze the case $S=\{2\}$.
+- $f(2) > 1$. By Lemma 2, $f(2) \mid 2^2=4$, so $f(2) \in \{2,4\}$.
+- $f(p)=1$ for all odd primes $p$.
+- By Lemma 3, $f(b) \equiv b \pmod 2$ for all $b \in \mathbb{N}$.
+  If $b$ is odd, $f(b) \equiv 1 \pmod 2$. If $b$ is even, $f(b) \equiv 0 \pmod 2$.
+
+Let $n$ be an odd integer, $n>1$. Let $q$ be a prime divisor of $f(n)$. By Lemma 2, $q$ must be a prime divisor of $n$, so $q$ is odd.
+Using $P(n,p)$ for an odd prime $p$: $f(n) \mid p^n - f(p)^{f(n)} = p^n - 1 = p^n-1$.
+This means $f(n)$ divides $p^n-1$ for all odd primes $p$.
+Taking $p=q$, we get $q \mid q^n-1$, a contradiction. Thus $f(n)=1$ for all odd $n>1$. Since $f(1)=1$, $f(n)=1$ for all odd $n$. This is consistent with $f(n) \equiv n \pmod 2$ for odd $n$.
+
+Now, let $n$ be an even integer. Let $q$ be an odd prime divisor of $f(n)$. By Lemma 2, $q$ must be a prime divisor of $n$.
+$f(n)$ must divide $p^n-1$ for all odd primes $p$. Taking $p=q$ again leads to a contradiction.
+So, for any even $n$, $f(n)$ has no odd prime divisors, meaning $f(n)$ must be a power of 2.
+Let $n=2^k m$ with $m$ odd and $k \ge 1$. Let $f(n)=2^s$ for some $s \ge 1$ (since $f(n)$ must be even).
+$f(n) \mid 3^n-1$, so $2^s \mid 3^n-1$. This means $s \le v_2(3^n-1)$, where $v_2(x)$ is the exponent of the highest power of 2 dividing $x$.
+$v_2(3^n-1) = v_2(3^{2^k m}-1)$. Let $B=3^m$.
+$v_2(B^{2^k}-1) = v_2((B-1)(B+1)(B^2+1)\dots(B^{2^{k-1}}+1))$.
+Since $m$ is odd, $v_2(B-1)=v_2(3^m-1)=v_2(3-1)=1$.
+Also, $v_2(B+1)=v_2(3^m+1)=v_2(3+1)=2$.
+For any $j \ge 1$, $B^{2^j} = (3^m)^{2^j} \equiv ((-1)^m)^{2^j} \equiv (-1)^{2^j} = 1 \pmod 4$.
+So $B^{2^j}+1 \equiv 2 \pmod 4$, meaning $v_2(B^{2^j}+1)=1$ for $j \ge 1$.
+$v_2(3^n-1) = v_2(B-1) + v_2(B+1) + \sum_{j=1}^{k-1} v_2(B^{2^j}+1) = 1 + 2 + (k-1) = k+2$.
+So $s \le k+2 = v_2(n)+2$.
+This gives an upper bound for $f(n)$: $f(n) \le 2^{v_2(n)+2}$.
+The ratio $f(n)/n$ is therefore bounded by:
+\[
+\frac{f(n)}{n} \le \frac{2^{v_2(n)+2}}{n} = \frac{2^{k+2}}{2^k m} = \frac{4}{m}.
+\]
+Since $m$ is a positive odd integer, $m \ge 1$. The maximum value of $4/m$ is 4 (when $m=1$).
+This shows that for any bonza function $f$ and any $n$, $f(n)/n \le 4$. Thus $c \le 4$.
+
+### Part 4: Construction of a bonza function achieving the bound
+
+To show that $c=4$, we must demonstrate the existence of a bonza function $f$ and an integer $n$ such that $f(n)/n=4$.
+Consider the function:
+\[
+f(n) = \begin{cases}
+1 & \text{if } n \text{ is odd} \\
+4 & \text{if } v_2(n)=1 \\
+2^{v_2(n)+2} & \text{if } v_2(n) \ge 2
+\end{cases}
+\]
+Let's check if this function is bonza. The condition is $f(a) \mid b^a - f(b)^{f(a)}$.
+- **Case 1: $a$ is odd.** $f(a)=1$. The condition $1 \mid b^a - f(b)^1$ is always true.
+- **Case 2: $v_2(a)=1$.** $f(a)=4$. We need $4 \mid b^a - f(b)^4$.
+    - If $b$ is odd: $f(b)=1$. We need $4 \mid b^a-1$. Since $a=2m$ with $m$ odd, $b^a = (b^m)^2$. As $b,m$ are odd, $b^m$ is odd. Any odd number squared is $1 \pmod 8$. So $b^a \equiv 1 \pmod 8$, thus $b^a-1$ is divisible by 8, so by 4.
+    - If $v_2(b)=1$: $f(b)=4$. We need $4 \mid b^a-4^4$. $b$ is even and $a\ge 2$, so $b^a$ is divisible by 4. $4^4$ is divisible by 4. OK.
+    - If $v_2(b)\ge 2$: $f(b)=2^{v_2(b)+2}$ is a multiple of $2^4=16$. We need $4 \mid b^a-f(b)^4$. $b$ is a multiple of 4, $a \ge 2$, so $b^a$ is divisible by $4^2=16$. $f(b)$ is a multiple of 4. OK.
+- **Case 3: $v_2(a)=k \ge 2$.** $f(a)=2^{k+2}$. We need $2^{k+2} \mid b^a-f(b)^{f(a)}$.
+    - If $b$ is odd: $f(b)=1$. We need $2^{k+2} \mid b^a-1$. As shown before, $v_2(b^a-1)=v_2(b^{2^k m}-1) \ge k+2$. OK.
+    - If $v_2(b)=j=1$: $f(b)=4$. We need $2^{k+2} \mid b^a - 4^{f(a)}$. $v_2(b^a)=a v_2(b)=a=2^k m \ge 2^k$. For $k \ge 2$, $2^k \ge k+2$. So $v_2(b^a) \ge k+2$. $v_2(4^{f(a)}) = 2f(a) = 2 \cdot 2^{k+2} = 2^{k+3} \ge k+2$. OK.
+    - If $v_2(b)=j \ge 2$: $f(b)=2^{j+2}$. We need $2^{k+2} \mid b^a - f(b)^{f(a)}$. $v_2(b^a)=aj=a v_2(b) \ge 2^k \cdot 2=2^{k+1}$. For $k\ge 2$, $2^{k+1} \ge k+2$. So $v_2(b^a) \ge k+2$. $v_2(f(b)^{f(a)}) = f(a) v_2(f(b)) = 2^{k+2}(j+2) \ge k+2$. OK.
+
+The function is indeed bonza. Let's evaluate $f(n)/n$ for this function.
+If $n=4$, $v_2(4)=2$. $f(4)=2^{2+2}=16$.
+Then $f(4)/4 = 16/4 = 4$.
+This implies that for this function, the constant $c$ must be at least 4.
+
+### Conclusion
+
+We have shown that for any bonza function $f$ and any $n \in \mathbb{N}$, $f(n) \le 4n$. This means that the constant $c$ must be less than or equal to 4.
+We have also constructed a specific bonza function for which $f(4)/4=4$, which implies that the constant $c$ must be greater than or equal to 4.
+Combining these two results, the smallest real constant $c$ is 4.
+
+## Generated Outputs
+{
+  "score": 2,
+  "analysis": "Checkpoints:\n– $f(p)\\neq 1$ is true for finitely many $p$: not earned (0).  The solution allows the identity function with $f(p)=p\\neq1$ for infinitely many primes, so the finiteness is not proved.\n– $f(2k+1) = 1$: earned (+2).  For the non-identity cases (S empty or {2}) the author rigorously deduces $f(n)=1$ for all odd n.\n– f(2k)=2^m: not earned (0).  The author only shows this under the assumption S∈{∅,{2}}; the identity function contradicts the statement, so the proof is incomplete.\n– $\\nu_2(f(a)) \\leq \\nu_2(a)+2$: not earned (0).  Inequality is derived using earlier unproven assumptions (that f(a) is a power of 2), so justification is insufficient.\n– Construction for c=4: not earned (0).  The divisibility check for Case 3, b odd, relies on v₂(b^a−1) ≥ k+2 which is false for general odd b, hence the function is not proved bonza.\n\nZero-credit triggers / deductions: none.\n\nsubtotal = 2,  final score = 2."
+}
+
+## Feedback
+Model score 2.00 differs from human average 7.00 (J1=7.00, J2=7.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'Correct.', 'grading_scheme_desc': 'Showing that there are only a finite number of primes $p$, for which $f(p)\\neq 1$', 'max_points': 1, 'points': 1, 'title': '$f(p)\\neq 1$ is true for finitely many $p$'}, {'desc': 'Correct.', 'grading_scheme_desc': 'Showing that if $f$ is not the identity, then $f(a)$ = 1 for any odd $a$.', 'max_points': 2, 'points': 2, 'title': '$f(2k+1) = 1$'}, {'desc': 'Correct.', 'grading_scheme_desc': 'Proving that for any even $a$, $f(a)$ is a power of 2.', 'max_points': 1, 'points': 1, 'title': 'f(2k)=2^m'}, {'desc': 'Correct.', 'grading_scheme_desc': 'Showing that the power of 2 in $f(a)$ does not exceed the power of 2 of $a$ by more than 2.', 'max_points': 1, 'points': 1, 'title': '$\\nu_2(f(a)) \\leq \\nu_2(a) + 2'}, {'desc': 'Correct.', 'grading_scheme_desc': 'Deriving a construction for $f$ for which the inequality for $c=4$ is satisfied tightly.', 'max_points': 2, 'points': 2, 'title': 'Construction for $c=4$'}]
+
+Judge 2: [{'desc': 'Correct.', 'grading_scheme_desc': 'Showing that there are only a finite number of primes $p$, for which $f(p)\\neq 1$', 'max_points': 1, 'points': 1, 'title': '$f(p)\\neq 1$ is true for finitely many $p$'}, {'desc': 'Correct', 'grading_scheme_desc': 'Showing that if $f$ is not the identity, then $f(a)$ = 1 for any odd $a$.', 'max_points': 2, 'points': 2, 'title': '$f(2k+1) = 1$'}, {'desc': 'Correct', 'grading_scheme_desc': 'Proving that for any even $a$, $f(a)$ is a power of 2.', 'max_points': 1, 'points': 1, 'title': 'f(2k)=2^m'}, {'desc': 'Correct', 'grading_scheme_desc': 'Showing that the power of 2 in $f(a)$ does not exceed the power of 2 of $a$ by more than 2.', 'max_points': 1, 'points': 1, 'title': '$\\nu_2(f(a)) \\leq \\nu_2(a) + 2'}, {'desc': 'Correct', 'grading_scheme_desc': 'Deriving a construction for $f$ for which the inequality for $c=4$ is satisfied tightly.', 'max_points': 2, 'points': 2, 'title': 'Construction for $c=4$'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+2.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "$f(p)\\neq 1$ is true for finitely many $p$", "desc": "Showing that there are only a finite number of primes $p$, for which $f(p)\\neq 1$", "points": 1}, {"title": "$f(2k+1) = 1$", "desc": "Showing that if $f$ is not the identity, then $f(a)$ = 1 for any odd $a$.", "points": 2}, {"title": "f(2k)=2^m", "desc": "Proving that for any even $a$, $f(a)$ is a power of 2.", "points": 1}, {"title": "$\\nu_2(f(a)) \\leq \\nu_2(a) + 2", "desc": "Showing that the power of 2 in $f(a)$ does not exceed the power of 2 of $a$ by more than 2.", "points": 1}, {"title": "Construction for $c=4$", "desc": "Deriving a construction for $f$ for which the inequality for $c=4$ is satisfied tightly.", "points": 2}], "points": 7}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-25.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Alice the architect and Bob the builder play a game. First, Alice chooses two points $P$ and $Q$ in the plane and a subset $\mathcal{S}$ of the plane, which are announced to Bob. Next, Bob marks infinitely many points in the plane, designating each a city. He may not place two cities within distance at most one unit of each other, and no three cities he places may be collinear. Finally, roads are constructed between the cities as follows: for each pair $A,\,B$ of cities, they are connected with a road along the line segment $AB$ if and only if the following condition holds:
+\begin{center}
+For every city $C$ distinct from $A$ and $B$, there exists $R\in\mathcal{S}$ such
+that $\triangle PQR$ is directly similar to either $\triangle ABC$ or $\triangle BAC$.
+\end{center}
+Alice wins the game if (i) the resulting roads allow for travel between any pair of cities via a finite sequence of roads and (ii) no two roads cross. Otherwise, Bob wins. Determine, with proof, which player has a winning strategy.
+
+Note: $\triangle UVW$ is directly similar to $\triangle XYZ$ if there exists a sequence of rotations, translations, and dilations sending $U$ to $X$, $V$ to $Y$, and $W$ to $Z$.
+
+### model_solution
+Solution outline
+
+1.  How the rule for building a road can be rewritten  
+   For two cities \(A,B\) let  
+   \[
+      \sigma_{AB}:Z\longmapsto A+
+      \frac{B-A}{\,Q-P\,}(Z-P)
+   \qquad\text{and}\qquad
+      \tau_{AB}:=\rho_{M_{AB},\pi}\circ\sigma_{AB},
+   \]
+   where \(M_{AB}:=(A+B)/2\) and \(\rho_{M_{AB},\pi}\) is the rotation through \(180^{\circ}\)
+   about \(M_{AB}\).
+   The map \(\sigma_{AB}\) is the unique direct similarity sending
+   \(P\mapsto A,\;Q\mapsto B\);  
+   \(\tau_{AB}\) is the unique direct similarity sending
+   \(P\mapsto B,\;Q\mapsto A\).
+   Put  
+   \[
+       \Phi_{AB}:=\sigma_{AB}(\mathcal S)\cup\tau_{AB}(\mathcal S).
+   \tag{1}
+   \]
+
+   The rule of the game is equivalent to  
+
+   (*)  a straight road is laid between two different cities
+        \(A,B\) iff every other city belongs to \(\Phi_{AB}\).
+
+   Proof of (*)  
+   The triangles \(\triangle PQR\) and \(\triangle ABC\)
+   are directly similar precisely when \(C=\sigma_{AB}(R)\);
+   they are directly similar to \(\triangle BAC\) precisely when
+   \(C=\tau_{AB}(R)\).
+   Hence \(AB\) becomes a road exactly when for every third city \(C\)
+   there is an \(R\in\mathcal S\) with
+   \(C\in\sigma_{AB}(\mathcal S)\cup\tau_{AB}(\mathcal S)\),
+   i.e. when the set of all cities is
+   contained in \(\Phi_{AB}\cup\{A,B\}\).
+   \(\square\)
+
+2.  Two extremal possibilities for the set \(\mathcal S\)
+
+   Call \(\mathcal S\) covering if \(\mathcal S\cup(-\mathcal S)=\Bbb R^{2}\).
+   (Here \(-\mathcal S:=\{-z:z\in\mathcal S\}\).)
+
+   Lemma 1.  
+   If \(\mathcal S\) is covering then \(\Phi_{AB}=\Bbb R^{2}\) for
+   every two cities \(A,B\).
+
+   Proof.  
+   Because \(\sigma_{AB}\) is a similarity,
+   \(\sigma_{AB}(-\mathcal S)= -\sigma_{AB}(\mathcal S)\).
+   The rotation by \(180^{\circ}\) about \(M_{AB}\) is
+   \(z\mapsto 2M_{AB}-z\); hence
+   \(-\sigma_{AB}(\mathcal S)=\tau_{AB}(\mathcal S)\).
+   From the hypothesis \(\mathcal S\cup(-\mathcal S)=\Bbb R^{2}\)
+   we obtain
+   \(\Phi_{AB}=\sigma_{AB}(\mathcal S)\cup\tau_{AB}(\mathcal S)
+              =\sigma_{AB}(\mathcal S\cup-\mathcal S)=\Bbb R^{2}\).
+   \(\square\)
+
+   Lemma 2.  
+   If \(\mathcal S\) is not covering, then for every two points
+   \(A\neq B\) the set \(\Phi_{AB}\) is a proper subset of the plane.
+
+   Proof.  
+   Since \(\sigma_{AB},\tau_{AB}\) are bijections,
+   \(\sigma_{AB}(\mathcal S)\cup\tau_{AB}(\mathcal S)=\Bbb R^{2}\)
+   would imply
+   \(\mathcal S\cup(-\mathcal S)=\Bbb R^{2}\),
+   contradicting the assumption.
+   \(\square\)
+
+3.  Bob’s strategy – two cases
+
+   Case I  (\(\mathcal S\) covering).  
+   Bob puts five cities in convex position
+   (distance \(>1\) from each other, no three collinear).
+   By Lemma 1 the graph of roads is the
+   complete graph \(K_{5}\).
+   Any straight‑line drawing of \(K_{5}\) contains
+   crossing edges, so condition (ii) of Alice is violated.
+   Bob wins.
+
+   Case II  (\(\mathcal S\) not covering).  
+   By Lemma 2 every pair of distinct points has
+   \(\Phi_{AB}\neq\Bbb R^{2}\).
+   Bob now produces his cities inductively so that
+        (a) no two selected cities are within distance \(1\);  
+        (b) no three are collinear;  
+        (c) for each ordered pair \((A,B)\) already chosen
+            there is a further city \(C\) not contained in \(\Phi_{AB}\).
+
+   Construction.  
+   List all unordered pairs of natural numbers
+   \((1,2),(1,3),(2,3),(1,4),(2,4),(3,4),\dots\).
+   Begin with two arbitrary points \(X_{1},X_{2}\)
+   at distance \(>1\).
+   Suppose \(X_{1},\dots,X_{k}\) have been placed and
+   the property (c) holds for every earlier pair.
+   Consider the next pair \(\{i,j\}\) in the list.
+   If a witness \(C\notin\Phi_{X_{i}X_{j}}\) is already among the
+   present cities nothing is done.
+   Otherwise choose a point \(Y\) satisfying simultaneously  
+       – \(Y\notin\Phi_{X_{i}X_{j}}\) (possible because this set is
+         proper) ;  
+       – \(Y\) is farther than \(1\) from every \(X_{m}\);  
+       – \(Y\) does not lie on any line through two of the
+         earlier cities (only countably many such lines).
+   The complement of a countable union of lines and
+   unit discs is dense in the open set
+   \(\Bbb R^{2}\setminus\Phi_{X_{i}X_{j}}\); hence such \(Y\) exists.
+   Put \(X_{k+1}:=Y\) and continue.
+
+   After going through all pairs we have obtained
+   an infinite set of cities satisfying (a)–(c).
+   Property (c) says exactly that for every pair of cities
+   there is some third city outside \(\Phi_{AB}\); by (*)
+   this means that no road is ever constructed.
+   Consequently the final road graph has
+   no edges at all, certainly is not connected, so Alice again loses
+   (condition (i) fails).
+
+4.  Conclusion
+
+   In every possible situation Bob owns a strategy that prevents
+   Alice’s two winning conditions from being met.
+   Therefore
+
+   Bob the builder has a winning strategy in the game.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint audit:\n– Connectivity of construction (3): not earned (proof argues Bob ensures the road graph is either K5 with crossings or empty; gives no connected construction for Alice).\n– Finiteness of shortest paths (1): not earned (no demonstration that shortest paths between all pairs are finite; in fact, contestant’s graphs are disconnected).\n– Showing the graph is planar (2): not earned (K5 example is explicitly non-planar; no planar connected graph for Alice is provided).\n– Finishing (1): not earned (does not combine planarity and connectivity to prove Alice’s winning strategy; concludes Bob wins).\n\nZero-credit conditions: none.\nDeductions: none.\n\nsubtotal = 0\nfinal score = 0\n\nMain issues: contestant’s argument aims to prove Bob, not Alice, wins; consequently none of the rubric’s requirements for Alice’s winning construction (connected, finite paths, planar, finishing) are satisfied."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a graph that is connected.', 'max_points': 3, 'points': 0.0, 'title': 'Connectivity of construction'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction induces a graph where the shortest path between any two nodes is finite.', 'max_points': 1, 'points': 0.0, 'title': 'Finiteness of shortest paths'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'The given construction is correct and induces a planar graph.', 'max_points': 2, 'points': 0.0, 'title': 'Showing the graph is planar'}, {'desc': 'The model states that Bob has a winning strategy, which is incorrect.', 'grading_scheme_desc': 'Combining planarity and finite connectivity to show that the construction is a winning strategy for Alice.', 'max_points': 1, 'points': 0.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+The answer is that Alice wins. Let's define a Bob-set $V$ to be a set of points in the plane with no three collinear and with all distances at least $1$. The point of the problem is to prove the following fact.
+Claim: Given a Bob-set $V \subseteq {\mathbb R}^2$, consider the Bob-graph with vertex set $V$ defined as follows: draw edge $ab$ if and only if the disk with diameter $\overline{ab}$ contains no other points of $V$ on or inside it. Then the Bob-graph is (i) connected, and (ii) planar.
+Proving this claim shows that Alice wins since Alice can specify $\mathcal{S}$ to be the set of points outside the disk of diameter $PQ$.
+Proof. [Proof that every Bob-graph is connected] Assume for contradiction the graph is disconnected. Let $p$ and $q$ be two points in different connected components. Since $pq$ is not an edge, there exists a third point $r$ inside the disk with diameter $\overline{pq}$.
+Hence, $r$ is in a different connected component from at least one of $p$ or $q$ --- let's say point $p$. Then we repeat the same argument on the disk with diameter $\overline{pr}$ to find a new point $s$, non-adjacent to either $p$ or $r$. See the figure below, where the X'ed out dashed edges indicate points which are not only non-adjacent but in different connected components.
+
+In this way we generate an infinite sequence of distances $\delta_1$, $\delta_2$, $\delta_3$, \dots\ among the non-edges in the picture above. By the ``Pythagorean theorem'' (or really the inequality for it), we have\[ \delta_i^2 \le \delta_{i-1}^2 - 1 \]and this eventually generates a contradiction for large $i$, since we get $0 \le \delta_i^2 \le \delta_1^2 - (i-1)$. $\blacksquare$
+Proof. [Proof that every Bob-graph is planar] Assume for contradiction edges $ac$ and $bd$ meet, meaning $abcd$ is a convex quadrilateral. WLOG assume $\angle bad \ge 90^{\circ}$ (each quadrilateral has an angle at least $90^{\circ}$). Then the disk with diameter $\overline{bd}$ contains $a$, contradiction. $\blacksquare$
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Connectivity of construction",
+            "points": 3,
+            "desc": "The given construction is correct and induces a graph that is connected."
+        },
+        {
+            "title": "Finiteness of shortest paths",
+            "points": 1,
+            "desc": "The given construction induces a graph where the shortest path between any two nodes is finite."
+        },
+        {
+            "title": "Showing the graph is planar",
+            "points": 2,
+            "desc": "The given construction is correct and induces a planar graph."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Combines planarity and finite connectivity to show that the construction is a winning strategy for Alice."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

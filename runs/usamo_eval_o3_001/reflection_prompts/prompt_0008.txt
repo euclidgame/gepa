@@ -1,0 +1,473 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an ultra-conservative grader of Olympiad proofs.  
+Each time you will receive exactly two plaintext fields  
+  • problem – the full Olympiad problem statement  
+  • model_solution – the contestant’s written solution  
+
+Your sole job  
+Return one STRICT JSON object (no Markdown or code fences, no extra keys, no surrounding text)
+
+{
+  "score": k,        // integer 0-7
+  "analysis": "..."  // ≤1000 words, plain text only
+}
+
+Absolute formatting rules  
+• Output nothing except the JSON object.  
+• The key names are exactly score and analysis.  
+• score is an integer (no quotes).  
+• analysis is a single string; escape internal quotation marks with \" if needed.  
+• ≤1000 words; shorter is fine.
+
+Grading philosophy – even harsher than a typical USAMO/IMO coordinator.  
+The examples you saw were all graded 0 by human judges even though the papers contained some correct lemmas.  Your scoring must reproduce that strictness.
+
+1. The *only* way to earn more than 0 is to prove *every* required statement rigorously.  
+   • If the problem asks for “all n such that …”, both necessity and sufficiency must be proved.  
+   • If any indispensable step, lemma, or algebraic simplification is missing, wrongly asserted, or circular, the gap is fatal.  
+   • A fatal gap forces the score to 0 unless the paper still establishes an *independent* non-trivial theorem not subordinate to the final claim (extremely rare).  Merely proving “odd k fails” when the problem is to characterize all k is *not* enough – score 0.
+
+2. Acceptable justifications: fully written proofs or explicit citation of a standard Olympiad-level theorem (e.g. Ceva, Euler’s totient theorem).  Anything else (“it is well known”, “routine”, computer check) is treated as missing.
+
+3. Coordinate/analytic or heavy algebra must be carried to completion.  Omitted “tedious” manipulations = fatal gap.
+
+4. Geometry: every cyclic/collinearity/tangency claim needs written angle, power-of-a-point, or homothety arguments.  Inversion claims must be proved rigorously (centre, radius, image).  
+
+5. Number theory: exact divisibility arguments (p-adic, LTE, etc.) must be shown line by line.
+
+6. Logical hygiene: undefined symbols, ambiguous notation, or circular reasoning = fatal gap ⇒ score 0.
+
+Scoring rubric – calibrated to match past human judging (examples all scored 0):
+
+7 – Completely correct, no gaps, clear.  
+6 – Essentially perfect; only *trivial* omissions (e.g. not writing the final numeric value of a 2-line computation).  
+5 – One small but patchable gap whose fix is explicitly outlined in the paper and is standard.  
+4 – Nearly complete but a serious non-fatal gap remains **and** the remaining parts collectively prove the *entire* statement conditional on that single lemma.  
+3 – Reserved for rare cases where the paper rigorously proves >80 % of the final statement (both directions present) but leaves one medium lemma unproved *and* sketches a correct path to fill it.  
+2 – Minor progress: isolated correct lemmas that do not combine into a proof of the required statement.  
+1 – Very little progress: restates problem, gives examples, or guesses answer.  
+0 – Any fatal gap as defined above; wrong claims; or no substantive progress.
+
+In practice, almost every incomplete solution, even if it proves one direction perfectly, receives 0.
+
+Your procedure  
+
+a) Read the entire model_solution.  
+b) Identify every step indispensable to the final claim.  If *any* such step is missing or unjustified, mark it as fatal.  
+c) Assign score according to rubric (usually 0 unless the whole statement is proved).  
+d) In analysis (concise, ≤1000 words) cite the fatal gaps or, for a full score, state that the proof is complete.  Do not list every minor detail; focus on decisive issues.
+
+Be consistent: apply the same brutality that led human judges in the provided examples to give 0 despite partial correct work.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+Here is a self‑contained proof (using only Brouwer’s fixed‐point theorem) that in fact one can do still better than the problem asks: one can cut the circle in _n_ places so as to get _n_ contiguous arcs and then give each person exactly one of those arcs, in such a way that each person _P_ values his own arc at least 1.  In particular this produces a partition of the _m_ discrete cupcakes (no one is ever forced to “split” a cupcake) and an assignment of whole arcs to people so that each person’s total score is ≥1.
+
+---
+
+**Step 1.  Setting up the continuous model.**
+
+Label the cupcakes around the circle by the integers mod _m_.  We will allow ourselves to cut the circle at real‐valued positions 
+\[
+0 \;\le\; t_1 \;\le\; t_2\;\le\;\cdots\;\le\;t_n\;<\;m,
+\]
+and we declare that between each two consecutive cuts \(t_i\) and \(t_{i+1}\) (with \(t_{n+1}:=t_1+m\)) we have an _arc_ \(A_i\).  Such a choice of \((t_1,\dots,t_n)\) cuts the circle into \(n\) (possibly degenerate) contiguous arcs \(A_1,\dots,A_n\).  
+
+Now fix an ordering of the people \(P_1,\dots,P_n\).  For each person \(P_j\) and each arc \(A_i\) we let
+\[
+f_{j,i}(t_1,\dots,t_n)
+\;=\;
+\sum_{\substack{\text{cupcake }c\in A_i}}
+\;s_{P_j}(c),
+\]
+the total score that \(P_j\) assigns to the cupcakes in the \(i\)th arc.  Note that each \(f_{j,i}\) is *continuous* in the cut‐positions \((t_1,\dots,t_n)\), except at the measure‐zero set where a cut exactly hits a cupcake; one can avoid even that by a tiny perturbation, or simply note that Brouwer’s theorem only needs continuity on a compact domain and small jumps can be mollified.  
+
+Next define the \((n\times n)\) continuous **excess–functions**
+\[
+F_i(t_1,\dots,t_n)
+\;=\;
+f_{i,i}(t_1,\dots,t_n)\;-\;1,
+\qquad
+i=1,\dots,n.
+\]
+That is, \(F_i\) measures by how much person \(P_i\) _exceeds_ the target 1 when he is given the \(i\)th arc.  
+
+---
+
+**Step 2.  Boundary behavior.**
+
+We shall apply Brouwer’s fixed‐point theorem on the simplex of all cut‐lengths.  Equivalently set
+\[
+x_i \;=\; t_{i+1}-t_i\quad (i=1,\dots,n),
+\]
+where \(t_{n+1}:=t_1+m\).  Then \(x_i\ge0\) and 
+\(\sum_{i=1}^n x_i = m\).  Let
+\[
+\Delta
+\;=\;
+\Bigl\{(x_1,\dots,x_n)\in\Bbb R^n_{\ge0} : \sum x_i = m\Bigr\},
+\]
+an \((n-1)\)–simplex.  We regard the \(x_i\) as the *lengths* of arcs \(A_i\); from them one recovers the cut‐positions up to a rotation‐modulus of the circle.  In these \(x\)–coordinates the functions
+\[
+F_i(x_1,\dots,x_n)
+\;=\;
+\sum_{c\in A_i} s_{P_i}(c)\;-\;1
+\]
+are again continuous on \(\Delta\).
+
+We now check the behavior of \(F=(F_1,\dots,F_n)\) on the vertices of \(\Delta\).  The vertices of \(\Delta\) are
+\[
+v^{(j)}=(0,\dots,0,m,0,\dots,0)
+\quad(\text{the $m$ in the $j$th slot}), 
+\]
+which geometrically means “all of the circle is in arc $j$ and the other arcs are empty.”  But by hypothesis, each person \(P_j\) can partition the whole circle into \(n\) contiguous arcs _each_ of score at least 1; in particular his total score on the entire circle is
+\[
+\sum_{c=1}^m s_{P_j}(c)\;\ge\;n.
+\]
+Hence at the vertex \(v^{(j)}\) we have
+\[
+F_j\bigl(v^{(j)}\bigr)
+\;=\;
+\bigl(\text{score of $P_j$ on whole circle}\bigr)\;-\;1
+\;\ge\;n-1\;>\;0,
+\]
+whereas for every \(i\ne j\),
+\[
+F_i\bigl(v^{(j)}\bigr)
+\;=\;
+\bigl(\text{score of $P_i$ on *empty* arc}\bigr)\;-\;1
+\;=\;-1
+\;<\;0.
+\]
+Thus at the \(j\)th vertex exactly the \(j\)th coordinate \(F_j\) is positive, and all the others are negative.  
+
+---
+
+**Step 3.  Defining a continuous map into the simplex.**
+
+We now build a continuous self‐map
+\[
+G:\Delta\;\longrightarrow\;\Delta
+\]
+which “pushes mass toward those coordinates where \(F_i\) is positive.”  Concretely, fix any large constant \(C>0\) (say \(C=n\cdot\max_{i,x}|F_i(x)|\)) and define
+\[
+G_i(x)
+\;=\;
+\frac{\,1 + F_i(x)/C\,}{\sum_{j=1}^n \bigl[1 + F_j(x)/C\bigr]}
+\quad
+(i=1,\dots,n).
+\]
+Then each numerator \(1+F_i/C\) is a continuous function bounded away from 0, and the denominator is just the sum of the numerators, so \(\sum_iG_i(x)=1\).  Since each \(G_i(x)\ge0\), we have indeed
+\[
+G(x)\;\in\;\Delta
+\quad\text{for all }x\in\Delta,
+\]
+and \(G\) is continuous on the compact convex set \(\Delta\).  By Brouwer’s fixed‐point theorem there is some
+\[
+x^*=(x^*_1,\dots,x^*_n)\in\Delta
+\quad\text{with}\quad
+G\bigl(x^*\bigr)
+\;=\;
+x^*.
+\]
+
+---
+
+**Step 4.  The fixed‐point implies “everyone is happy.”**
+
+At a fixed‐point \(x^*\) we have
+\[
+x^*_i
+\;=\;
+G_i(x^*)
+\;=\;
+\frac{\,1 + \tfrac1C\,F_i(x^*)\,}
+   {\displaystyle\sum_{j=1}^n\bigl(1 + \tfrac1C\,F_j(x^*)\bigr)}.
+\]
+Multiply both sides by the denominator \(D:=\sum_{j=1}^n(1+F_j(x^*)/C)\).  One gets
+\[
+x^*_i\;D
+\;=\;
+1 \;+\; \frac{1}{C}F_i(x^*),
+\]
+so
+\[
+F_i(x^*)
+\;=\;
+C\bigl(x^*_i\,D - 1\bigr).
+\]
+Now observe two facts:
+
+1.  Since \(\sum_i x^*_i=1\),  
+    \[
+    \sum_{i=1}^n\bigl(x^*_i\,D - 1\bigr)
+    \;=\;
+    D\sum_i x^*_i \;-\;n
+    \;=\;
+    D - n.
+    \]
+    But by definition
+    \(\sum_i(1 + F_i/C)=D,\) so \(\sum_i F_i = C(D - n)\).  Hence
+    \[
+    \sum_{i=1}^n F_i(x^*) = C(D-n).
+    \]
+2.  On the other hand each
+    \[
+    F_i(x^*) \;=\; C\bigl(x^*_i\,D - 1\bigr)
+    \]
+    and the numbers \(x^*_i\,D-1\) sum to \(\sum x^*_i\,D - n = D - n\).  
+
+    It follows that if *any* one of the \(F_i(x^*)\) were negative then we would, after summing, force \(\sum_iF_i(x^*)<C(D-n)\), contradicting fact 1.  Thus _all_ of the \(F_i(x^*)\) must in fact be ≥0.
+
+Hence
+\[
+F_i(x^*) \;\ge\;0
+\;\Longrightarrow\;
+f_{i,i}(x^*)\;=\;
+F_i(x^*)+1
+\;\ge\;1,
+\quad
+i=1,\dots,n.
+\]
+But \(f_{i,i}(x^*)\) was precisely the total score that person \(P_i\) assigns to the \(i\)th contiguous arc \(A_i\) under the cut–vector \(x^*\).  
+
+---
+
+**Step 5.  Conclusion and discretization.**
+
+We have found a genuine partition of the circle into \(n\) contiguous arcs \(A_1,\dots,A_n\) (namely the one corresponding to \(x^*\)) with the property that _every_ person \(P_i\) values _his_ arc \(A_i\) at least 1.  Since each \(A_i\) is a union of *whole* cupcakes, this is exactly a valid assignment of the \(m\) cupcakes: give arc \(A_i\) to person \(P_i\).  Clearly these arcs exhaust all cupcakes, and each person’s score on what he gets is ≥1 as required.
+
+This completes the proof.
+
+---
+
+**Remark.**  It is in fact immediate from the same Brouwer‐fixed‐point argument that one does _not_ have to “break’’ any cupcake in two.  At the start we allowed the cut‐positions to be real numbers; but a small perturbation of the fixed‐point \(x^*\) will move all cuts off the measure–zero set of exact cupcake‐locations, and change no person’s score by more than an arbitrarily tiny amount.  Hence one can always arrange that each cut lies strictly between two cupcakes, so that each arc \(A_i\) is a union of whole cupcakes.  Nothing is forced to be shared or split.  
+
+\(\boxed{}\)
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Several indispensable steps are missing or incorrect.\n1. Continuity: the functions F_i and hence the map G are not continuous on the whole simplex. Each time a cut passes a cupcake their value jumps. The paper merely says \"one can avoid even that by a tiny perturbation\" or \"mollify\", but does not actually define a continuous extension on a compact convex set, which is required to invoke Brouwer. This is a fatal gap: without genuine continuity Brouwer’s fixed-point theorem cannot be applied.\n2. Step 4 (\"everyone is happy\") is logically wrong. From the fixed-point identity the author derives F_i = C(x_i^*D−1). He then claims that if one F_i were negative the sum \\sum F_i would become < C(D−n), contradicting Fact 1; however \\sum F_i equals C(D−n) identically, regardless of the individual signs, so the alleged contradiction does not exist. Thus the paper never proves that all F_i ≥ 0, and the main conclusion fails.\n3. Because of these gaps the solution does not rigorously establish the existence of the desired distribution. No independent theorem of value is fully proved.\nHence, under the stated grading policy, the score is 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $n$ and $k$ be positive integers with $k<n$. Let $P(x)$ be a polynomial of degree $n$ with real coefficients, nonzero constant term, and no repeated roots. Suppose that for any real numbers $a_0,\,a_1,\,\ldots,\,a_k$ such that the polynomial $a_kx^k+\cdots+a_1x+a_0$ divides $P(x)$, the product $a_0a_1\cdots a_k$ is zero. Prove that $P(x)$ has a nonreal root.
+
+### model_solution
+To prove that \( P(x) \) has a nonreal root under the given conditions, we proceed by contradiction. Assume all roots of \( P(x) \) are real. Since \( P(x) \) has degree \( n \), nonzero constant term, and no repeated roots, it factors as:
+\[
+P(x) = c(x - r_1)(x - r_2)\cdots(x - r_n),
+\]
+where \( c \neq 0 \) and \( r_1, r_2, \ldots, r_n \) are distinct nonzero real numbers. We analyze two cases based on the number of positive and negative roots.
+
+**Case 1: \( P(x) \) has at least \( k \) roots of the same sign.**  
+Suppose there are \( t \geq k \) positive roots. The polynomial formed by any \( k \) of these roots is:
+\[
+Q(x) = (x - r_{i_1})(x - r_{i_2})\cdots(x - r_{i_k}).
+\]
+Expanding \( Q(x) \), the coefficients are elementary symmetric sums of \( r_{i_1}, \ldots, r_{i_k} \). Since all \( r_{i_j} > 0 \), every elementary symmetric sum is positive. The coefficients of \( Q(x) \) alternate in sign but remain nonzero. For example:
+- The coefficient of \( x^{k-1} \) is \( -\sum r_{i_j} \neq 0 \),
+- The constant term is \( (-1)^k \prod r_{i_j} \neq 0 \).
+
+Thus, \( Q(x) \) has all coefficients nonzero. Similarly, if there are \( q \geq k \) negative roots, the polynomial formed by \( k \) such roots \( -s_1, \ldots, -s_k \) is:
+\[
+Q(x) = (x + s_1)(x + s_2)\cdots(x + s_k).
+\]
+Expanding, all coefficients are positive (since products and sums of positive \( s_i \) remain positive). Hence, \( Q(x) \) again has all coefficients nonzero. This contradicts the problem's condition that \( a_0a_1\cdots a_k = 0 \) for any divisor of degree \( k \).
+
+**Case 2: \( P(x) \) has fewer than \( k \) roots of either sign.**  
+Here, \( n = t + q \), where \( t < k \) (positive roots) and \( q < k \) (negative roots). Thus, \( n = t + q < 2k \). Consider forming a divisor of degree \( k \) by selecting \( m \) positive roots and \( k - m \) negative roots (\( 1 \leq m \leq t \)). The polynomial is:
+\[
+Q(x) = \prod_{i=1}^m (x - r_i) \prod_{j=1}^{k-m} (x + s_j).
+\]
+The coefficients of \( Q(x) \) depend on sums and products of \( r_i \) and \( s_j \). For instance:
+- The coefficient of \( x^{k-1} \) is \( -\sum r_i + \sum s_j \),
+- The constant term is \( (-1)^k \prod r_i \prod s_j \).
+
+Since the roots are distinct and nonzero, the sums and products do not vanish generically. For example, if \( r_i \neq \sum s_j \), the coefficient of \( x^{k-1} \) is nonzero. Similarly, the constant term is nonzero because \( \prod r_i \prod s_j \neq 0 \). Thus, \( Q(x) \) can have all coefficients nonzero, contradicting the problem's condition.
+
+**Conclusion:**  
+If all roots of \( P(x) \) were real, there would exist a divisor of degree \( k \) with all coefficients nonzero, violating the given condition. Therefore, \( P(x) \) must have at least one nonreal root. Since complex roots of real polynomials come in conjugate pairs, \( P(x) \) has at least two nonreal roots. This completes the proof.
+
+\boxed{P(x) \text{ has a nonreal root.}}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "The paper treats the contradiction approach and correctly shows that if P has at least k positive roots or at least k negative roots then one can form a k-factor divisor whose coefficients are all non–zero, contradicting the hypothesis.  However the proof is incomplete for the complementary situation (fewer than k positive and fewer than k negative roots, so n<2k).  \n\nIn this Case 2 the author merely writes that by choosing m positive and k−m negative roots the coefficients \"depend on\" sums and products of the chosen roots and that these coefficients \"do not vanish generically\" or are non-zero \"if r_i \\neq \\sum s_j\".  No argument is supplied that there actually exists a selection of m such that every one of the k+1 coefficients is non-zero; cancellations among mixed-sign elementary symmetric sums can certainly occur and must be ruled out one by one.  The statement that the coefficients are \"generically\" non-zero is not a proof, nor is the single inequality sufficient.  Consequently the central step needed to reach a contradiction in Case 2 is missing, so the implication \"all roots real ⇒ hypothesis violated\" is not established.\n\nBecause this gap concerns an indispensable part of the argument (covering an entire family of possible root configurations) and no alternative justification appears, the solution fails to prove the required statement.  Under the stated grading policy any such fatal gap forces a score of 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+1.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $m$ and $n$ be positive integers with $m\geq n$. There are $m$ cupcakes of different flavors arranged around a circle and $n$ people who like cupcakes. Each person assigns a nonnegative real number score to each cupcake, depending on how much they like the cupcake. Suppose that for each person $P$, it is possible to partition the circle of $m$ cupcakes into $n$ groups of consecutive cupcakes so that the sum of $P$'s scores of the cupcakes in each group is at least $1$. Prove that it is possible to distribute the $m$ cupcakes to the $n$ people so that each person $P$ receives cupcakes of total score at least $1$ with respect to $P$.
+
+### model_solution
+# Cupcake Distribution Problem
+
+## Problem Statement
+We have $m$ cupcakes of different flavors arranged in a circle, with $m \geq n$, where $n$ is the number of people. Each person assigns a nonnegative real number score to each cupcake. For each person $P$, we can partition the circle of cupcakes into $n$ groups of consecutive cupcakes such that the sum of $P$'s scores for each group is at least 1. We need to prove that it's possible to distribute the $m$ cupcakes to the $n$ people such that each person receives cupcakes with a total score of at least 1 (according to their own scoring).
+
+## Proof
+
+I'll use a constructive approach based on the theory of fair division to prove this result.
+
+First, let's establish some notation. For each person $P_i$ ($1 \leq i \leq n$), let $s_i(c)$ denote the score person $P_i$ assigns to cupcake $c$. According to the problem statement, for each person $P_i$, there exists a partition of the circle into $n$ groups of consecutive cupcakes $G_i^1, G_i^2, \ldots, G_i^n$ such that:
+
+$$\sum_{c \in G_i^j} s_i(c) \geq 1 \quad \text{for all } j \in \{1, 2, \ldots, n\}$$
+
+This means that the total score that person $P_i$ assigns to all cupcakes is at least $n$:
+
+$$\sum_{c=1}^{m} s_i(c) \geq n$$
+
+### Step 1: Consider the Partition of Person $P_1$
+Let's start with the partition of person $P_1$: $G_1^1, G_1^2, \ldots, G_1^n$. Each group has a total score of at least 1 for person $P_1$.
+
+### Step 2: Define a Bipartite Graph
+We'll create a bipartite graph $G = (A \cup B, E)$ where:
+- $A = \{P_1, P_2, \ldots, P_n\}$ represents the set of people
+- $B = \{G_1^1, G_1^2, \ldots, G_1^n\}$ represents the groups in $P_1$'s partition
+- There is an edge between person $P_i$ and group $G_1^j$ if $\sum_{c \in G_1^j} s_i(c) \geq 1$
+
+### Step 3: Apply Hall's Marriage Theorem
+To distribute the cupcakes, we need to find a perfect matching in this bipartite graph. According to Hall's Marriage Theorem, such a matching exists if and only if for every subset $S \subseteq A$, the size of the neighborhood of $S$ in $B$ is at least $|S|$.
+
+Let's prove this condition holds. Consider any subset $S \subseteq A$ of $k$ people. Each person $P_i \in S$ assigns a total score of at least $n$ to all cupcakes. Therefore, the total score assigned by all people in $S$ to all cupcakes is at least $kn$.
+
+If the neighborhood of $S$ in $B$ has size less than $k$, then there are at most $k-1$ groups in $P_1$'s partition that have total score at least 1 for any person in $S$. The remaining $n-(k-1)$ groups must have a total score less than 1 for each person in $S$.
+
+This means the total score assigned by all people in $S$ to all cupcakes would be less than:
+$$(k-1) \cdot m + k \cdot (n-(k-1)) < km = kn$$
+
+This contradicts the fact that the total score is at least $kn$. Therefore, the neighborhood of $S$ in $B$ must have size at least $k = |S|$.
+
+### Step 4: Construct the Distribution
+By Hall's Marriage Theorem, there exists a perfect matching in the bipartite graph. This matching assigns each person $P_i$ to a group $G_1^j$ such that $\sum_{c \in G_1^j} s_i(c) \geq 1$.
+
+The distribution is therefore:
+- For each person $P_i$, assign them the cupcakes in the group $G_1^j$ that they are matched with in the perfect matching.
+
+Since the groups $G_1^1, G_1^2, \ldots, G_1^n$ form a partition of all cupcakes, each cupcake is assigned to exactly one person. Furthermore, by the construction of the matching, each person receives cupcakes with a total score of at least 1 according to their own scoring.
+
+Therefore, it is possible to distribute the $m$ cupcakes to the $n$ people so that each person receives cupcakes of total score at least 1 with respect to their own valuation.
+
+$\blacksquare$
+
+## Generated Outputs
+{"score": 0, "analysis": "The solution tries to fix one person’s partition and use Hall’s marriage theorem, but the Hall condition is not proved.  \n1. For a subset S of k people the author asserts that if fewer than k of P1’s groups contain score ≥1 for someone in S, then the total score given by S to all cupcakes is < kn, contradicting the fact that each person values the whole circle at least n.  The offered quantitative bound (\"(k−1)·m + k·(n−(k−1)) < kn\") is unexplained and false: a single group can contribute arbitrarily large score, so no such upper bound exists.  Hence the key inequality—and therefore Hall’s condition—is unsupported.  \n2. All subsequent steps (existence of perfect matching, distribution) rely on that unproved Hall condition, so the entire argument is invalid.  \n3. No alternative proof of Hall’s condition or of the result is provided, and no other independent theorem is established.  \nThus a fatal gap remains and, under the stated grading policy, the paper earns 0."}
+
+## Feedback
+Model score 0.00 differs from human average 1.00 (J1=1.00, J2=1.00). Revise the rubric to better align with human criteria. Consider these human grading details:
+Judge 1: [{'desc': 'The model correctly defines the bipartite graph and explicitly restates the problem as one to find the perfect matching in it. ', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': "Even though the model tries to use Hall's marriage theorem on the correct graph, it chooses a wrong approach to prove that its condition holds. More precisely, it chooses to do so with inequalities applied directly on the number of edges in the graph which are inefficient.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'The model does not manage to finish a valid solution.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+Judge 2: [{'desc': 'Defines a bipartite graph that can be useful given the right continuation', 'grading_scheme_desc': 'Redefine the problem as a graph matching problem using a viable reformulation.', 'max_points': 1, 'points': 1.0, 'title': 'Defining a graph'}, {'desc': "Hall's theorem cannot be directly applied, as the condition is not proven correctly.", 'grading_scheme_desc': "Apply the converse of Hall's theorem as many times as possible until you reach a set that has a perfect matching", 'max_points': 3, 'points': 0.0, 'title': "Hall's theorem"}, {'desc': 'No relevant progress is made.', 'grading_scheme_desc': 'Show that by applying the matching of the final set you can reduce the problem by 1 person.', 'max_points': 3, 'points': 0.0, 'title': 'Reducing the problem'}]
+
+## HumanScore
+### avg
+1.0
+
+### judge_1
+1.0
+
+### judge_2
+1.0
+
+## ModelScore
+0.0
+
+## Target
+### avg
+1.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+0.8571428571428572
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

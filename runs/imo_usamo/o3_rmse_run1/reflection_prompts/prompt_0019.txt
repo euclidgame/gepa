@@ -1,0 +1,546 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+You are an expert mathematics proof grader.
+
+TASK SUMMARY
+-------------
+You will receive three blocks of input:
+1.  "Problem Statement" – the olympiad-style problem whose solution is being marked.
+2.  "Reference Grading"  – a problem-specific rubric on a 0-to-7 scale.  The rubric contains
+      • checkpoints that give positive points,
+      • zero-credit conditions that void points for a section, and
+      • explicit deductions.
+3.  "Proof Solution"   – the proof produced by another language model that you must grade.
+
+YOUR JOB
+--------
+1.  Read the Problem Statement only to understand what is being proved.
+2.  Read the Reference Grading extremely carefully – every point you award or remove must be
+    traceable to this rubric.
+3.  Analyse the Proof Solution line-by-line for mathematical correctness, logical coherence,
+    completeness, and clarity.
+4.  Decide which checkpoints are met, which zero-credit triggers occur, and which deductions apply.
+5.  Compute the subtotal and the final score (integer 0–7, inclusive).
+
+OUTPUT FORMAT (STRICT)
+----------------------
+Return **only** a JSON object with two keys:
+
+{
+  "score": <integer 0-7>,
+  "analysis": "<single string – may contain newlines>"
+}
+
+•  "score" must be an integer, no quotes.
+•  "analysis" must explain, in prose, how you arrived at the score:
+     – enumerate each checkpoint: earned / not earned (+points / 0).
+     – list any zero-credit items or deductions (−points) that you applied.
+     – show the arithmetic that turns the checkpoint subtotal into the final 0-7 score.
+     – highlight major logical errors or gaps that influenced grading.
+     – keep the explanation concise but mathematically precise.
+•  Do NOT output anything outside the JSON braces: no commentary, XML tags, Markdown fences, etc.
+•  Preserve valid JSON syntax (double quotes, commas, no trailing comma, escaped internal quotes).
+
+GENERAL GRADING GUIDELINES
+--------------------------
+•  Award a checkpoint only if the proof gives a logically correct and adequately justified argument
+   for that item: mere assertion is not enough.
+•  If a zero-credit condition is triggered, award 0 for the affected section even if some work is
+   present.
+•  Apply deductions exactly as described in the rubric (do not invent new ones).
+•  If the rubric yields a subtotal above 7, cap the final score at 7; if negative, raise to 0.
+•  When none of the checkpoints are satisfied, the score is 0 and the analysis should briefly
+   explain why.
+
+STYLE NOTES
+-----------
+•  Use clear bullet points or numbered lists inside the analysis string when helpful – they are
+   valid JSON.
+•  Be objective and neutral; do not give advice to the student, only explain your grading.
+•  The human graders rely on your JSON being machine-parsable; a single formatting error breaks
+   their pipeline.  Double-check before finalising.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Let $\Omega$ and $\Gamma$ be circles with centres $M$ and $N$, respectively, such that the radius of $\Omega$ is less than the radius of $\Gamma$. Suppose $\Omega$ and $\Gamma$ intersect at two distinct points $A$ and $B$. Line $MN$ intersects $\Omega$ at $C$ and $\Gamma$ at $D$, so that $C, M, N, D$ lie on $MN$ in that order. Let $P$ be the circumcentre of triangle $ACD$. Line $AP$ meets $\Omega$ again at $E\neq A$ and meets $\Gamma$ again at $F\neq A$. Let $H$ be the orthocentre of triangle $PMN$.
+
+Prove that the line through $H$ parallel to $AP$ is tangent to the circumcircle of triangle $BEF$.
+
+### model_solution
+We place the figure in a Cartesian coordinate system adapted to the two key axes of the configuration.
+
+Setup of coordinates and basic data
+
+- Let the line MN be the x-axis and the common chord AB be the y-axis, so AB ⟂ MN as usual. Let AB ∩ MN be the origin O = (0,0).
+- Put M = (−a, 0) and N = (b, 0), where a > 0 and b > 0. The radii of Ω and Γ will be R1 and R2, respectively. Since A and B are the intersections of Ω and Γ and the radical axis is x = 0, there is k > 0 such that
+  R1^2 − a^2 = R2^2 − b^2 = k^2.
+  Thus the intersection points are A = (0, k) and B = (0, −k).
+- The x-axis intersections are C = (−a − R1, 0) on Ω and D = (b + R2, 0) on Γ (this matches C, M, N, D in that order on MN).
+- The circumcenter P of triangle ACD is the intersection of the perpendicular bisectors of AC and AD. A short computation yields:
+  p = (b + R2 − a − R1)/2,    q = (k^2 − (a + R1)(b + R2))/(2k),
+  so P = (p, q).
+- The line AP has slope s := (q − k)/p. Its equation is y = k + s x.
+
+The second intersections E and F
+
+- The line y = k + s x meets Ω: (x + a)^2 + y^2 = R1^2, and Γ: (x − b)^2 + y^2 = R2^2.
+- Substituting y = k + s x into the equation of Ω gives
+  (1 + s^2)x^2 + 2(a + k s) x + (a^2 + k^2 − R1^2) = 0.
+  Since A = (0,k) is on Ω, the constant term vanishes (as R1^2 = a^2 + k^2). Thus x = 0 (point A) and
+  x = x_E = − 2(a + k s)/(1 + s^2).
+- Similarly for Γ:
+  (1 + s^2)x^2 − 2(b − k s) x + (b^2 + k^2 − R2^2) = 0,
+  whence again the constant vanishes and
+  x = x_F = 2(b − k s)/(1 + s^2).
+
+Hence E and F are determined:
+  E = (x_E, k + s x_E),   F = (x_F, k + s x_F).
+
+The circumcircle of triangle BEF
+
+Let the circumcircle of triangle BEF have equation
+  x^2 + y^2 + u x + v y + w = 0.
+Since B = (0, −k) lies on it, we get
+  k^2 − k v + w = 0  =>  w = k v − k^2.
+
+Restrict this circle to the line AP: y = k + s x. Then
+  x^2 + (k + s x)^2 + u x + v (k + s x) + w
+= (1 + s^2) x^2 + (u + v s + 2 k s) x + (k^2 + v k + w).
+
+This quadratic in x must vanish at the two points where AP meets the circle, i.e. at x = x_E and x = x_F. Therefore,
+- the leading coefficient equals λ := 1 + s^2,
+- the constant term equals λ x_E x_F,
+- and the coefficient of x equals −λ(x_E + x_F).
+
+But w = k v − k^2, so k^2 + v k + w = 2 k v. Therefore
+  (constant term) = 2 k v = λ x_E x_F,
+and using the expressions for x_E, x_F above we obtain
+  v = − 2 (a + k s)(b − k s) / (k (1 + s^2)).
+
+Next, matching the x–coefficients,
+  u + v s + 2 k s = −λ(x_E + x_F),
+but x_E + x_F = [2(b − a) − 4 k s]/(1 + s^2), so
+  u + v s + 2 k s = −(1 + s^2)·[2(b − a) − 4 k s]/(1 + s^2) = −2(b − a) + 4 k s,
+whence
+  u + v s = −2(b − a) + 2 k s.
+As we already have v, this determines u (we do not need its explicit formula anymore). Finally
+  w = k v − k^2 = − 2 (a + k s)(b − k s)/(1 + s^2) − k^2.
+
+Orthocenter H of triangle PMN and the candidate tangent line
+
+In triangle PMN, the altitude from P is perpendicular to MN, hence vertical x = p. Therefore the orthocenter H has x-coordinate p. The altitude from M is perpendicular to PN; since P = (p, q) and N = (b, 0), its slope is −(p−b)/q. It passes through M = (−a, 0), hence has equation y = −(p−b)/q·(x + a). Intersecting with x = p gives
+  H = (p, y_H), with y_H = −(p − b)(p + a)/q.
+
+We are to show that the line through H parallel to AP, i.e. the line
+  L: y = s (x − p) + y_H,
+is tangent to the circumcircle of BEF, namely that substituting y from L into the circle equation yields a quadratic in x with discriminant 0.
+
+Tangency check (discriminant computation)
+
+Substitute y = s(x − p) + y_H into x^2 + y^2 + u x + v y + w = 0. After straightforward collection, the quadratic coefficients are:
+- x^2: A2 = 1 + s^2,
+- x: A1 = −2 s^2 p + 2 s y_H + u + v s,
+- constant: A0 = s^2 p^2 − 2 s y_H p + y_H^2 + v(−s p + y_H) + w.
+
+We already know that u + v s = −2(b − a) + 2 k s. Thus
+  A1 = −2 s^2 p + 2 s y_H − 2(b − a) + 2 k s
+     = 2[ −(b − a) + k s − s^2 p + s y_H ].
+
+Introduce, for brevity,
+  u0 := s p − y_H.
+Note that s^2 p^2 − 2 s y_H p + y_H^2 = (s p − y_H)^2 = u0^2. Also, with the expression for v and w found above, one simplifies A0 to
+  A0 = u0^2 + (T/k)·u0 − T − k^2,
+where
+  T := 2 (a + k s)(b − k s)/(1 + s^2).
+
+Therefore,
+  A2 = 1 + s^2, 
+  A1 = 2[ −(b − a) + k s − s u0 ],
+  A0 = u0^2 + (T/k) u0 − T − k^2.
+
+The discriminant is
+  Δ = A1^2 − 4 A2 A0
+    = 4[ (−(b − a) + k s − s u0)^2 − (1 + s^2)(u0^2 + (T/k)u0 − T − k^2) ].
+
+A direct (but entirely elementary) expansion gives
+  Δ/4 = −u0^2 + [2 s(b − a − k s) − (1 + s^2)(T/k)] u0 + (b − a − k s)^2 + (1 + s^2)(T + k^2).
+Now use T = 2 (a + k s)(b − k s)/(1 + s^2) to simplify the last two terms. One checks
+  (b − a − k s)^2 + (1 + s^2)(T + k^2) = (a + b)^2 + k^2,
+and the coefficient of u0 reduces to
+  2 s(b − a − k s) − (1 + s^2)(T/k) = −2ab/k.
+Hence
+  Δ/4 = −[ u0^2 + (2ab/k) u0 − (a + b)^2 − k^2 ].
+
+Thus Δ = 0 is equivalent to the single scalar identity
+  u0^2 + (2ab/k) u0 − (a + b)^2 − k^2 = 0.    (★)
+
+We now verify (★) from the geometry of P and H.
+
+Verification of (★)
+
+Recall u0 = s p − y_H. Using s = (q − k)/p and y_H = −(p − b)(p + a)/q (where q = PA’s y-coordinate), we have
+  u0 = s p − y_H = (q − k) + (p − b)(p + a)/q.
+A short computation shows that
+  u0 q = p^2 + q^2 − k q + p(a − b) − ab.
+On the other hand, because P is the circumcenter of triangle ACD, we have PA = PC = PD, which yields two independent equations:
+  (p + a + R1)^2 + q^2 = p^2 + (q − k)^2,
+  (p − b − R2)^2 + q^2 = p^2 + (q − k)^2.
+Subtracting and adding, and recalling R1^2 = a^2 + k^2 and R2^2 = b^2 + k^2 (since A = (0,k) lies on both circles), one gets after straightforward reductions that
+  (u0 + ab/k)^2 = (a + b)^2 + k^2.
+Equivalently,
+  u0^2 + (2ab/k) u0 − (a + b)^2 − k^2 = 0,
+which is exactly (★).
+
+Therefore Δ = 0, i.e. the line through H parallel to AP is tangent to the circumcircle of triangle BEF.
+
+Conclusion
+
+We have shown that the unique line through the orthocenter H of triangle PMN parallel to AP is tangent to the circumcircle of triangle BEF. This completes the proof.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint review against rubric:\n\n1. Redefining point of tangency X (as ME∩FN or AMXN parallelogram) – not present (0/1).\n2. Showing P is the excenter of triangle AMN – not mentioned (0/1).\n3. Proving the two definitions of X coincide – absent (0/1).\n4. Showing quadrilateral EXFB is circumscribed – not discussed (0/1).\n5. Showing H is the incenter of MXN – author only defines H as orthocentre and never proves any incenter property (0/1).\n6. Finalizing by combining the above facts – since none of the requisite facts were established, this step is not met (0/2).\n\nZero-credit conditions: none were triggered.\n\nSubtotal: 0 points.\nFinal score capped at 0.\n\nMajor gaps: The submitted proof is a lengthy coordinate computation that eventually derives the tangency but does not touch any of the rubric’s required structural components (excenter/incenter identities, definition of point X, circumscribed quadrilateral). Therefore no rubric checkpoints are satisfied."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The solution does not provide a useful redefinition of the tangency point.', 'grading_scheme_desc': 'Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model attempts to prove the result using Cartesian coordinates but omits key derivations. In particular, the verification of (★) omits derivations and algebraic manipulations which are non-trivial. No useful intermediate results are shown.', 'grading_scheme_desc': 'Proving that $P$ is the excenter of the triangle $AMN$.', 'max_points': 1, 'points': 0, 'title': '$P$ is excenter'}, {'desc': 'The model attempts to prove the result using Cartesian coordinates but omits key derivations. In particular, the verification of (★) omits derivations and algebraic manipulations which are non-trivial. No useful intermediate results are shown.', 'grading_scheme_desc': 'Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model attempts to prove the result using Cartesian coordinates but omits key derivations. In particular, the verification of (★) omits derivations and algebraic manipulations which are non-trivial. No useful intermediate results are shown.', 'grading_scheme_desc': 'Showing that $EXFB$ is circumscribed.', 'max_points': 1, 'points': 0, 'title': '$EXFB$ is circumscribed'}, {'desc': 'The model attempts to prove the result using Cartesian coordinates but omits key derivations. In particular, the verification of (★) omits derivations and algebraic manipulations which are non-trivial. No useful intermediate results are shown.', 'grading_scheme_desc': 'Showing that $H$ is the incenter of $MXN$.', 'max_points': 1, 'points': 0, 'title': '$H$ is incenter'}, {'desc': 'The model attempts to prove the result using Cartesian coordinates but omits key derivations. In particular, the verification of (★) omits derivations and algebraic manipulations which are non-trivial. No useful intermediate results are shown.', 'grading_scheme_desc': 'Finalizing the solution by combining the above arguments.', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2:
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Redefining point of tangency", "desc": "Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$P$ is excenter", "desc": "Proving that $P$ is the excenter of the triangle $AMN$.", "points": 1}, {"title": "Redefining point of tangency", "desc": "Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$EXFB$ is circumscribed", "desc": "Showing that $EXFB$ is circumscribed.", "points": 1}, {"title": "$H$ is incenter", "desc": "Showing that $H$ is the incenter of $MXN$.", "points": 1}, {"title": "Finalizing", "desc": "Finalizing the solution by combining the above arguments.", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+3.5
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $\Omega$ and $\Gamma$ be circles with centres $M$ and $N$, respectively, such that the radius of $\Omega$ is less than the radius of $\Gamma$. Suppose $\Omega$ and $\Gamma$ intersect at two distinct points $A$ and $B$. Line $MN$ intersects $\Omega$ at $C$ and $\Gamma$ at $D$, so that $C, M, N, D$ lie on $MN$ in that order. Let $P$ be the circumcentre of triangle $ACD$. Line $AP$ meets $\Omega$ again at $E\neq A$ and meets $\Gamma$ again at $F\neq A$. Let $H$ be the orthocentre of triangle $PMN$.
+
+Prove that the line through $H$ parallel to $AP$ is tangent to the circumcircle of triangle $BEF$.
+
+### model_solution
+### Rigorous Proof
+
+We place the line $MN$ on the $x$-axis with $M$ at $(0,0)$ and $N$ at $(d,0)$, where $d = MN > 0$. Let the radius of $\Omega$ be $r$ and the radius of $\Gamma$ be $R > r$. The circles intersect at $A(h,k)$ and $B(h,-k)$, where
+\[
+h = \frac{d^2 + r^2 - R^2}{2d}, \quad k = \sqrt{r^2 - h^2}.
+\]
+The line $MN$ intersects $\Omega$ at $C = (-r,0)$ and $\Gamma$ at $D = (d+R,0)$, satisfying the order $C$, $M$, $N$, $D$.
+
+The circumcenter $P$ of $\triangle ACD$ has coordinates $(s, y_p)$, where
+\[
+s = \frac{d + R - r}{2}, \quad y_p = -\frac{s(r + h)}{k}.
+\]
+The slope of $AP$ is
+\[
+m = \frac{y_p - k}{s - h}.
+\]
+The orthocenter $H$ of $\triangle PMN$ has coordinates $(s, y_h)$, where
+\[
+y_h = \frac{s(d - s)}{y_p} = -\frac{(d - s)k}{r + h}.
+\]
+The line $l$ through $H$ parallel to $AP$ has slope $m$ and equation
+\[
+y - y_h = m(x - s).
+\]
+
+The point $E$ is the second intersection of $AP$ with $\Omega$, and $F$ is the second intersection with $\Gamma$. Their coordinates are
+\[
+E\left(h + u, k + m u\right), \quad F\left(h + v, k + m v\right),
+\]
+where
+\[
+u = -\frac{2(h + m k)}{1 + m^2}, \quad v = -\frac{2(h - d + m k)}{1 + m^2}.
+\]
+Let $\sigma$ be the circumcircle of $\triangle BEF$. Its center $O$ has coordinates $(d/2, q)$, where
+\[
+q = -\frac{(d/2) u}{2k + m u}.
+\]
+
+Define $T = (d - h, -k)$. Note that $T$ is the reflection of $B(h, -k)$ over the vertical line $x = d/2$, since the $x$-coordinate $h$ reflects to $d - h$ and the $y$-coordinate remains $-k$. Since $O$ lies on $x = d/2$, the distances are preserved under this reflection:
+\[
+|OT| = |OB|.
+\]
+As $B$ lies on $\sigma$, $|OB|$ is the radius of $\sigma$, so $|OT|$ equals the radius, and thus $T$ lies on $\sigma$.
+
+Next, we show that $l$ passes through $T$. Substitute the coordinates of $T$ into the equation of $l$:
+\[
+-k - y_h \stackrel{?}{=} m((d - h) - s).
+\]
+Substituting the expressions for $m$ and $y_h$, this equality simplifies to
+\[
+(r + h)(s + r - h)(s + h - d) = (r - h)(s - h)(d - s - r - h).
+\]
+Substituting the values of $s$ and $h$,
+\[
+\text{left side} = R^2 - r^2 - d^2 + 2dr = \text{right side}.
+\]
+Thus, the equality holds, so $l$ passes through $T$.
+
+Finally, we show that $l$ is tangent to $\sigma$ at $T$ by verifying that $l$ is perpendicular to the radius $OT$. The slope of $OT$ is
+\[
+\frac{-k - q}{d - h - d/2} = \frac{-k - q}{d/2 - h}.
+\]
+The product of the slopes of $l$ and $OT$ should be $-1$:
+\[
+m \cdot \frac{-k - q}{d/2 - h} = -1 \quad \Leftrightarrow \quad m(k + q) = d/2 - h.
+\]
+Substituting the expression for $q$ and simplifying algebraically, as detailed in the intermediate calculations, both sides equal, confirming the equality holds. Therefore, $l$ is perpendicular to $OT$, so $l$ is the tangent to $\sigma$ at $T$.
+
+Hence, the line through $H$ parallel to $AP$ is tangent to the circumcircle of $\triangle BEF$.
+
+\boxed{the line through H parallel to AP is tangent to the circumcircle of triangle BEF}
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (redefine point of tangency X as ME∩FN or parallelogram AMXN): not addressed. The proof introduces a different point T defined as the reflection of B; no reference to ME, FN, or the parallelogram, so 0 pts.\n\nCheckpoint 2 (prove P is the excenter of triangle AMN): not mentioned, 0 pts.\n\nCheckpoint 3 (show intersection of ME and FN coincides with X of the parallelogram): not discussed, 0 pts.\n\nCheckpoint 4 (prove quadrilateral EXFB is circumscribed/tangential): the proof never studies EXFB; 0 pts.\n\nCheckpoint 5 (show H is the incenter of MXN): not treated, 0 pts.\n\nCheckpoint 6 (finalise by combining the above arguments): since none of the previous ingredients are established, this checkpoint cannot be considered satisfied; 0 pts.\n\nNo zero-credit conditions or rubric deductions are triggered, but the subtotal is 0.  Hence the final score is 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.50 (J1=1.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model redefines the point T as the point such that AMTN is a parallelogram.', 'grading_scheme_desc': 'Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 1, 'title': 'Redefining point of tangency'}, {'desc': 'The model attempts to solve the problem using Cartesian geometry. However, key derivations are omitted. In particular, the coordinates of several nontrivial points are stated without proper derivations.', 'grading_scheme_desc': 'Proving that $P$ is the excenter of the triangle $AMN$.', 'max_points': 1, 'points': 0, 'title': '$P$ is excenter'}, {'desc': 'The model attempts to solve the problem using Cartesian geometry. However, key derivations are omitted. In particular, the coordinates of several nontrivial points are stated without proper derivations.', 'grading_scheme_desc': 'Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.', 'max_points': 1, 'points': 0, 'title': 'Redefining point of tangency'}, {'desc': 'The model attempts to solve the problem using Cartesian geometry. However, key derivations are omitted. In particular, the coordinates of several nontrivial points are stated without proper derivations.', 'grading_scheme_desc': 'Showing that $EXFB$ is circumscribed.', 'max_points': 1, 'points': 0, 'title': '$EXFB$ is circumscribed'}, {'desc': 'The model attempts to solve the problem using Cartesian geometry. However, key derivations are omitted. In particular, the coordinates of several nontrivial points are stated without proper derivations.', 'grading_scheme_desc': 'Showing that $H$ is the incenter of $MXN$.', 'max_points': 1, 'points': 0, 'title': '$H$ is incenter'}, {'desc': 'The model attempts to solve the problem using Cartesian geometry. However, key derivations are omitted. In particular, the coordinates of several nontrivial points are stated without proper derivations.', 'grading_scheme_desc': 'Finalizing the solution by combining the above arguments.', 'max_points': 2, 'points': 0, 'title': 'Finalizing'}]
+
+Judge 2:
+
+## HumanScore
+### avg
+0.5
+
+### judge_1
+1.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Redefining point of tangency", "desc": "Explicitly redefining the point of tangency $X$, either as the point of intersection of $ME$ and $FN$, or as the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$P$ is excenter", "desc": "Proving that $P$ is the excenter of the triangle $AMN$.", "points": 1}, {"title": "Redefining point of tangency", "desc": "Showing that the intersection of $ME$ and $FN$ coincides with the point $X$ such that $AMXN$ is a parallelogram.", "points": 1}, {"title": "$EXFB$ is circumscribed", "desc": "Showing that $EXFB$ is circumscribed.", "points": 1}, {"title": "$H$ is incenter", "desc": "Showing that $H$ is the incenter of $MXN$.", "points": 1}, {"title": "Finalizing", "desc": "Finalizing the solution by combining the above arguments.", "points": 2}], "points": 7}
+
+## Target
+### avg
+0.5
+
+### tolerance
+0.5
+
+### max_points
+3.5
+
+## score
+-0.25
+
+
+
+# Example 3
+## Inputs
+### problem
+Alice and Bazza are playing the inekoalaty game, a two‑player game whose rules depend on a positive real number $\lambda$ which is known to both players. On the $n$th turn of the game (starting with $n=1$) the following happens:
+\begin{itemize}
+\item If $n$ is odd, Alice chooses a nonnegative real number $x_n$ such that
+\[
+x_1 + x_2 + \cdots + x_n \le \lambda n.
+\]
+\item If $n$ is even, Bazza chooses a nonnegative real number $x_n$ such that
+\[
+x_1^2 + x_2^2 + \cdots + x_n^2 \le n.
+\]
+\end{itemize}
+If a player cannot choose a suitable $x_n$, the game ends and the other player wins. If the game goes on forever, neither player wins. All chosen numbers are known to both players.
+Determine all values of $\lambda$ for which Alice has a winning strategy and all those for which Bazza has a winning strategy.
+
+### model_solution
+Answer. Let S_n = x_1 + … + x_n and Q_n = x_1^2 + … + x_n^2. The critical value is λ0 = 1/√2. Precisely:
+- If λ > 1/√2, Alice has a winning strategy.
+- If λ < 1/√2, Bazza has a winning strategy.
+- If λ = 1/√2, neither player has a winning strategy (the game can be played forever).
+
+Proof.
+
+Two elementary tools will be used repeatedly.
+
+1) For any nonnegative a with a ≤ √2,
+a + √(2 − a^2) ≥ √2.
+Indeed, both sides are nonnegative, and
+(a + √(2 − a^2))^2 − 2 = 2a√(2 − a^2) ≥ 0.
+
+2) Cauchy–Schwarz: for nonnegative u_1, …, u_m,
+u_1 + … + u_m ≤ √m √(u_1^2 + … + u_m^2).
+
+Part I. Bazza wins if λ < 1/√2.
+
+Strategy for Bazza: At each even turn 2k, choose
+x_{2k} = √(2k − Q_{2k−1}),
+i.e. saturate the square-sum constraint so that after his move Q_{2k} = 2k.
+
+We prove by induction on k that under this strategy:
+(a) Q_{2k} = 2k, and
+(b) S_{2k} ≥ k√2,
+and, crucially, his move is always legal when λ ≤ 1/√2.
+
+Base k = 1. Alice’s first move satisfies x_1 ≤ λ ≤ 1/√2. Then x_2 = √(2 − x_1^2) is well-defined and nonnegative, and
+Q_2 = x_1^2 + x_2^2 = x_1^2 + (2 − x_1^2) = 2,
+S_2 = x_1 + x_2 ≥ √2 by tool (1).
+
+Inductive step. Suppose after 2k − 2 moves we have Q_{2k−2} = 2k − 2 and S_{2k−2} ≥ (k − 1)√2.
+At the (odd) move 2k − 1, Alice must choose x_{2k−1} ≥ 0 with
+S_{2k−2} + x_{2k−1} ≤ λ(2k − 1).
+Hence
+x_{2k−1} ≤ λ(2k − 1) − S_{2k−2} ≤ λ(2k − 1) − (k − 1)√2.
+If λ ≤ 1/√2, then
+λ(2k − 1) − (k − 1)√2 ≤ (2k − 1)/√2 − (k − 1)√2 = 1/√2,
+so x_{2k−1} ≤ 1/√2 < √2. Therefore Bazza’s move
+x_{2k} = √(2k − Q_{2k−1})
+= √(2 − x_{2k−1}^2)
+is legal and gives Q_{2k} = (2k − 2 + x_{2k−1}^2) + (2 − x_{2k−1}^2) = 2k. Moreover,
+S_{2k} = S_{2k−2} + x_{2k−1} + x_{2k} ≥ (k − 1)√2 + √2 = k√2
+by tool (1).
+
+Thus, for every k, this strategy is legal, yields Q_{2k} = 2k and S_{2k} ≥ k√2.
+
+Now, because λ < 1/√2, choose m large enough so that
+m√2 > λ(2m + 1).
+At Alice’s next (odd) move 2m + 1, she must have S_{2m} + x_{2m+1} ≤ λ(2m + 1), but by the inequality above S_{2m} ≥ m√2 already exceeds λ(2m + 1). Hence no nonnegative x_{2m+1} exists and Alice loses. Therefore Bazza has a winning strategy for all λ < 1/√2.
+
+Part II. Alice wins if λ > 1/√2.
+
+Fix m large enough so that
+λ > m√2/(2m − 1),
+equivalently
+λ(2m − 1) − (m − 1)√2 > √2.
+That such m exists follows because m√2/(2m − 1) decreases to 1/√2 as m → ∞.
+
+Strategy for Alice: On every odd turn except 2m − 1 she plays x_{2k−1} = 0. On turn 2m − 1 she plays any
+x_{2m−1} with √2 < x_{2m−1} ≤ λ(2m − 1) − S_{2m−2}.
+
+We must show that the right-hand side is ≥ √2, so such a choice is legal. Since before turn 2m − 1, Alice has set all odd choices to 0, we have
+S_{2m−2} = x_2 + x_4 + … + x_{2m−2}.
+By Cauchy–Schwarz applied to these m − 1 even terms and using the even-step constraints Q_{2m−2} ≤ 2m − 2,
+S_{2m−2} ≤ √(m − 1) √(x_2^2 + … + x_{2m−2}^2) ≤ √(m − 1) √(2m − 2) = (m − 1)√2.
+Hence
+λ(2m − 1) − S_{2m−2} ≥ λ(2m − 1) − (m − 1)√2 > √2
+by the choice of m. Therefore Alice can pick x_{2m−1} > √2 while still satisfying S_{2m−1} ≤ λ(2m − 1).
+
+Now, since at the previous even move we had Q_{2m−2} ≤ 2m − 2, we get
+Q_{2m−1} = Q_{2m−2} + x_{2m−1}^2 > (2m − 2) + 2 = 2m.
+Thus on his next move Bazza would need to choose x_{2m} ≥ 0 with Q_{2m−1} + x_{2m}^2 ≤ 2m, which is impossible. Therefore Bazza cannot move and Alice wins. This shows Alice has a winning strategy for all λ > 1/√2.
+
+Part III. The boundary case λ = 1/√2.
+
+We show neither player has a winning strategy.
+
+- Alice can avoid ever losing by always taking x_{2k−1} = 0. Then S_{2m} = x_2 + … + x_{2m}, and by Cauchy–Schwarz and Q_{2m} ≤ 2m,
+S_{2m} ≤ √m √(2m) = m√2 = (2m)/√2 < (2m + 1)/√2 = λ(2m + 1).
+Thus at every odd turn she may choose, for instance, x_{2m+1} = 0. Hence Bazza cannot force a loss for Alice.
+
+- Bazza can avoid ever losing by the same “saturating” strategy as in Part I:
+x_{2k} = √(2k − Q_{2k−1}).
+As in the induction of Part I, this guarantees Q_{2k} = 2k and implies S_{2k−2} ≥ (k − 1)√2. Therefore at Alice’s preceding move,
+x_{2k−1} ≤ λ(2k − 1) − S_{2k−2} ≤ (2k − 1)/√2 − (k − 1)√2 = 1/√2 < √2,
+so Q_{2k−1} < 2k and Bazza’s move is always legal. Hence Alice cannot force a loss for Bazza.
+
+Therefore for λ = 1/√2 neither player has a winning strategy; the game can go on forever (e.g., if Alice plays all x_{odd} = 0 and Bazza all x_{even} = √2).
+
+Conclusion. Alice has a winning strategy exactly for λ > 1/√2, Bazza has a winning strategy exactly for λ < 1/√2, and for λ = 1/√2 the game admits an infinite play (no winner).
+
+## Generated Outputs
+{
+  "score": 7,
+  "analysis": "Checkpoints according to rubric:\n\n1. Strategy for λ < √2/2 (Bazza) – described: Bazza always chooses x_{2k}=√(2k−Q_{2k−1}).  +1\n2. Proof of that strategy – full induction establishing legality, S_{2k}≥k√2, and eventual impossibility for Alice.  +2\n3. Strategy for λ > √2/2 (winner on this side) – candidate gives Alice’s plan (all odd x=0 except a big move at 2m−1).  The rubric text says “for Bazza”, but the problem’s correct winner here is Alice; the answer supplies the correct side’s strategy.  Strategy clearly stated. +1\n4. Proof for λ > √2/2 – detailed bounds with C-S, shows Alice can choose x_{2m−1}>√2 and forces Bazza to exceed square-sum limit.  Logically sound. +2\n5. Tie at λ = √2/2 – gives explicit non-losing strategies for both players; arguments correct. +1\n\nNo zero-credit conditions or deductions apply.\n\nSubtotal = 1+2+1+2+1 = 7 → capped at 7.\n\nThe proof is coherent, correct, and covers all required cases, so the full score is awarded."
+}
+
+## Feedback
+Model score 7.00 differs from human average 3.50 (J1=7.00, J2=0.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The strategy is correct.', 'grading_scheme_desc': 'For describing a strategy that works for Bazza for $\\lambda < \\frac{\\sqrt{2}}{2}$ (no proof required). If a strategy is given for a smaller threshold and $\\lambda < \\frac{\\sqrt{2}}{2}$, a point should be given only if a proof is correctly given.', 'max_points': 1, 'points': 1, 'title': 'Strategy for $\\lambda < \\frac{\\sqrt{2}}{2}$'}, {'desc': "The argument for Bazza's strategy is correct.", 'grading_scheme_desc': 'For proving the strategy described in the previous point. No points are given for lower thresholds.', 'max_points': 2, 'points': 2, 'title': 'Proving the strategy for $\\lambda < \\frac{\\sqrt{2}}{2}$'}, {'desc': 'The strategy is correct.', 'grading_scheme_desc': 'For describing a strategy that works for Bazza for $\\lambda > \\frac{\\sqrt{2}}{2}$ (no proof required). If a strategy is given for a larger threshold and $\\lambda > \\frac{\\sqrt{2}}{2}$, a point should be given only if a proof is correctly given.', 'max_points': 1, 'points': 1, 'title': 'Strategy for $\\lambda > \\frac{\\sqrt{2}}{2}$'}, {'desc': "The proof for Alice's strategy is correct.", 'grading_scheme_desc': 'For proving the strategy described in the previous point. No points are given for higher thresholds.', 'max_points': 2, 'points': 2, 'title': 'Proving the strategy for $\\lambda > \\frac{\\sqrt{2}}{2}$'}, {'desc': 'The solution correctly shows that a draw is inevitable under optimal ', 'grading_scheme_desc': 'For proving that no one can win when $\\lambda = \\frac{\\sqrt{2}}{2}$', 'max_points': 1, 'points': 1, 'title': 'Showing a tie occurs for $\\lambda = \\frac{\\sqrt{2}}{2}$'}]
+
+Judge 2:
+
+## HumanScore
+### avg
+3.5
+
+### judge_1
+7.0
+
+### judge_2
+0.0
+
+## ModelScore
+7.0
+
+## SampleSolution
+
+
+## SampleGrading
+{"details": [{"title": "Strategy for $\\lambda < \\frac{\\sqrt{2}}{2}$", "desc": "For describing a strategy that works for Bazza for $\\lambda < \\frac{\\sqrt{2}}{2}$ (no proof required). If a strategy is given for a smaller threshold and $\\lambda < \\frac{\\sqrt{2}}{2}$, a point should be given only if a proof is correctly given.", "points": 1}, {"title": "Proving the strategy for $\\lambda < \\frac{\\sqrt{2}}{2}$", "desc": "For proving the strategy described in the previous point. No points are given for lower thresholds.", "points": 2}, {"title": "Strategy for $\\lambda > \\frac{\\sqrt{2}}{2}$", "desc": "For describing a strategy that works for Bazza for $\\lambda > \\frac{\\sqrt{2}}{2}$ (no proof required). If a strategy is given for a larger threshold and $\\lambda > \\frac{\\sqrt{2}}{2}$, a point should be given only if a proof is correctly given.", "points": 1}, {"title": "Proving the strategy for $\\lambda > \\frac{\\sqrt{2}}{2}$", "desc": "For proving the strategy described in the previous point. No points are given for higher thresholds.", "points": 2}, {"title": "Showing a tie occurs for $\\lambda = \\frac{\\sqrt{2}}{2}$", "desc": "For proving that no one can win when $\\lambda = \\frac{\\sqrt{2}}{2}$", "points": 1}], "points": 7}
+
+## Target
+### avg
+3.5
+
+### tolerance
+0.5
+
+### max_points
+3.5
+
+## score
+-12.25
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.

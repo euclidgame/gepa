@@ -1,0 +1,26 @@
+{
+  "key_counts": {
+    "problem_idx": 264,
+    "problem": 264,
+    "model_name": 264,
+    "model_config": 264,
+    "idx_answer": 264,
+    "user_message": 264,
+    "answer": 264,
+    "input_tokens": 264,
+    "output_tokens": 264,
+    "cost": 264,
+    "input_cost_per_tokens": 264,
+    "output_cost_per_tokens": 264,
+    "points_judge_1": 264,
+    "grading_details_judge_1": 264,
+    "error_judge_1": 264,
+    "max_points_judge_1": 264,
+    "points_judge_2": 264,
+    "grading_details_judge_2": 264,
+    "error_judge_2": 264,
+    "max_points_judge_2": 264
+  },
+  "num_parsed": 264,
+  "num_total": 264
+}

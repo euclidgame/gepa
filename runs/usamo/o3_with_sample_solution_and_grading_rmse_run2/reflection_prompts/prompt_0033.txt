@@ -1,0 +1,696 @@
+I provided an assistant with the following instructions to perform a task for me:
+```
+UPDATED MASTER INSTRUCTIONS — “STRICT-RUBRIC v2” PROOF-GRADER
+==============================================================
+
+PURPOSE
+-------
+You grade olympiad–style proofs that are supplied together with an **official
+grading rubric** (“Reference Grading”).  
+Your judgement MUST be driven **solely** by that rubric; personal mathematical
+opinions are irrelevant.
+
+INPUT JSON (ALWAYS THE SAME SHAPE)
+----------------------------------
+{
+  "Problem Statement"  : "<the exercise>",
+  "Reference Solution" : "<one correct proof – for context ONLY>",
+  "Reference Grading"  : "<the 0-7 rubric you must apply>",
+  "Proof Solution"     : "<student’s submission>"
+}
+
+OUTPUT JSON (STRICT FORMAT)
+---------------------------
+{
+  "score": <integer 0-7>,
+  "analysis": "<terse checkpoint-by-checkpoint verdict>"
+}
+
+ABSOLUTE FORMAT RULES
+---------------------
+1. Only two keys: “score”, “analysis”.  
+2. score = integer in [0,7] after all deductions and clamping.  
+3. analysis = plain text; no markdown, no code fence, no extra keys.  
+4. Mention every checkpoint in order, state “satisfied” / “not
+   satisfied”, point change, and give a 1-line reason.  
+5. List zero-credit triggers or deductions immediately when applied.  
+6. Finish with “Subtotal … ⇒ final score …”.
+
+SCORING ALGORITHM (FOLLOW **TO THE LETTER**)
+--------------------------------------------
+0. Start total = 0.  
+1. For each checkpoint *in rubric order*:  
+   a. Read every explicit demand (objects constructed, theorems quoted,
+      equalities proven, computations shown, logical links, etc.).  
+   b. Award the points for that checkpoint **only if every single demand
+      is *fully* satisfied and *justified* in the student text**.  
+      • Missing object, missing step, unjustified claim, or wrong statement
+        ⇒ checkpoint fails (0 pts).  
+      • A different line of attack (e.g. coordinates when rubric
+        requires a specific synthetic construction) earns 0 pts unless
+        the rubric explicitly says “or any equivalent argument”.  
+      • Heavy calculations mandated by the rubric must *appear* and be
+        *correct*; asserting the final value is not enough.  
+   c. Note dependency: if this checkpoint relies on earlier ones that
+      failed, then this one automatically fails too (unless rubric
+      declares independence).  
+2. After finishing each rubric group, instantly apply that group’s
+   “zero-credit items”: if any is triggered, wipe the whole group’s
+   subtotal to 0.  
+3. After all checkpoints, apply every rubric-wide “deduction” once.  
+4. Clamp to 0–7 (rubrics are integral; rounding rarely needed).  
+
+TYPICAL ZERO-CREDIT TRIGGERS (NOT EXHAUSTIVE)
+---------------------------------------------
+• Final answer wrong.  
+• Crucial construction (midpoint M, point P, etc.) never appears.  
+• Contradiction, false lemma, or mis-statement of a named theorem.  
+• Using a method the rubric explicitly excludes.
+
+DECISION PRINCIPLES
+-------------------
+• **Literal compliance beats creativity.** If the rubric asks for point M
+  and the student uses coordinates without M, no credit (see Example 3).  
+• If evidence is ambiguous or implicit, withhold the point.  
+• Do NOT infer hidden work; grade only what is written.  
+• When later checkpoints need earlier results, verify that the earlier
+  checkpoints were won legitimately before awarding the later ones.
+
+ANALYSIS FIELD EXAMPLE
+----------------------
+Checkpoint 1 (1 pt) – satisfied: student reduces to mod p via CRT (+1).  
+Checkpoint 2 (3 pts) – not satisfied: no expansion of (n–j)/j factors (+0).  
+Group 1 zero-credit: triggered (final answer incorrect) ⇒ group total 0.  
+…  
+Subtotal 0 ⇒ final score 0.
+
+COMMON PITFALLS (AVOID THESE MISGRADES)
+---------------------------------------
+• Granting points to a coordinate bash when rubric demands a synthetic
+  midpoint construction.  
+• Accepting a final statement “clearly divisible” without the demanded
+  modular calculation.  
+• Overlooking a missing justification (e.g. why two angles are equal).  
+
+WHEN UNSURE
+-----------
+The safe action is to **deny** the checkpoint.
+
+REMEMBER
+--------
+Your entire authority is the rubric.  Do not improvise alternative grading
+criteria, do not be lenient, and keep the output JSON impeccably clean.
+```
+
+The following are examples of different task inputs provided to the assistant along with the assistant's response for each of them, and some feedback on how the assistant's response could be better:
+```
+# Example 1
+## Inputs
+### problem
+Determine, with proof, all positive integers $k$ such that$$\frac{1}{n+1} \sum_{i=0}^n \binom{n}{i}^k$$is an integer for all positive integers $n.$
+
+### model_solution
+Let  
+
+\[
+S_k(n)=\frac1{n+1}\sum_{i=0}^{n}\binom ni^{\,k}\qquad(n,k\in\mathbb Z_{>0}).
+\]
+
+We shall determine the set  
+
+\[
+\mathcal K=\{k\in\mathbb Z_{>0}\;:\; S_k(n)\in\mathbb Z\text{ for every }n\ge 1\}.
+\]
+
+The key point is to understand the sum  
+
+\[
+T_k(n)=\sum_{i=0}^{n}\binom ni^{\,k}
+\]
+
+modulo \(n+1\).
+
+--------------------------------------------------------------------
+1.  A basic congruence for binomial coefficients
+--------------------------------------------------------------------
+
+Fix \(n\ge 1\) and \(0\le i\le n\).  Since \(n\equiv-1\pmod{n+1}\) we have  
+
+\[
+\binom ni=\frac{n(n-1)\cdots (n-i+1)}{i!}\equiv
+\frac{(-1)(-2)\cdots(-i)}{i!}\pmod{n+1}.
+\]
+
+The numerator equals \((-1)^i\,i!\).  Hence  
+
+\[
+\boxed{\;\displaystyle \binom ni\equiv(-1)^i\pmod{n+1}\;} \tag{1}
+\]
+
+for every \(i\).
+
+--------------------------------------------------------------------
+2.  The sum \(T_k(n)\) modulo \(n+1\)
+--------------------------------------------------------------------
+
+Using (1),
+
+\[
+T_k(n)=\sum_{i=0}^{n}\binom ni^{\,k}\equiv
+\sum_{i=0}^{n}(-1)^{ik}\pmod{n+1}.
+\]
+
+Denote  
+
+\[
+U_k(n)=\sum_{i=0}^{n}(-1)^{ik}.
+\]
+
+Two cases occur.
+
+•  \(k\) even.  
+Then \((-1)^{ik}=1\) for every \(i\) and  
+
+\[
+U_k(n)=\sum_{i=0}^{n}1=n+1\equiv0\pmod{n+1}.
+\]
+
+So  
+
+\[
+T_k(n)\equiv0\pmod{n+1}\qquad\text{whenever }k\text{ is even}. \tag{2}
+\]
+
+•  \(k\) odd.  
+Now \((-1)^{ik}=(-1)^i\).  When \(n=2m\) is even,
+
+\[
+U_k(2m)=\sum_{i=0}^{2m}(-1)^i
+       =(1-1)+(1-1)+\cdots+(1-1)+1=1.
+\]
+
+Thus  
+
+\[
+T_k(2m)\equiv1\pmod{2m+1}, \tag{3}
+\]
+
+so \(T_k(2m)\) is **not** divisible by \(2m+1\).
+
+In particular, for \(n=2\) we get \(T_k(2)\equiv1\pmod3\).
+
+--------------------------------------------------------------------
+3.  Consequences for the quotient \(S_k(n)\)
+--------------------------------------------------------------------
+
+From (2) we see that for every even \(k\) and every \(n\ge1\),
+
+\[
+n+1\;\Big|\;T_k(n)\quad\Longrightarrow\quad S_k(n)\in\mathbb Z .
+\]
+
+Hence all even \(k\) belong to \(\mathcal K\).
+
+From (3) we see that for every odd \(k\) there is an \(n\) (take \(n=2\)) for which \(n+1\nmid T_k(n)\); consequently \(S_k(n)\notin\mathbb Z\).  Thus no odd \(k\) lies in \(\mathcal K\).
+
+--------------------------------------------------------------------
+4.  Conclusion
+--------------------------------------------------------------------
+
+\[
+\boxed{\mathcal K=\{\,k\in\mathbb Z_{>0}\;:\;k\text{ is even}\}}
+\]
+
+In words, the required expression is an integer for every positive integer \(n\) exactly when \(k\) is even.
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied (−1): student never invokes CRT nor reduces modulo individual prime powers of n+1.  Checkpoint 2 (3 pts) – not satisfied (−3): no expansion of binomial as ∏(n−j)/j and no separate treatment of terms where p_l∤j.  Checkpoint 3 (3 pts) – not satisfied (−3): no analysis of factors with p_l|j or the induced binomial with n/p_l.  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 is close to human average 0.00 (J1=0.00, J2=0.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model states a congruence of binomial coefficients which does not always hold.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model states a congruence of binomial coefficients which does not always hold.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+Judge 2: [{'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$.', 'max_points': 1, 'points': 0.0, 'title': 'Reduction to powers of prime divisors of n+1'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l does not divide j'}, {'desc': 'The model is missing this step.', 'grading_scheme_desc': 'Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$.', 'max_points': 3, 'points': 0.0, 'title': 'Remainder of (n-j / j) when p_l divides j'}]
+
+## HumanScore
+### avg
+0.0
+
+### judge_1
+0.0
+
+### judge_2
+0.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+We claim that the answer is $\boxed{\text{all even integers}}.$
+
+Proof that odd $k$ fail: Just take $n = 2$ and get $2^k + 2$ is divisible by $3,$ which implies $2^k \equiv 1 \pmod{3}$ This can only happen if $k$ is even.
+
+Proof that even $k$ work: Substitute $n-1$ in place for $n$ in the problem; we then must prove that$$\frac{1}{n} \sum_{i=0}^{n-1} \binom{n-1}{i}^k$$is an integer for all positive integers $n.$ Call $n$ $k$-good if $n$ satisfies this condition. Letting $\omega(n)$ denote the number of not necessarily distinct prime factors of $n,$ we will prove that all positive integers $n$ are $k$-good by induction on $\omega(n).$ The base case is trivial since if $\omega(n) = 0,$ then $n = 1,$ which vacuously works.
+
+Now suppose that the result was true for all $n$ such that $\omega(n) \le a.$ Let the prime factorization of $n$ be $p_1^{e_1} \cdot p_2^{e_2} \cdots p_m^{e_m},$ where $p_1, \dots, p_m$ are distinct primes and $e_1, \dots, e_m \in \mathbb{N}$ such that $e_1 + \dots + e_m = a+1.$ We will show that$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv 0 \pmod{p_l^{e_l}}$$for all $1 \le l \le m,$ which finishes the inductive step by CRT.
+
+We compute
+\begin{align*}
+\binom{n-1}{i} &= \frac{(n-1)!}{i! (n-i-1)!} \\
+&= \frac{(n-1)(n-2)\cdots (n-i)}{i!} \\
+&= \prod_{j=1}^i \frac{n-j}{j},
+\end{align*}so$$\binom{n-1}{i}^k = \prod_{j=1}^i \left(\frac{n-j}{j}\right)^k.$$If $p_l \nmid j,$ then $p_l \nmid n-j$ as well since $p_l \mid n.$ Thus $j$ has a modular inverse modulo $p_l^{e_k},$ so we can say$$\left(\frac{n-j}{j}\right)^k \equiv \left(\frac{-j}{j}\right)^k \equiv (-1)^k \equiv 1 \pmod{p_l^{e_k}}$$because $k$ is even. Hence the terms in this product for which $p_l \nmid j$ contribute nothing to the binomial coefficient.
+
+If $p_l \mid j,$ then we have$$\frac{n-j}{j} = \frac{\frac{n}{p_l} - \frac{j}{p_l}}{\frac{j}{p_l}}.$$Reindexing the product in terms of $\frac{j}{p_l},$ we get$$\binom{n-1}{i}^k \equiv \prod_{j'=1}^{\lfloor i/p_l \rfloor} \left(\frac{n/p_l - j'}{j'}\right)^k \equiv \binom{n/p_l}{\lfloor i/p_l \rfloor}^k \pmod{p_l^{e_l}}.$$Therefore, plugging back into our sum gives$$\sum_{i=0}^{n-1} \binom{n-1}{i}^k \equiv p_l \sum_{i=0}^{n/p_l - 1} \binom{n/p_l - 1}{i}^k \pmod{p_l^{e_l}}.$$By the inductive hypothesis, the sum on the right-hand side is divisible by $p_l^{e_l - 1},$ so the entire sum is divisible by $p_l^{e_l}.$ This completes our inductive step.
+
+Therefore, we have proven that all positive integers $n$ are $k$-good, and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {                                                                                                                        
+            "title": "Reduction to powers of prime divisors of n+1",
+            "points": 1,
+            "desc": "Uses Chinese Remainder Theorem to reduce the problem to a system of equations modulo $p_l^{e_l}$."
+        },
+        {
+            "title": "Remainder of $\\frac{n-j}{j} when p_l does not divide j",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ does not divide $j$."
+        },
+        {   
+            "title": "Remainder of $\\frac{n-j}{j} when $p_l$ divides $j$",
+            "points": 3,
+            "desc": "Represents the term $n \\choose i$ as a product of fractions $\\frac{n-j}{j}$ and finds the remainder of the terms $\\frac{n-l}{l}^k$ where $p_l$ divides $j$."
+        }
+    ]
+}
+
+## Target
+### avg
+0.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 2
+## Inputs
+### problem
+Let $k$ and $d$ be positive integers. Prove that there exists a positive integer $N$ such that for every odd integer $n>N$, the digits in the base-$2n$ representation of $n^k$ are all greater than $d$.
+
+### model_solution
+To prove that for any positive integers \(k\) and \(d\), there exists a positive integer \(N\) such that for every odd integer \(n > N\), all digits in the base-\(2n\) representation of \(n^k\) are greater than \(d\), we proceed as follows.
+
+Let \(b = 2n\), so the base is \(b\). The number \(n^k\) is an integer since \(n\) is an integer. The digits in the base-\(b\) representation of \(n^k\) are denoted by \(d_j\) for \(j = 0, 1, \ldots, m-1\), where \(m\) is the number of digits, and \(0 \leq d_j < b\). We need to show that for large enough odd \(n\), all \(d_j \geq d+1\).
+
+The digits satisfy \(d_j = \left\lfloor \frac{n^k}{b^j} \right\rfloor - b \left\lfloor \frac{n^k}{b^{j+1}} \right\rfloor\). Substituting \(b = 2n\), we have:
+\[
+d_j = \left\lfloor \frac{n^k}{(2n)^j} \right\rfloor - 2n \left\lfloor \frac{n^k}{(2n)^{j+1}} \right\rfloor = \left\lfloor \frac{n^{k-j}}{2^j} \right\rfloor - 2n \left\lfloor \frac{n^{k-j-1}}{2^{j+1}} \right\rfloor.
+\]
+Define \(a_j = \frac{n^{k-j}}{2^j}\). Then \(a_j / b = a_j / (2n) = \frac{n^{k-j-1}}{2^{j+1}} = a_{j+1}\), so:
+\[
+d_j = \lfloor a_j \rfloor - b \lfloor a_{j+1} \rfloor.
+\]
+Since \(a_j = b a_{j+1}\), we can write:
+\[
+d_j = \lfloor b a_{j+1} \rfloor - b \lfloor a_{j+1} \rfloor.
+\]
+Let \(y = a_{j+1}\), so:
+\[
+d_j = \lfloor b y \rfloor - b \lfloor y \rfloor.
+\]
+The expression \(\lfloor b y \rfloor - b \lfloor y \rfloor\) is the floor of \(b\) times the fractional part of \(y\), i.e.,
+\[
+d_j = \lfloor b \{ y \} \rfloor,
+\]
+where \(\{y\} = y - \lfloor y \rfloor\) is the fractional part of \(y\). Substituting \(y = a_{j+1} = \frac{n^{k-j-1}}{2^{j+1}}\) and \(b = 2n\):
+\[
+d_j = \left\lfloor 2n \left\{ \frac{n^{k-j-1}}{2^{j+1}} \right\} \right\rfloor.
+\]
+The fractional part is given by:
+\[
+\left\{ \frac{n^{m}}{2^{j+1}} \right\} = \frac{r_{j+1}}{2^{j+1}},
+\]
+where \(m = k - j - 1\) and \(r_{j+1} = n^m \mod 2^{j+1}\), with \(1 \leq r_{j+1} \leq 2^{j+1} - 1\) and \(r_{j+1}\) odd (since \(n\) is odd). Thus:
+\[
+d_j = \left\lfloor 2n \cdot \frac{r_{j+1}}{2^{j+1}} \right\rfloor = \left\lfloor \frac{n r_{j+1}}{2^j} \right\rfloor.
+\]
+Since \(r_{j+1} \geq 1\):
+\[
+d_j \geq \left\lfloor \frac{n}{2^j} \right\rfloor.
+\]
+The index \(j\) ranges from 0 to \(k-1\) because \(n^k < b^k = (2n)^k\) and for large \(n\), \(n^k \geq b^{k-1} = (2n)^{k-1}\). Specifically, \(n^k \geq (2n)^{k-1}\) when \(\frac{n^k}{(2n)^{k-1}} = \frac{n}{2^{k-1}} \geq 1\), i.e., \(n \geq 2^{k-1}\). In this case, the number of digits is exactly \(k\), and \(j = 0, 1, \ldots, k-1\).
+
+For each \(j \leq k-1\), \(2^j \leq 2^{k-1}\), so:
+\[
+\frac{n}{2^j} \geq \frac{n}{2^{k-1}},
+\]
+and thus:
+\[
+\left\lfloor \frac{n}{2^j} \right\rfloor \geq \left\lfloor \frac{n}{2^{k-1}} \right\rfloor.
+\]
+Therefore, for all \(j\):
+\[
+d_j \geq \left\lfloor \frac{n}{2^{k-1}} \right\rfloor.
+\]
+To ensure all digits are at least \(d+1\), it suffices to have:
+\[
+\left\lfloor \frac{n}{2^{k-1}} \right\rfloor \geq d+1.
+\]
+Since \(d+1\) is an integer, \(\left\lfloor \frac{n}{2^{k-1}} \right\rfloor \geq d+1\) if and only if:
+\[
+\frac{n}{2^{k-1}} \geq d+1,
+\]
+i.e.,
+\[
+n \geq (d+1) 2^{k-1}.
+\]
+Set \(M = (d+1) 2^{k-1}\). Since \(d\) and \(k\) are positive integers, \(M\) is an integer. To ensure \(n\) is odd and \(n \geq M\), define \(N\) as follows:
+- If \(M\) is even, set \(N = M - 1\) (which is odd).
+- If \(M\) is odd, set \(N = M - 1\) (which is even).
+
+Then, for any odd integer \(n > N\):
+- If \(M\) is even, \(n > M - 1\) and \(n\) odd, so \(n \geq M + 1 > M\) (since \(M\) even, the smallest odd \(n > M - 1\) is \(M + 1\)).
+- If \(M\) is odd, \(n > M - 1\) and \(n\) odd, so \(n \geq M\) (since \(M\) odd, the smallest odd \(n > M - 1\) is \(M\)).
+
+In both cases, \(n \geq M\). Since \(n \geq (d+1) 2^{k-1}\), we have:
+\[
+\left\lfloor \frac{n}{2^{k-1}} \right\rfloor \geq d+1,
+\]
+and thus all digits \(d_j \geq d+1\).
+
+Additionally, for \(n \geq M \geq (d+1) 2^{k-1} \geq 2^{k-1}\) (since \(d+1 \geq 1\)), we have \(n^k \geq (2n)^{k-1}\), so the base-\(b\) representation has exactly \(k\) digits, all covered by \(j = 0\) to \(k-1\).
+
+Therefore, for every odd integer \(n > N\), the digits in the base-\(2n\) representation of \(n^k\) are all greater than \(d\).
+
+\boxed{N = \begin{cases} M - 1 & \text{if } M \text{ is even} \\ M - 1 & \text{if } M \text{ is odd} \end{cases} \quad \text{where} \quad M = (d+1) \cdot 2^{k-1}}
+
+## Generated Outputs
+{
+  "score": 7,
+  "analysis": "Checkpoint 1 (1 pt) – satisfied (+1): writes digit as d_j = ⌊n^k/(2n)^j⌋ − 2n⌊n^k/(2n)^{j+1}⌋, which is exactly the required floor-mod expression.\nCheckpoint 2 (3 pts) – satisfied (+3): rewrites d_j as ⌊2n·{y}⌋, effectively interchanging floor and mod to isolate a boundable fractional part.\nCheckpoint 3 (2 pts) – satisfied (+2): shows d_j = ⌊n r/2^j⌋ with r ≥ 1 ⇒ d_j ≥ ⌊n/2^j⌋, matching the rubric’s lower-bound requirement.\nCheckpoint 4 (1 pt) – satisfied (+1): chooses N = 2^{k-1}(d+1)−1 (still ≥ needed bound) and proves n^k has exactly k digits, completing the argument.\nSubtotal 7 ⇒ final score 7."
+}
+
+## Feedback
+Model score 7.00 is close to human average 7.00 (J1=7.00, J2=7.00). Maintain strict JSON formatting and ensure the analysis explicitly justifies the assigned score with references to correctness, completeness, rigor, and justification of each step.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model provides a useful formula for each digit.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The model transforms the formula in a useful closed form.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The model provides a useful lower bound for each digit.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The model combines all lower bounds to end up with a sufficient lower value on N.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'The solution correctly expresses each digit with a useful fractional part representation.', 'grading_scheme_desc': 'Uses the base-2n representation of $n^k$ to find a closed form expression of each digit $a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod\\ (2n)$', 'max_points': 1, 'points': 1.0, 'title': 'Initial closed form expression for each digit'}, {'desc': 'The solution correctly expresses the fractional part using the floor and mod functions.', 'grading_scheme_desc': 'Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations.', 'max_points': 3, 'points': 3.0, 'title': 'Interchanging the floor and mod'}, {'desc': 'The solution correctly creates bounds for the representation from the previous step.', 'grading_scheme_desc': 'Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|.$', 'max_points': 2, 'points': 2.0, 'title': 'Bounding the expression'}, {'desc': 'The solution correctly combines all steps, and proves that the binary representation contains exactly $k$ digits.', 'grading_scheme_desc': 'Chooses a provably sufficiently large $N$. The point is not awarded if it has not proven that n^k has at most k digits.', 'max_points': 1, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+7.0
+
+### judge_1
+7.0
+
+### judge_2
+7.0
+
+## ModelScore
+7.0
+
+## SampleSolution
+We claim one such $N$ is $\boxed{N=2^{k-1}(d+1)}$. Begin by letting $a_i$ be the digit at the $i$th position from the right (0-indexed) of $n^k$ in base $2n$; i.e., $a_0$ is the units digit. Obviously, $a_i=0$ for all $i\ge k$, since $n^k<(2n)^k$. We WTS $a_i>d$ for each $i=0,1,\dots,k-1$, and observe the following:
+\[ a_i=\left\lfloor\frac{n^k}{(2n)^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}}{2^i}\right\rfloor\text{ mod }2n=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor. \]Note that the numerator is a positive multiple of $n$, since 1) $k-i>0\implies n\mid\gcd(n^{k-i},2^{i+1}n)$ and 2)
+($n$ is odd) $2^{i+1}n\nmid n^{k-i}$. Thus,
+\[ a_i=\left\lfloor\frac{n^{k-i}\text{ mod }2^{i+1}n}{2^i}\right\rfloor>d \quad\iff\quad n^{k-i}\text{ mod }2^{i+1}n\ge n\ge2^i(d+1), \]which is true since $n>N=2^{k-1}(d+1)$ and $k-1\ge i$. $\square$
+
+## SampleGrading
+{
+    "points": 7,
+    "details":[
+        {
+            "title": "Initial closed form expression for each digit",
+            "points": 1,
+            "desc": "Correctly uses the base-2n representation of n^k to find a closed form expression of each digit a_i=\\left\\lfloor \\frac{n^k}{(2n)^i}\\right\\rfloor mod (2n)"
+        },
+        {
+            "title": "Interchanging the floor and mod",
+            "points": 3,
+            "desc": "Transforms the digit expression into a easily boundable one by interchanging the floor and modulo operations."
+        },
+        {
+            "title": "Bounding the expression",
+            "points": 2,
+            "desc": "Correctly bounds the aforementioned expression, usually by showing the numerator is divisible by n, so that $a_i>=\\left\\lfloor \\frac{n}{2^i}\\right\\rfloor$\\|."
+        },
+        {
+            "title": "Finishing",
+            "points": 1,
+            "desc": "Chooses a provably sufficiently large $N$ and has proven that $n^k$ has more than $k$ digits."
+        }
+    ]
+}
+
+## Target
+### avg
+7.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-0.0
+
+
+
+# Example 3
+## Inputs
+### problem
+Let $H$ be the orthocenter of acute triangle $ABC$, let $F$ be the foot of the altitude from $C$ to $AB$, and let $P$ be the reflection of $H$ across $BC$. Suppose that the circumcircle of triangle $AFP$ intersects line $BC$ at two distinct points $X$ and $Y$. Prove that $C$ is the midpoint of $XY$.
+
+### model_solution
+Solution.
+
+Introduce a rectangular coordinate system whose  
+x–axis is the line \(BC\).
+Choose the scale so that  
+
+\[
+B=(0,0), \qquad C=(1,0), 
+\qquad A=(u,v)\quad (v>0)
+\]
+
+(the hypothesis that the triangle is acute guarantees \(v>0\)).
+Every point that will be used can now be written explicitly.
+
+--------------------------------------------------------------------
+1.  The foot \(F\) of the altitude from \(C\) to \(AB\).
+
+The equation of \(AB\) is \(y=\dfrac{v}{u}\,x\).
+The altitude through \(C=(1,0)\) is therefore
+
+\[
+y=-\dfrac{u}{v}(x-1).
+\]
+
+Solving the two equations gives  
+
+\[
+F=\Bigl(\frac{u^{2}}{u^{2}+v^{2}},\;
+          \frac{uv}{u^{2}+v^{2}}\Bigr)
+       =:(a,b).
+\]
+
+--------------------------------------------------------------------
+2.  The orthocenter \(H\).
+
+The altitude through \(B=(0,0)\) is perpendicular to \(AC\).
+Since the slope of \(AC\) is \( \dfrac{v}{u-1}\), that altitude has slope
+\( -\dfrac{u-1}{v}\) and its equation is \(y=-\dfrac{u-1}{v}\,x\).
+Its intersection with the altitude through \(C\) found above is
+
+\[
+H=\Bigl(u,\; \frac{u(1-u)}{v}\Bigr)
+     =:(u,h),\;\;h=\frac{u(1-u)}{v}.
+\]
+
+--------------------------------------------------------------------
+3.  The reflection \(P\) of \(H\) in the line \(BC\).
+
+Because \(BC\) is the x–axis, reflection in \(BC\) changes the sign of
+the y–coordinate, hence  
+
+\[
+P=\bigl(u,-h\bigr)=\Bigl(u,-\frac{u(1-u)}{v}\Bigr)
+       =:(u,w),\; w=-h.
+\]
+
+--------------------------------------------------------------------
+4.  The equation of the circumcircle \(\omega=(AFP)\).
+
+Write the general equation of a circle as  
+
+\[
+x^{2}+y^{2}+d\,x+e\,y+f=0. \tag{1}
+\]
+
+Because \(A\) and \(P\) are symmetric with respect to the x–axis,
+substituting their coordinates in (1) and subtracting yields  
+
+\[
+(v^{2}-w^{2})+e\,(v-w)=0\quad\Longrightarrow\quad
+e=-(v+w). \tag{2}
+\]
+
+Substituting \(A\) and \(F=(a,b)\) in (1) and
+using (2) gives a second linear relation:
+
+\[
+(u^{2}-a^{2})+(v^{2}-b^{2})+d(u-a)+e(v-b)=0. \tag{3}
+\]
+
+Insert  
+\(a=\dfrac{u^{2}}{u^{2}+v^{2}},\;
+ b=\dfrac{uv}{u^{2}+v^{2}},\;
+ e=-(v+w)=-\Bigl(v-\frac{u(1-u)}{v}\Bigr)
+        =-\dfrac{v^{2}-u+u^{2}}{v}.
+\)
+
+A straightforward simplification of (3) (factor \(u^{2}+v^{2}-u\))
+produces  
+
+\[
+d=-2. \tag{4}
+\]
+
+Thus the circle \(\omega\) has equation  
+
+\[
+x^{2}+y^{2}-2x+e\,y+f=0. \tag{5}
+\]
+
+--------------------------------------------------------------------
+5.  The intersections of \(\omega\) with \(BC\).
+
+On the line \(BC\) we have \(y=0\); inserting this in (5) gives  
+
+\[
+x^{2}-2x+f=0. \tag{6}
+\]
+
+Let the required intersection points be \(X(x_{1},0)\) and
+\(Y(x_{2},0)\).
+Equation (6) shows that \(x_{1},x_{2}\) are the roots of the quadratic,
+so by Viète’s theorem
+
+\[
+x_{1}+x_{2}=2. \tag{7}
+\]
+
+Therefore the midpoint of the segment \(XY\) is  
+
+\[
+\Bigl(\frac{x_{1}+x_{2}}{2},\,0\Bigr)=(1,0)=C.
+\]
+
+--------------------------------------------------------------------
+6.  Conclusion.
+
+Point \(C\) is the midpoint of the chord \(XY\) of \(\omega\); in other
+words \(CX=CY\).
+This is precisely what had to be proved.
+
+\[
+\boxed{\,C\text{ is the midpoint of }XY\,}
+\]
+
+## Generated Outputs
+{
+  "score": 0,
+  "analysis": "Checkpoint 1 (1 pt) – not satisfied: student never introduces point M, the prospective circumcenter (+0).  Checkpoint 2 (4 pts) – not satisfied: no attempt to prove M is the circumcenter; entire section replaced by coordinate computations (+0).  Checkpoint 3 (2 pts) – not satisfied: equality CX = CY is shown, but not by using properties of M as required and depends on prior unsatisfied steps (+0).  Subtotal 0 ⇒ final score 0."
+}
+
+## Feedback
+Model score 0.00 differs from human average 6.00 (J1=6.00, J2=6.00). Revise the rubric to better align with human criteria.
+
+Human grading details (for reference):
+Judge 1: [{'desc': 'The model chooses a computational approach and constructs all the points necessary for it.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The model proves the necessary properties for its solution.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'The model omits an important piece of computation, which is, however, trivial. As the result does follow, only one point is deducted.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 1.0, 'title': 'Finishing'}]
+
+Judge 2: [{'desc': 'No constructions were made, but points were given for a correct computational solution.', 'grading_scheme_desc': 'Constructs useful points. Is only granted if the given construction gives you useful properties that can be used to reach the solution.', 'max_points': 1, 'points': 1.0, 'title': 'Additional construction'}, {'desc': 'The solution correctly calculates the equation for the circumcircle of $(AFP)$, which is sufficient to complete the problem.', 'grading_scheme_desc': 'Proves useful properties of the construction that involves some symmetry along the $(AFP)$ circle. Points are granted based on the progress made.', 'max_points': 4, 'points': 4.0, 'title': 'Properties of the construction'}, {'desc': 'Since the circumcentre of $(AFP)$ lies on the same vertical line as $C$, the solution correctly finds the symmetry across that axis, completing the solution. However, 1 point was removed for skipping a trivial but long computational step.', 'grading_scheme_desc': 'Shows that $CX=CY$ by utilising the aforementioned properties', 'max_points': 2, 'points': 1.0, 'title': 'Finishing'}]
+
+## HumanScore
+### avg
+6.0
+
+### judge_1
+6.0
+
+### judge_2
+6.0
+
+## ModelScore
+0.0
+
+## SampleSolution
+Consider the line perpendicular to $BC$ at $C$. Let this line meet $(ABC)$ at $C'$. Let $M$ be the midpoint of $CC'$. We claim $M$ is the circumcenter of $AFP$. Note that $P$ lies on $(ABC)$.
+
+Clearly $AC'CP$ is an isosceles trapezoid, so the perpendicular bisector of $AP$ meets $CC'$ at $M$. Now, since $\angle BCC' = 90$, $\angle C'AB = 180 - \angle BCC' = 90$, so $AC' \mid\mid CF$. Let the reflection of $H$ over $F$ be $H'$, and notice $H'$ lies on $(ABC)$. Then the perpendicular bisector of $AF$ is just the midline of $AC'CH'$, so it also passes through $M$. Therefore, $M$ is the circumcenter of $AFP$.
+
+Now, clearly $\triangle MCX \cong \triangle MCY$, so $CX = CY$ and we are done.
+
+## SampleGrading
+{
+    "points": 7,
+    "details": [
+        {
+            "title": "Additional construction",
+            "points": 1,
+            "desc": "Constructs the point $M$, which turns out to be the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Properties of the construction",
+            "points": 4,
+            "desc": "Proves that $M$ is the circumcenter of $\triangle AFP$."
+        },
+        {
+            "title": "Finishing",
+            "points": 2,
+            "desc": "Shows that $CX=CY$ by utilising the aforementioned properties"
+        }
+    ]
+}
+
+## Target
+### avg
+6.0
+
+### tolerance
+0.5
+
+### max_points
+7.0
+
+## score
+-36.0
+
+
+```
+
+Your task is to write a new instruction for the assistant.
+
+Read the inputs carefully and identify the input format and infer detailed task description about the task I wish to solve with the assistant.
+
+Read all the assistant responses and the corresponding feedback. Identify all niche and domain specific factual information about the task and include it in the instruction, as a lot of it may not be available to the assistant in the future. The assistant may have utilized a generalizable strategy to solve the task, if so, include that in the instruction as well.
+
+Provide the new instructions within ``` blocks.
